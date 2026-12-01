@@ -195,9 +195,9 @@ TOOLS = {
     ),
     "uk-self-employed-tax": dict(
         path="uk/self-employed-tax-calculator/",
-        name="Self-Employed Tax and NI Calculator (2026/27)",
+        name="Self-Employed Tax and NI Calculator (2025/26 and 2026/27)",
         card="Self-employed tax and NI calculator",
-        short="Work out Income Tax and Class 4 National Insurance on your 2026 to 2027 profits, including Scotland.",
+        short="Work out Income Tax and Class 4 National Insurance for 2025 to 2026 (due 31 January 2027) or 2026 to 2027, including Scotland.",
         icon="receipt", group="uk-tax", parent="uk",
     ),
     "uk-payments-on-account": dict(
@@ -1583,11 +1583,11 @@ PAGES = [
          chips=["{{flag:us}} US federal, tax year 2026"] + TOOL_CHIPS,
          related=["us-mileage", "us-take-home", "us-quarterly-tax"]),
 
-    dict(tool="uk-self-employed-tax", src="uk-self-employed-tax.html", updated=MONEY_DAY, script="uk-self-employed-tax.js", libs=["data/tax-uk.js", "js/uk-tax.js"],
-         title="Self-Employed Tax Calculator UK 2026/27 | ToolNest by Vintayz",
-         description="Calculate Income Tax and Class 4 National Insurance on your self-employed profits for 2026 to 2027. Includes Scottish rates and take-home pay.",
-         intro="Work out the Income Tax and National Insurance you'll pay on your self-employed profits for 2026 to 2027, and what you'll take home.",
-         chips=["{{flag:uk}} UK, tax year 2026 to 2027"] + TOOL_CHIPS,
+    dict(tool="uk-self-employed-tax", src="uk-self-employed-tax.html", updated="2026-12-01", script="uk-self-employed-tax.js", libs=["data/tax-uk.js", "js/uk-tax.js"],
+         title="Self-Employed Tax Calculator UK 2025/26 & 2026/27 | Vintayz",
+         description="Income Tax and Class 4 NI on self-employed profits for 2025/26 (the return due 31 January 2027) or 2026/27, with Scottish rates and take-home pay.",
+         intro="Work out the Income Tax and National Insurance on your self-employed profits for 2025 to 2026 (the return due by 31 January 2027) or 2026 to 2027, and what you'll take home.",
+         chips=["{{flag:uk}} UK, tax years 2025 to 2026 and 2026 to 2027"] + TOOL_CHIPS,
          related=["uk-payments-on-account", "uk-sole-trader-vs-ltd", "uk-mileage"]),
     dict(tool="uk-payments-on-account", src="uk-payments-on-account.html", updated=MONEY_DAY, script="uk-payments-on-account.js", libs=["data/tax-uk.js", "js/uk-tax.js"],
          title="Payments on Account Calculator (Self Assessment) | ToolNest by Vintayz",

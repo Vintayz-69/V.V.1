@@ -19,8 +19,14 @@
  *                                   https://www.gov.uk/vat-rates
  *                                   https://www.gov.uk/vat-registration/when-to-register
  *
+ *   Tax year 2025 to 2026 (`previousYear`, the year filed by 31 January 2027; checked 2026-12-01,
+ *   both pages updated 6 April 2026):
+ *                                   https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past
+ *                                   https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions
+ *
  * TO UPDATE: before 6 April each year, replace the figures, change `taxYear` and `checked`,
- * then run `node tests/run-tests.js` and fix the worked examples.
+ * then run `node tests/run-tests.js` and fix the worked examples. Move this year's Income Tax and
+ * self-employed NI figures into `previousYear` first, so people can still work out the year they file for.
  */
 window.ToolNestTaxUK = {
   taxYear: "2026 to 2027",
@@ -39,6 +45,23 @@ window.ToolNestTaxUK = {
 
   class4: { lowerProfitsLimit: 12570, upperProfitsLimit: 50270, mainRate: 0.06, upperRate: 0.02 },
   class2: { weeklyRate: 3.65, smallProfitsThreshold: 7105 }, // treated as paid at or above the threshold
+
+  // Tax year 2025 to 2026 (6 April 2025 – 5 April 2026): only the figures the self-employed tax
+  // calculator needs. The Self Assessment return for this year is due online by 31 January 2027.
+  previousYear: {
+    taxYear: "2025 to 2026",
+    checked: "2026-12-01",
+    personalAllowance: 12570,
+    allowanceTaperStart: 100000,
+    bands: {
+      ruk: [[37700, 0.20], [125140, 0.40], [Infinity, 0.45]],
+      // Scotland, on income after allowances: starter to £2,827, basic to £14,921, intermediate to
+      // £31,092, higher to £62,430, advanced to £125,140, top above.
+      scotland: [[2827, 0.19], [14921, 0.20], [31092, 0.21], [62430, 0.42], [125140, 0.45], [Infinity, 0.48]]
+    },
+    class4: { lowerProfitsLimit: 12570, upperProfitsLimit: 50270, mainRate: 0.06, upperRate: 0.02 },
+    class2: { weeklyRate: 3.50, smallProfitsThreshold: 6845 }
+  },
 
   class1: {
     primaryThreshold: 12570, upperEarningsLimit: 50270, employeeMainRate: 0.08, employeeUpperRate: 0.02,

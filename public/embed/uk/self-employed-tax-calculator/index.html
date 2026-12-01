@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Self-Employed Tax and NI Calculator (2026/27) | ToolNest</title>
+<title>Self-Employed Tax and NI Calculator (2025/26 and 2026/27) | ToolNest</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://vintayz.com/uk/self-employed-tax-calculator/">
 <base target="_blank">
@@ -15,7 +15,17 @@
   <section class="calculator" aria-label="Self-employed tax and National Insurance calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field">
-        <label for="profit">Your profit for 2026 to 2027<span class="hint">Self-employed income minus allowable expenses</span></label>
+        <label for="tax-year">Tax year<span class="hint">The return due by 31 January 2027 is for 2025 to 2026</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026 to 2027">2026 to 2027 (this year)</option>
+            <option value="2025 to 2026">2025 to 2026 (return due 31 Jan)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="profit">Your profit for the tax year<span class="hint">Self-employed income minus allowable expenses</span></label>
         <div class="input-wrap"><span class="affix">£</span><input id="profit" type="text" inputmode="decimal" value="45000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
       </div>
@@ -62,6 +72,7 @@
 
     <h2>How to use this calculator</h2>
     <ol class="steps">
+      <li><strong>Choose the tax year.</strong> For the return you send by 31 January 2027, choose 2025 to 2026.</li>
       <li><strong>Enter your profit</strong>: what you earned from self-employment in the tax year, minus allowable business expenses.</li>
       <li><strong>Choose where you live.</strong> Scotland has its own Income Tax bands; National Insurance is the same across the UK.</li>
     </ol>
@@ -78,6 +89,31 @@
         </tbody>
       </table>
     </div>
+
+    <h2>Filing your 2025 to 2026 return by 31 January 2027?</h2>
+    <p>The tax return you send online by 31 January 2027 is for the 2025 to 2026 tax year (6 April 2025 to 5 April 2026). Choose <strong>2025 to 2026</strong> in the calculator above to estimate the tax and National Insurance on that year's profit.</p>
+    <p>If you live in England, Wales or Northern Ireland, the Income Tax and Class 4 National Insurance figures for 2025 to 2026 are the same as for 2026 to 2027, so both years give the same result. In Scotland, the starter and basic rate bands were smaller in 2025 to 2026, so the Income Tax on the same profit is a little higher. The Class 2 figures were also lower.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>2025 to 2026</th><th>England, Wales, NI</th><th>Scotland</th></tr></thead>
+        <tbody>
+          <tr><td data-label="2025 to 2026">Personal Allowance</td><td data-label="England, Wales, NI">£12,570 (reduced by £1 for every £2 over £100,000)</td><td data-label="Scotland">Same</td></tr>
+          <tr><td data-label="2025 to 2026">Income Tax, on income after your Personal Allowance</td><td data-label="England, Wales, NI">20% up to £37,700; 40% to £125,140; 45% above</td><td data-label="Scotland">19% up to £2,827; 20% to £14,921; 21% to £31,092; 42% to £62,430; 45% to £125,140; 48% above</td></tr>
+          <tr><td data-label="2025 to 2026">Class 4 NI</td><td data-label="England, Wales, NI">6% on profits £12,570 to £50,270; 2% above</td><td data-label="Scotland">Same</td></tr>
+          <tr><td data-label="2025 to 2026">Class 2 NI</td><td data-label="England, Wales, NI">Treated as paid at £6,845+ profit; voluntary £3.50 a week below</td><td data-label="Scotland">Same</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Example: Priya lives in Scotland and made £45,000 profit in 2025 to 2026.</p>
+    <div class="formula">Taxable income  = 45,000 − 12,570          = 32,430
+At 19%          = 2,827 × 19%               =   537.13
+At 20%          = 12,094 × 20%              = 2,418.80
+At 21%          = 16,171 × 21%              = 3,395.91
+At 42%          = 1,338 × 42%               =   561.96
+Income Tax                                  = 6,913.80
+Class 4 NI      = (45,000 − 12,570) × 6%    = 1,945.80
+Take-home       = 45,000 − 6,913.80 − 1,945.80 = £36,140.40</div>
+    <p>That's £31.75 more Income Tax than the same profit in 2026 to 2027 (£6,882.05), because the Scottish starter and basic rate bands are larger in 2026 to 2027. Your tax return works out the exact amount; this calculator gives an estimate. On 31 January 2027 you may also owe your first payment on account towards 2026 to 2027: our <a href="../../../uk/payments-on-account-calculator/">payments on account calculator</a> shows how much.</p>
 
     <h2>How it's calculated</h2>
     <div class="formula">Personal Allowance  = £12,570, less £1 for every £2 of profit over £100,000
@@ -125,7 +161,7 @@ Take-home       = 45,000 − 6,486 − 1,945.80 = £36,568.20</div>
     <ul>
       <li>Other income, such as a salary, savings interest, rental income or dividends.</li>
       <li>Pension contributions, Gift Aid, Marriage Allowance and student loan repayments.</li>
-      <li>Tax years other than 2026 to 2027.</li>
+      <li>Tax years other than 2025 to 2026 and 2026 to 2027.</li>
     </ul>
 
     <h2>Frequently asked questions</h2>
@@ -136,7 +172,7 @@ Take-home       = 45,000 − 6,486 − 1,945.80 = £36,568.20</div>
       </details>
       <details>
         <summary>Do I still pay Class 2 National Insurance?</summary>
-        <p>Not usually. Since April 2024, self-employed people with profits of £7,105 or more (for 2026 to 2027) get Class 2 treated as paid. Below that, you can pay it voluntarily to protect your State Pension.</p>
+        <p>Not usually. Since April 2024, self-employed people with profits of £7,105 or more (for 2026 to 2027; £6,845 for 2025 to 2026) get Class 2 treated as paid. Below that, you can pay it voluntarily to protect your State Pension (£3.65 a week for 2026 to 2027; £3.50 for 2025 to 2026).</p>
       </details>
       <details>
         <summary>How much should I put aside for tax?</summary>
@@ -156,19 +192,19 @@ Take-home       = 45,000 − 6,486 − 1,945.80 = £36,568.20</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (2026 to 2027):</strong> <a href="https://www.gov.uk/income-tax-rates" rel="noopener">Income Tax rates</a>, <a href="https://www.gov.uk/scottish-income-tax" rel="noopener">Scottish Income Tax</a>, <a href="https://www.gov.uk/self-employed-national-insurance-rates" rel="noopener">self-employed National Insurance</a>, <a href="https://www.gov.uk/self-assessment-tax-returns/deadlines" rel="noopener">Self Assessment deadlines</a>, <a href="https://www.gov.uk/self-assessment-tax-returns/penalties" rel="noopener">Self Assessment penalties</a>, <a href="https://www.gov.uk/register-for-self-assessment" rel="noopener">registering for Self Assessment</a>.</p>
+    <p class="sources"><strong>Sources (2026 to 2027):</strong> <a href="https://www.gov.uk/income-tax-rates" rel="noopener">Income Tax rates</a>, <a href="https://www.gov.uk/scottish-income-tax" rel="noopener">Scottish Income Tax</a>, <a href="https://www.gov.uk/self-employed-national-insurance-rates" rel="noopener">self-employed National Insurance</a>, <a href="https://www.gov.uk/self-assessment-tax-returns/deadlines" rel="noopener">Self Assessment deadlines</a>, <a href="https://www.gov.uk/self-assessment-tax-returns/penalties" rel="noopener">Self Assessment penalties</a>, <a href="https://www.gov.uk/register-for-self-assessment" rel="noopener">registering for Self Assessment</a>. <strong>2025 to 2026:</strong> <a href="https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past" rel="noopener">Income Tax rates and allowances for current and past years</a>, <a href="https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions" rel="noopener">National Insurance rates and allowances</a>.</p>
   </div>
 
 </main>
 <footer class="embed-foot">
-  <p><a href="https://vintayz.com/uk/self-employed-tax-calculator/" rel="noopener">Self-Employed Tax and NI Calculator (2026/27)</a> by <a href="https://vintayz.com/" rel="noopener">ToolNest</a> (vintayz.com).
+  <p><a href="https://vintayz.com/uk/self-employed-tax-calculator/" rel="noopener">Self-Employed Tax and NI Calculator (2025/26 and 2026/27)</a> by <a href="https://vintayz.com/" rel="noopener">ToolNest</a> (vintayz.com).
     Estimates only, not tax, legal or financial advice. Official figures checked 28 September 2026.
     <a href="https://vintayz.com/disclaimer/" rel="noopener">Disclaimer</a> · <a href="https://vintayz.com/privacy-policy/" rel="noopener">Privacy</a> ·
     <a href="https://vintayz.com/terms/" rel="noopener">Terms</a></p>
 </footer>
 <script src="../../../assets/js/common.js?v=25d08c52"></script>
-<script src="../../../assets/data/tax-uk.js?v=72405b65"></script>
-<script src="../../../assets/js/uk-tax.js?v=1cc79be9"></script>
-<script src="../../../assets/js/tools/uk-self-employed-tax.js?v=964c2ca9"></script>
+<script src="../../../assets/data/tax-uk.js?v=de2c3929"></script>
+<script src="../../../assets/js/uk-tax.js?v=47c6d50b"></script>
+<script src="../../../assets/js/tools/uk-self-employed-tax.js?v=85696a93"></script>
 </body>
 </html>

@@ -7,9 +7,16 @@
 
   var D = window.ToolNestTaxUK;
 
-  function personalAllowance(adjustedNetIncome) {
-    var excess = Math.max(0, adjustedNetIncome - D.allowanceTaperStart);
-    return Math.max(0, D.personalAllowance - Math.floor(excess / 2));
+  // The figures for a tax year: this year's, or the previousYear block (e.g. "2025 to 2026").
+  // Anything else, including no year, means this year, so other tools behave as before.
+  function figures(year) {
+    return D.previousYear && year === D.previousYear.taxYear ? D.previousYear : D;
+  }
+
+  function personalAllowance(adjustedNetIncome, F) {
+    F = F || D;
+    var excess = Math.max(0, adjustedNetIncome - F.allowanceTaperStart);
+    return Math.max(0, F.personalAllowance - Math.floor(excess / 2));
   }
 
   // Apply a band table to an amount of taxable income, starting `start` pounds into the bands.
@@ -28,12 +35,12 @@
     return tax;
   }
 
-  function incomeTax(taxable, region) {
-    return applyBands(taxable, D.bands[region || "ruk"], 0);
+  function incomeTax(taxable, region, F) {
+    return applyBands(taxable, (F || D).bands[region || "ruk"], 0);
   }
 
-  function class4(profit) {
-    var c = D.class4;
+  function class4(profit, F) {
+    var c = (F || D).class4;
     var main = Math.max(0, Math.min(profit, c.upperProfitsLimit) - c.lowerProfitsLimit) * c.mainRate;
     var upper = Math.max(0, profit - c.upperProfitsLimit) * c.upperRate;
     return main + upper;
@@ -78,18 +85,21 @@
     return tax;
   }
 
-  function soleTrader(profit, region) {
-    var pa = personalAllowance(profit);
+  // year: optional, e.g. "2025 to 2026"; leave it out for this tax year.
+  function soleTrader(profit, region, year) {
+    var F = figures(year);
+    var pa = personalAllowance(profit, F);
     var taxable = Math.max(0, profit - pa);
-    var it = incomeTax(taxable, region);
-    var ni = class4(profit);
+    var it = incomeTax(taxable, region, F);
+    var ni = class4(profit, F);
     var total = it + ni;
     return {
+      taxYear: F.taxYear,
       personalAllowance: pa,
       taxable: taxable,
       incomeTax: it,
       class4: ni,
-      class2Treated: profit >= D.class2.smallProfitsThreshold,
+      class2Treated: profit >= F.class2.smallProfitsThreshold,
       total: total,
       takeHome: profit - total,
       effectiveRate: profit > 0 ? total / profit : 0
@@ -126,6 +136,7 @@
 
   window.ToolNestUK = {
     data: D,
+    figures: figures,
     personalAllowance: personalAllowance,
     applyBands: applyBands,
     incomeTax: incomeTax,

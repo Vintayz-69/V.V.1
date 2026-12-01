@@ -264,6 +264,24 @@ const UK_LIBS = ["data/tax-uk.js", "js/uk-tax.js"];
   expectAll("UK £150k additional rate", U.soleTrader(150000, "ruk"), { personalAllowance: 0, incomeTax: 53703 });
   check("UK Class 2 treated as paid at £7,105", U.soleTrader(7105, "ruk").class2Treated, true);
   check("UK Class 2 not treated below", U.soleTrader(7104, "ruk").class2Treated, false);
+
+  // Tax year 2025 to 2026 (previousYear, the return due 31 January 2027). GOV.UK rates-and-allowances pages.
+  const Y25 = "2025 to 2026";
+  check("UK 2025-26 block label", U.figures(Y25).taxYear, Y25);
+  check("UK unknown year falls back to this year", U.figures("2019 to 2020").taxYear, "2026 to 2027");
+  // England: same Income Tax and Class 4 figures as 2026 to 2027.
+  expectAll("UK 2025-26 Priya rUK", U.soleTrader(45000, "ruk", Y25), { taxYear: Y25, personalAllowance: 12570, incomeTax: 6486, class4: 1945.8, takeHome: 36568.2 });
+  // Scotland £45,000: 2,827×19% = 537.13; 12,094×20% = 2,418.80; 16,171×21% = 3,395.91; 1,338×42% = 561.96
+  expectAll("UK 2025-26 Priya Scotland", U.soleTrader(45000, "scotland", Y25), { incomeTax: 6913.8, class4: 1945.8, takeHome: 36140.4 });
+  check("UK 2025-26 Scotland costs £31.75 more than 2026-27", Math.round((U.soleTrader(45000, "scotland", Y25).incomeTax - U.soleTrader(45000, "scotland").incomeTax) * 100) / 100, 31.75);
+  // Scotland £25,000: taxable 12,430 = 2,827×19% (537.13) + 9,603×20% (1,920.60); NI 12,430×6%
+  expectAll("UK 2025-26 Scotland £25k", U.soleTrader(25000, "scotland", Y25), { incomeTax: 2457.73, class4: 745.8, takeHome: 21796.47 });
+  // £150,000 Scotland: no allowance; 2,827×19% + 12,094×20% + 16,171×21% + 31,338×42% + 62,710×45% + 24,860×48%
+  // = 537.13 + 2,418.80 + 3,395.91 + 13,161.96 + 28,219.50 + 11,932.80
+  check("UK 2025-26 Scotland £150k", U.soleTrader(150000, "scotland", Y25).incomeTax, 59666.1);
+  check("UK 2025-26 Class 2 treated as paid at £6,845", U.soleTrader(6845, "ruk", Y25).class2Treated, true);
+  check("UK 2025-26 Class 2 not treated below", U.soleTrader(6844, "ruk", Y25).class2Treated, false);
+  check("UK 2025-26 Class 2 weekly rate", U.figures(Y25).class2.weeklyRate, 3.5);
   check("UK Corporation Tax £40k", U.corporationTax(40000), 7600);
   check("UK Corporation Tax £100k marginal", U.corporationTax(100000), 22750); // 25,000 − 150,000 × 3/200
   check("UK Corporation Tax £300k", U.corporationTax(300000), 75000);
