@@ -114,8 +114,8 @@ Also for January: 1099 forms arrive, and many US freelancers will search for the
 
 ## 4. Decisions for you
 
-1. **The two guides** (`/guides/`) are hidden from Google until you've read them (`GUIDES_REVIEWED = False` in `build.py`). Read them, fix anything you disagree with, then set it to `True`. Helpful articles are what other sites link to.
-2. **The off-topic sections** (games, PDF, image, text, time, everyday and developer tools: 67 pages). My advice: keep them for now, add nothing, and decide in January with Search Console data. If a section has had almost no impressions by then, hiding it from Google (`noindex`) makes the site more clearly "the freelancer money site", which helps both Google and the AdSense review.
+1. **The three guides** (`/guides/`, including "One freelance project, from estimate to final payment", added 15 December 2026) are hidden from Google until you've read them (`GUIDES_REVIEWED = False` in `build.py`). Read them, fix anything you disagree with, then set it to `True`. Helpful articles are what other sites link to.
+2. **The off-topic sections** (games, PDF, image, text, time, everyday and developer tools: 67 pages). My advice: keep them for now, add nothing, and decide in January with Search Console data. If a section has had almost no impressions by then, hiding it from Google (`noindex`) makes the site more clearly "the freelancer money site", which helps both Google and the AdSense review. **Update 15 December 2026:** the 16 game pages are now hidden from Google (`GAMES_INDEXED = False` in `build.py`; they stay on the site). Decide on the other sections in January.
 3. **AdSense:** don't ask for another review until Search Console shows steady visitors from search for a few weeks (README section 11).
 
 ---

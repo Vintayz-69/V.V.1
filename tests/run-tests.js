@@ -3453,6 +3453,24 @@ async function resumePdfTests() {
   expectAll("guide Priya day rate", load("day-rate")({ income: 60000, expenses: 5000, tax: 30, daysOff: 33, benchWeeks: 4, hoursPerDay: 7.5 }), { days: 207, day: 438.23, hourly: 58.43 });
 }
 
+// ---------------- Guide: one project from estimate to final payment (2026-12-15)
+{
+  const pp = load("project-pricing")({ hours: 40, rate: 75, costs: 200, buffer: 15, deposit: 50 });
+  expectAll("guide Sam price", pp, { labour: 3000, buffer: 480, price: 3680, deposit: 1840, balance: 1840, coveredHours: 46.4, extraHours: 6.4 });
+  check("guide Sam extra work words", load("project-pricing").hoursText(pp.extraHours), "6 hours 24 minutes");
+  const inv = load("invoice-generator");
+  const dep = inv.handoverDoc(inv.readHandover("#price=3680&deposit=50&part=deposit&currency=USD"), "USD");
+  check("guide deposit line", dep.items[0].desc + " " + dep.items[0].rate, "Deposit (50% of the $3,680.00 project price) 1840");
+  check("guide deposit note", dep.notes, "The balance of $1,840.00 is due when the work is finished.");
+  const bal = inv.handoverDoc(inv.readHandover("#price=3680&deposit=50&part=balance&currency=USD"), "USD");
+  check("guide balance line", bal.items[0].rate, 1840);
+  expectAll("guide $100.01 split", inv.handoverDoc(inv.readHandover("#price=100.01&deposit=50&part=deposit"), "USD"), { deposit: 50.01, balance: 50 });
+  const eff = load("effective-hourly-rate")({ fee: 3680, hours: 50, feePct: 0, expenses: 200, target: 75 });
+  expectAll("guide Sam 50 hours", eff, { effective: 69.6, gap: -5.4, feeNeeded: 3950 });
+  const due = load("invoice-due-date", ["js/date-common.js"])({ date: { y: 2027, m: 3, d: 1 }, days: 14, eom: false, today: { y: 2027, m: 3, d: 1 } });
+  expectAll("guide Net 14 from 1 March 2027", due, { dueIso: "2027-03-15", weekday: "Monday" });
+}
+
 // ---------------- Off-topic page deepening, batch 3b (2026-10-17)
 {
   check("snake max food", 15 * 15 - 3, 222);
