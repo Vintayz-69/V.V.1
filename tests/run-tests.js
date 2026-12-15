@@ -1447,6 +1447,27 @@ function loadResume(country) {
     { fedTax: 16470, totalFica: 9180, stateTax: 5750, totalTaxes: 31400, netAnnual: 83600, netMonthly: 6966.67, netBiweekly: 3215.38 });
   expectAll("us-take-home-pay $50k mfj", calc({ salary: 50000, status: "mfj", preTax: 0, stateRate: 0 }),
     { taxableIncome: 17800, fedTax: 1780, totalFica: 3825, netAnnual: 44395 });
+  // Head of household, $75,000 (worked by hand): taxable 75,000 − 24,150 = 50,850;
+  // tax 1,770 + 12% × 33,150 (3,978) = 5,748; FICA 5,737.50; net 75,000 − 5,748 − 5,737.50 = 63,514.50
+  expectAll("us-take-home-pay $75k hoh", calc({ salary: 75000, status: "hoh", preTax: 0, stateRate: 0 }),
+    { taxableIncome: 50850, fedTax: 5748, totalFica: 5737.5, netAnnual: 63514.5 });
+  // Married filing separately, $150,000: taxable 150,000 − 16,100 = 133,900; tax 17,966 + 24% × 28,200 = 24,734;
+  // SS 9,300 + Medicare 2,175 + Additional Medicare 0.9% × (150,000 − 125,000) = 225 → FICA 11,700; net 113,566
+  expectAll("us-take-home-pay $150k mfs", calc({ salary: 150000, status: "mfs", preTax: 0, stateRate: 0 }),
+    { taxableIncome: 133900, fedTax: 24734, medTax: 2400, totalFica: 11700, netAnnual: 113566 });
+  // Same salary single: no Additional Medicare below $200,000, so FICA 11,475; net 113,791
+  expectAll("us-take-home-pay $150k single", calc({ salary: 150000, status: "single", preTax: 0, stateRate: 0 }),
+    { fedTax: 24734, totalFica: 11475, netAnnual: 113791 });
+  // Head of household, $210,000: SS 184,500 × 6.2% = 11,439; Medicare 3,045; Additional 0.9% × 10,000 = 90 → 14,574
+  expectAll("us-take-home-pay $210k hoh FICA", calc({ salary: 210000, status: "hoh", preTax: 0, stateRate: 0 }),
+    { ssTax: 11439, medTax: 3135, totalFica: 14574 });
+  // Page table (single): base tax at the top of each bracket. Salary = taxable income + 16,100 standard deduction.
+  check("us-take-home-pay table $12,400", calc({ salary: 28500, status: "single" }).fedTax, 1240);
+  check("us-take-home-pay table $50,400", calc({ salary: 66500, status: "single" }).fedTax, 5800);
+  check("us-take-home-pay table $105,700", calc({ salary: 121800, status: "single" }).fedTax, 17966);
+  check("us-take-home-pay table $201,775", calc({ salary: 217875, status: "single" }).fedTax, 41024);
+  check("us-take-home-pay table $256,225", calc({ salary: 272325, status: "single" }).fedTax, 58448);
+  check("us-take-home-pay table $640,600", calc({ salary: 656700, status: "single" }).fedTax, 192979.25);
 }
 
 // ---------------- E-Commerce ROAS & Break-Even

@@ -10,8 +10,10 @@
         <label for="status">Federal Filing Status</label>
         <div class="select-wrap">
           <select id="status">
-            <option value="single" selected>Single ($16,100 standard deduction)</option>
-            <option value="mfj">Married Filing Jointly ($32,200 standard deduction)</option>
+            <option value="single" selected>Single</option>
+            <option value="mfj">Married Filing Jointly</option>
+            <option value="mfs">Married Filing Separately</option>
+            <option value="hoh">Head of Household</option>
           </select>
         </div>
       </div>
@@ -30,7 +32,7 @@
 
       <div class="form-actions span-2">
         <button type="button" class="btn btn-sm" id="reset">{{icon:refresh}} Reset to example</button>
-        <span class="privacy-note">{{icon:lock}} 100% private. Your salary data never leaves your device.</span>
+        <span class="privacy-note">{{icon:lock}} Calculated in your browser. We don't store what you enter.</span>
       </div>
     </form>
 
@@ -62,17 +64,17 @@
           <tr><td>$105,700 to $201,775</td><td class="num">24%</td><td>$17,966 + 24% of excess over $105,700</td></tr>
           <tr><td>$201,775 to $256,225</td><td class="num">32%</td><td>$41,024 + 32% of excess over $201,775</td></tr>
           <tr><td>$256,225 to $640,600</td><td class="num">35%</td><td>$58,448 + 35% of excess over $256,225</td></tr>
-          <tr><td>Over $640,600</td><td class="num">37%</td><td>$192,979 + 37% of excess over $640,600</td></tr>
+          <tr><td>Over $640,600</td><td class="num">37%</td><td>$192,979.25 + 37% of excess over $640,600</td></tr>
         </tbody>
       </table>
     </div>
 
-    <p>The table shows the brackets for single filers. Married couples filing jointly, married people filing separately and heads of household have different brackets, which the calculator uses when you choose them.</p>
+    <p>The table shows the brackets for single filers. Married couples filing jointly, married people filing separately and heads of household have different brackets and standard deductions. The calculator uses them when you choose that filing status.</p>
 
     <h2>How to use this calculator</h2>
     <ol class="steps">
       <li><strong>Enter your yearly salary</strong> before tax, as shown in your offer letter or contract.</li>
-      <li><strong>Choose your filing status.</strong> It sets your brackets and standard deduction.</li>
+      <li><strong>Choose your filing status</strong>: single, married filing jointly, married filing separately or head of household. It sets your brackets, your standard deduction and the point where Additional Medicare Tax starts.</li>
       <li><strong>Add pre-tax contributions</strong>, such as a traditional 401(k), for the year.</li>
       <li><strong>Enter a state income tax rate</strong> if your state has one, or leave it at 0.</li>
     </ol>
@@ -80,7 +82,7 @@
     <h2>How Social Security and Medicare (FICA) are taken</h2>
     <ul>
       <li><strong>Social Security:</strong> 6.2% of your wages up to the 2026 wage base of $184,500. Wages above that aren't taxed for Social Security.</li>
-      <li><strong>Medicare:</strong> 1.45% of all your wages, with no limit. An extra 0.9% Additional Medicare Tax applies to wages over $200,000 if you're single, or $250,000 for married couples filing jointly.</li>
+      <li><strong>Medicare:</strong> 1.45% of all your wages, with no limit. An extra 0.9% Additional Medicare Tax applies to wages over $200,000 if you're single or head of household, $250,000 for married couples filing jointly, or $125,000 if you're married filing separately.</li>
     </ul>
     <p>Your employer pays a matching 6.2% and 1.45% on top of your salary. That isn't taken from your pay, so it isn't shown here.</p>
 
@@ -124,5 +126,5 @@ Take-home pay      = $83,600 a year, or $6,966.67 a month</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" rel="noopener">IRS: tax inflation adjustments for tax year 2026</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751: Social Security and Medicare withholding</a>. Figures checked 28 September 2026.</p>
+    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" rel="noopener">IRS: tax inflation adjustments for tax year 2026</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751: Social Security and Medicare withholding</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener">IRS: Social Security and Medicare taxes (Additional Medicare Tax thresholds)</a>.</p>
   </div>
