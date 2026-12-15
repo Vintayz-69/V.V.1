@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://vintayz.com/freelance/project-pricing-calculator/">
 <base target="_blank">
 <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../../assets/css/style.css?v=85fe38b9">
+<link rel="stylesheet" href="../../../assets/css/style.css?v=bf58675f">
 </head>
 <body class="embed">
 <main class="embed-main">
@@ -72,8 +72,13 @@
         <li><span>Project costs</span><span id="out-costs">—</span></li>
         <li><span>Safety buffer</span><span id="out-buffer">—</span></li>
         <li><span>Effective hourly rate if on time</span><span id="out-effective">—</span></li>
+        <li><span>Extra work the price covers at your rate</span><span id="out-extra">—</span></li>
       </ul>
       <p class="result-note">Prices exclude sales tax, GST or VAT. Add these on top if you're registered to charge them.</p>
+      <div class="handoff">
+        <a class="btn btn-sm btn-primary" id="to-quote" href="../../../business/quote-generator/">Create a quote for this price</a>
+        <a class="btn btn-sm" id="to-effective" href="../../../freelance/effective-hourly-rate-calculator/">Finished? See what you earned per hour</a>
+      </div>
     </div>
   </section>
 
@@ -92,8 +97,10 @@
       <li><strong>Estimate the hours.</strong> Break the project into tasks and add them up. Include calls, emails and revisions.</li>
       <li><strong>Enter your hourly rate.</strong> If you don't have one yet, work it out with our <a href="../../../freelance/freelance-hourly-rate-calculator/">hourly rate calculator</a>.</li>
       <li><strong>Add project costs</strong> you'll pay for, such as fonts, stock photos, software or subcontractors.</li>
-      <li><strong>Choose a buffer and deposit.</strong> 10–20% buffer and a 25–50% deposit are common.</li>
+      <li><strong>Choose a buffer and deposit.</strong> The table below shows what different buffers do to Sam's price.</li>
+      <li><strong>Press "Create a quote for this price".</strong> The quote generator opens with the price and the deposit split already filled in. When the work is done, "See what you earned per hour" takes the price and costs to the effective hourly rate calculator, where you type the hours it really took.</li>
     </ol>
+    <p>Only the numbers go to the next page, after "#" in the link, which browsers don't send to any server. Nothing is saved.</p>
 
     <h2>How it's calculated</h2>
     <div class="formula">Labour          = estimated hours × hourly rate
@@ -101,7 +108,11 @@ Subtotal        = labour + project costs
 Safety buffer   = subtotal × buffer %
 Project price   = subtotal + safety buffer
 Deposit         = project price × deposit %
-Effective rate  = (project price − project costs) ÷ hours worked</div>
+Balance         = project price − deposit
+Effective rate  = (project price − project costs) ÷ hours worked
+Hours covered   = (project price − project costs) ÷ hourly rate
+Extra work      = hours covered − estimated hours</div>
+    <p>Money amounts are rounded to the cent once, and the balance is what's left after the deposit, so the deposit and balance always add up to the price. A 50% deposit on $100.01 is $50.01, and the balance is $50.00.</p>
 
     <h2>Worked example</h2>
     <p>Sam is a web developer quoting for a small website. They estimate 40 hours at $75 an hour, with $200 of costs for a premium theme and plugins. They add a 15% buffer and ask for 50% upfront.</p>
@@ -110,8 +121,10 @@ Subtotal        = 3,000 + 200          = 3,200
 Safety buffer   = 3,200 × 0.15         = 480
 Project price   = 3,200 + 480          = $3,680
 Deposit         = 3,680 × 0.50         = $1,840
-Effective rate  = (3,680 − 200) ÷ 40   = $87.00/hour</div>
-    <p>Sam should quote <strong>$3,680</strong> and invoice <strong>$1,840</strong> before starting. If the project takes 50 hours instead of 40, Sam still earns $69.60 an hour, which is less than the target rate but well above zero. That's what the buffer is for.</p>
+Effective rate  = (3,680 − 200) ÷ 40   = $87.00/hour
+Hours covered   = (3,680 − 200) ÷ 75   = 46.4 hours
+Extra work      = 46.4 − 40            = 6.4 hours (6 hours 24 minutes)</div>
+    <p>Sam should quote <strong>$3,680</strong> and invoice <strong>$1,840</strong> before starting. If the project takes 50 hours instead of 40, Sam still earns $69.60 an hour, which is less than the target rate but well above zero. That's what the buffer is for. The price pays Sam's full $75 rate for up to 46.4 hours, so it covers 6 hours 24 minutes of extra work, such as an extra round of changes. Past that, every extra hour is paid below the target rate.</p>
     <div class="tip">
       <p><strong>Tip:</strong> write down what the price includes, such as the number of revision rounds. Anything outside that list becomes a new quote, so extra work doesn't eat into your buffer.</p>
     </div>
@@ -148,7 +161,7 @@ Effective rate  = (3,680 − 200) ÷ 40   = $87.00/hour</div>
       </details>
       <details>
         <summary>Why ask for a deposit?</summary>
-        <p>A deposit shows the client is committed, covers your costs early and reduces the risk of doing work that never gets paid. Many freelancers ask for 25–50% before starting.</p>
+        <p>A deposit shows the client is committed, covers your costs early and reduces the risk of doing work that never gets paid. Agree the amount with your client and write it on the quote.</p>
       </details>
       <details>
         <summary>Should I show clients my hourly rate?</summary>
@@ -169,6 +182,6 @@ Effective rate  = (3,680 − 200) ÷ 40   = $87.00/hour</div>
     <a href="https://vintayz.com/terms/" rel="noopener">Terms</a></p>
 </footer>
 <script src="../../../assets/js/common.js?v=25d08c52"></script>
-<script src="../../../assets/js/tools/project-pricing.js?v=69a6bce3"></script>
+<script src="../../../assets/js/tools/project-pricing.js?v=e7a9c33d"></script>
 </body>
 </html>

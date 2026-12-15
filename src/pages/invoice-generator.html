@@ -8,8 +8,10 @@
             <button type="button" class="btn btn-sm" id="btn-save-draft">{{icon:upload}} Save draft</button>
             <input type="file" id="inv-file-draft" accept=".json" class="rf-file">
             <label for="inv-file-draft" class="btn btn-sm">{{icon:refresh}} Open draft</label>
-            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-example">Reset example</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-load-example">Load example</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear">Clear</button>
           </div>
+          <p class="inv-handover" id="handover-note" role="status" hidden>The amount came from your quote. Add your own details and your client's below: names and addresses are never carried between pages, so they can't end up in a link.</p>
           <p class="rf-privacy">{{icon:lock}} <span><strong>Privacy first:</strong> Your invoice is created entirely in your browser. Nothing you type or download is ever uploaded or saved on our servers.</span></p>
         </div>
 
@@ -28,7 +30,7 @@
             </div>
             <div class="field">
               <label for="inv-number">Invoice number</label>
-              <input type="text" id="inv-number" value="INV-2026-001" placeholder="e.g. INV-001">
+              <input type="text" id="inv-number" placeholder="e.g. INV-001">
             </div>
           </div>
 
@@ -45,11 +47,11 @@
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-date">Invoice date</label>
-              <input type="date" id="inv-date" value="2026-09-28">
+              <input type="date" id="inv-date">
             </div>
             <div class="field">
               <label for="inv-due">Payment due date</label>
-              <input type="date" id="inv-due" value="2026-10-12">
+              <input type="date" id="inv-due">
             </div>
           </div>
         </div>
@@ -58,16 +60,16 @@
           <h3>Your Business Info (From)</h3>
           <div class="field">
             <label for="inv-from-name">Your name or business</label>
-            <input type="text" id="inv-from-name" placeholder="e.g. Sarah Chen Design" value="Sarah Chen Design">
+            <input type="text" id="inv-from-name" placeholder="e.g. Sarah Chen Design">
           </div>
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-from-email">Email</label>
-              <input type="email" id="inv-from-email" placeholder="sarah@chencreative.com" value="sarah@chencreative.com">
+              <input type="email" id="inv-from-email" placeholder="sarah@chencreative.com">
             </div>
             <div class="field">
               <label for="inv-from-address">City, state, country / tax ID</label>
-              <input type="text" id="inv-from-address" placeholder="Seattle, WA, United States" value="Seattle, WA, United States">
+              <input type="text" id="inv-from-address" placeholder="Seattle, WA, United States">
             </div>
           </div>
         </div>
@@ -76,16 +78,16 @@
           <h3>Client Info (Bill To)</h3>
           <div class="field">
             <label for="inv-to-name">Client business or name</label>
-            <input type="text" id="inv-to-name" placeholder="e.g. Acme Digital Studio" value="Acme Digital Studio">
+            <input type="text" id="inv-to-name" placeholder="e.g. Acme Digital Studio">
           </div>
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-to-email">Client email</label>
-              <input type="email" id="inv-to-email" placeholder="accounts@acmedigital.com" value="accounts@acmedigital.com">
+              <input type="email" id="inv-to-email" placeholder="accounts@acmedigital.com">
             </div>
             <div class="field">
               <label for="inv-to-address">Client location / billing address</label>
-              <input type="text" id="inv-to-address" placeholder="San Francisco, CA" value="San Francisco, CA">
+              <input type="text" id="inv-to-address" placeholder="San Francisco, CA">
             </div>
           </div>
         </div>
@@ -111,7 +113,7 @@
           <div class="inv-totals-grid">
             <div class="field">
               <label for="inv-discount">Discount %<span class="hint">Optional</span></label>
-              <input type="text" inputmode="decimal" id="inv-discount" value="5" placeholder="0">
+              <input type="text" inputmode="decimal" id="inv-discount" value="0" placeholder="0">
             </div>
             <div class="field">
               <label for="inv-tax">Tax %<span class="hint">VAT, GST or sales tax</span></label>
@@ -132,29 +134,30 @@
       <!-- Live Preview Panel -->
       <div class="inv-preview-panel">
         <div class="inv-paper" id="invoice-paper">
+          <p class="inv-example-flag" id="prev-example-flag" role="status" hidden></p>
           <div class="inv-paper-header">
             <div>
               <h2 class="inv-paper-title" id="prev-title">INVOICE</h2>
-              <div class="inv-paper-meta" id="prev-inv-num">INV-2026-001</div>
+              <div class="inv-paper-meta" id="prev-inv-num"></div>
             </div>
             <div class="inv-paper-dates">
-              <p><strong>Date:</strong> <span id="prev-inv-date">2026-09-28</span></p>
-              <p><strong>Due:</strong> <span id="prev-inv-due">2026-10-12</span></p>
+              <p><strong>Date:</strong> <span id="prev-inv-date"></span></p>
+              <p><strong>Due:</strong> <span id="prev-inv-due"></span></p>
             </div>
           </div>
 
           <div class="inv-paper-parties">
             <div>
               <span class="inv-party-lbl">From</span>
-              <strong id="prev-sender-name">Sarah Chen Design</strong>
-              <div id="prev-sender-email">sarah@chencreative.com</div>
-              <div id="prev-sender-address">Seattle, WA, United States</div>
+              <strong id="prev-sender-name"></strong>
+              <div id="prev-sender-email"></div>
+              <div id="prev-sender-address"></div>
             </div>
             <div>
               <span class="inv-party-lbl">Billed To</span>
-              <strong id="prev-client-name">Acme Digital Studio</strong>
-              <div id="prev-client-email">accounts@acmedigital.com</div>
-              <div id="prev-client-address">San Francisco, CA</div>
+              <strong id="prev-client-name"></strong>
+              <div id="prev-client-email"></div>
+              <div id="prev-client-address"></div>
             </div>
           </div>
 
@@ -195,8 +198,9 @@
       <li><strong>Select your currency</strong> and fill in your freelance business details and your client's contact information.</li>
       <li><strong>Add your billable line items</strong>: set descriptions, hours or quantities, and agreed rates. Add any optional discount or sales tax / VAT.</li>
       <li><strong>Include clear payment details</strong>: your bank routing/account numbers, IBAN, BSB or payment links, along with due dates.</li>
-      <li><strong>Preview live and click “Download PDF”</strong>: A professional, print-ready PDF is rendered instantly on your device with no watermarks and no sign-up required.</li>
+      <li><strong>Preview live and click “Download PDF”</strong>: before it downloads, the page shows who it's for, the dates, discount, tax and amount due together, so you can check them. The PDF is made on your device, with no watermarks and no sign-up.</li>
     </ol>
+    <p>The page opens blank, dated today. To see how a finished invoice looks, press <strong>Load example</strong>. The example's bank details are only gaps such as "[your account number]", and if any example details are still there when you download, the page tells you which.</p>
 
     <h2>How the invoice total is calculated</h2>
     <div class="formula">Line Item Total     = Quantity × Unit Rate
@@ -205,6 +209,7 @@ Discount Amount     = Subtotal × (Discount % ÷ 100)
 Taxable Amount      = Subtotal − Discount Amount
 Tax (VAT / GST)     = Taxable Amount × (Tax % ÷ 100)
 Total Amount Due    = Taxable Amount + Tax</div>
+    <p>Each line, the discount and the tax are rounded to the nearest cent (or penny) once, and the total is worked out from those rounded amounts, so the invoice always adds up exactly. For example, a 50% discount on $100.01 is $50.01 (rounded up from $50.005), leaving $50.00 to pay.</p>
 
     <h2>Worked example</h2>
     <p>Sarah Chen completed a brand identity project for $2,500, 25 hours of UI design at $85/hour ($2,125), and design system guidelines for $750. Her subtotal was <strong>$5,375.00</strong>. Sarah gave a 5% repeat client discount ($268.75), reducing the taxable amount to $5,106.25. With 0% sales tax applied, her total invoice due was <strong>$5,106.25</strong>.</p>

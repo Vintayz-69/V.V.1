@@ -4,22 +4,49 @@
 
   var T = window.ToolNest;
 
+  // Whole cents, rounding half up. toPrecision clears floating-point noise first
+  // (100.01 × 0.5 is stored as 50.00499…, which should round to 50.01).
+  function cents(x) { return Math.round(Number((x * 100).toPrecision(12))); }
+
+  // Every money amount is rounded to the cent once, and the last part (buffer, balance)
+  // is what's left, so labour + costs + buffer = price and deposit + balance = price exactly.
   function calculate(v) {
-    var labour = v.hours * v.rate;
-    var subtotal = labour + v.costs;
-    var buffer = subtotal * (v.buffer / 100);
-    var price = subtotal + buffer;
-    var deposit = price * (v.deposit / 100);
-    return {
-      labour: labour,
-      buffer: buffer,
+    var labourC = cents(v.hours * v.rate);
+    var costsC = cents(v.costs);
+    var bufferC = cents((labourC + costsC) / 100 * (v.buffer / 100));
+    var priceC = labourC + costsC + bufferC;
+    var depositC = cents(priceC / 100 * (v.deposit / 100));
+    var price = priceC / 100;
+    var r = {
+      labour: labourC / 100,
+      buffer: bufferC / 100,
       price: price,
-      deposit: deposit,
-      balance: price - deposit,
-      effective: (price - v.costs) / v.hours
+      deposit: depositC / 100,
+      balance: (priceC - depositC) / 100,
+      effective: (price - costsC / 100) / v.hours
     };
+    // How many hours the fee (after costs) pays for at the hourly rate the visitor typed.
+    // Past the estimate, the extra hours are the extra work the quote can absorb.
+    if (v.rate > 0) {
+      r.coveredHours = (price - costsC / 100) / v.rate;
+      r.extraHours = r.coveredHours - v.hours;
+    }
+    return r;
   }
 
+  // 6.4 → "6 hours 24 minutes"
+  function hoursText(h) {
+    var mins = Math.round(h * 60);
+    if (mins <= 0) return "None";
+    var hh = Math.floor(mins / 60);
+    var mm = mins % 60;
+    var parts = [];
+    if (hh) parts.push(hh + (hh === 1 ? " hour" : " hours"));
+    if (mm) parts.push(mm + (mm === 1 ? " minute" : " minutes"));
+    return parts.join(" ");
+  }
+
+  calculate.hoursText = hoursText;
   window.ToolNestCalc = calculate;
   if (!document.getElementById("calc-form")) return;
 
@@ -47,6 +74,20 @@
       T.setText("out-costs", money(v.costs));
       T.setText("out-buffer", money(r.buffer));
       T.setText("out-effective", money(r.effective));
+      T.setText("out-extra", r.extraHours == null ? "Enter a rate above 0" : hoursText(r.extraHours));
+
+      // Carry the price on to the next tool, numbers only, after "#" (LEGAL.md §2).
+      var toQuote = document.getElementById("to-quote");
+      var toEffective = document.getElementById("to-effective");
+      if (toQuote) {
+        toQuote.href = toQuote.href.split("#")[0] + "#price=" + r.price + "&deposit=" + v.deposit + "&currency=" + encodeURIComponent(currency);
+        toQuote.textContent = "Create a quote for " + money(r.price);
+      }
+      // The visitor types the hours the work really took there, so that box arrives empty.
+      if (toEffective) {
+        toEffective.href = toEffective.href.split("#")[0] + "#currency=" + encodeURIComponent(currency) + "&fee=" + r.price +
+          "&feePct=0&expenses=" + v.costs + (v.rate > 0 ? "&target=" + v.rate : "") + "&hours=";
+      }
 
       var overruns = [0, 10, 25, 50, 100];
       var rows = overruns.map(function (o) {

@@ -65,7 +65,7 @@ TOOLS = {
         name="Freelance Hourly Rate Calculator",
         card="Freelance hourly rate calculator",
         short="Find the hourly rate you need to hit your take-home income goal after tax, expenses and time off.",
-        icon="clock", group="pricing",
+        icon="clock", group="pricing", keywords="how much should i charge what to charge how much to charge price my work freelance rate minimum rate",
     ),
     "day-rate": dict(
         path="freelance/contractor-day-rate-calculator/",
@@ -79,7 +79,7 @@ TOOLS = {
         name="Project Pricing Calculator",
         card="Project pricing calculator",
         short="Turn your hours, costs and a safety buffer into a fixed project quote and deposit.",
-        icon="briefcase", group="pricing",
+        icon="briefcase", group="pricing", keywords="quote fixed price how much to charge for a project deposit buffer",
     ),
     "hourly-to-annual": dict(
         path="freelance/hourly-to-annual-income-calculator/",
@@ -100,7 +100,7 @@ TOOLS = {
         name="Late Payment Interest Calculator",
         card="Late payment interest calculator",
         short="Calculate interest and fixed compensation on an overdue invoice, including UK statutory interest.",
-        icon="receipt", group="income",
+        icon="receipt", group="income", keywords="unpaid invoice overdue invoice client hasn't paid statutory interest",
     ),
     "tax-set-aside": dict(
         path="freelance/tax-set-aside-calculator/",
@@ -114,7 +114,7 @@ TOOLS = {
         name="Emergency Fund Calculator for Freelancers",
         card="Emergency fund calculator",
         short="Work out how much cash to keep for quiet months, and how long it will take to save.",
-        icon="shield", group="planning",
+        icon="shield", group="planning", keywords="quiet month slow month savings buffer",
     ),
     "retirement-savings": dict(
         path="freelance/retirement-savings-calculator/",
@@ -128,7 +128,7 @@ TOOLS = {
         name="Income Smoothing Calculator",
         card="Income smoothing calculator",
         short="Turn irregular freelance income into a steady monthly salary with a safety buffer.",
-        icon="wave", group="planning",
+        icon="wave", group="planning", keywords="quiet month slow month irregular income uneven pay",
     ),
     "us-self-employment-tax": dict(
         path="us/self-employment-tax-calculator/",
@@ -942,7 +942,7 @@ TOOLS = {
         name="Invoice Due Date Calculator",
         card="Invoice due date calculator",
         short="Find the due date for Net 30, Net 60 or EOM terms, the deadline for an early payment discount, and if an invoice is overdue.",
-        icon="calendar", group="income", keywords="net 30 net 60 net 90 eom payment terms due date 2/10 net 30 early payment discount overdue invoice",
+        icon="calendar", group="income", keywords="net 30 net 60 net 90 eom payment terms due date 2/10 net 30 early payment discount overdue invoice unpaid invoice",
     ),
     "simple-interest": dict(
         path="finance/simple-interest-calculator/",
@@ -1455,6 +1455,7 @@ NOV_TOOLS_DAY = "2026-11-17"  # per-word rate and milestone payment calculators
 SEARCH_DAY = "2026-11-02"  # pages closest to page 1 in Search Console: tables and answers for the searches people made
 SHARE_DAY = "2026-11-05"  # "Copy link to these numbers" on calculators; privacy policy updated
 EMBED_DAY = "2026-11-10"  # calculators other websites can embed (/embed/); privacy policy and terms updated
+REVIEW_DAY = "2026-12-15"  # owner review fixes: cents that add up, blank invoices, rate → quote → invoice links; privacy policy updated
 IMAGE_CHIPS = ["{{icon:lock}} Your pictures never leave your device", "{{icon:check}} Free, no sign-up"]
 IMAGE_LIBS = ["js/pdf-common.js", "js/image-common.js"]  # pdf-common.js gives the drop zone, results panel and ZIP
 TIME_LIBS = ["js/date-common.js"]
@@ -1491,7 +1492,7 @@ PAGES = [
          intro="Free tools for sole traders, freelancers and contractors in the UK, plus what's different about working for yourself here.",
          chips=["{{flag:uk}} Built for the UK", "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
-    dict(tool="hourly-rate", src="hourly-rate.html", updated=MONEY_DAY, script="hourly-rate.js",
+    dict(tool="hourly-rate", src="hourly-rate.html", updated=REVIEW_DAY, script="hourly-rate.js",
          title="Freelance Hourly Rate Calculator | ToolNest by Vintayz",
          description="Work out the hourly rate you need to charge as a freelancer, after tax, expenses, time off and unpaid hours. Free, in USD, GBP, CAD or AUD.",
          intro="Find the hourly rate you need to charge to reach your take-home income goal, after tax, business expenses, time off and the hours clients don't pay for.",
@@ -1503,7 +1504,7 @@ PAGES = [
          intro="Work out the day rate you need to charge, allowing for tax, expenses, holidays, public holidays and the gaps between contracts.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["hourly-rate", "retainer", "hourly-to-annual"]),
-    dict(tool="project-pricing", src="project-pricing.html", updated=MONEY_DAY, script="project-pricing.js",
+    dict(tool="project-pricing", src="project-pricing.html", updated=REVIEW_DAY, script="project-pricing.js",
          title="Project Price Calculator for Freelance Work | ToolNest by Vintayz",
          description="Turn estimated hours, your rate, costs and a risk buffer into a fixed project price and deposit. See what overruns do to your real hourly rate.",
          intro="Turn your estimated hours, hourly rate and project costs into a fixed-price quote, with a safety buffer and deposit worked out for you.",
@@ -1960,7 +1961,7 @@ PAGES = [
          chips=["{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
     # Invoice Generator
-    dict(tool="invoice-generator", src="invoice-generator.html", updated=MONEY_DAY, script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"],
+    dict(tool="invoice-generator", src="invoice-generator.html", updated=REVIEW_DAY, script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"],
          title="Freelance Invoice Generator, Free PDF | ToolNest by Vintayz",
          description="Make a professional freelance invoice and download it as a PDF, free. No sign-up and no watermark. Your details never leave your device.",
          intro="Generate clean, professional invoices and download them as PDFs. Runs completely in your browser with zero server uploads.",
@@ -2007,7 +2008,7 @@ PAGES = [
          intro="Calculate payment gateway processing fees, see your net payout, and find the gross-up amount to charge to cover transaction fees.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["profit-margin", "invoice-generator", "project-pricing"]),
-    dict(tool="quote-generator", src="quote-generator.html", script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"], updated=MONEY_DAY,
+    dict(tool="quote-generator", src="quote-generator.html", script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"], updated=REVIEW_DAY,
          title="Quote and Estimate Generator, Free PDF | ToolNest by Vintayz",
          description="Make a professional quote or estimate for a client and download it as a PDF, free. No sign-up, no watermark, and your details never leave your device.",
          intro="Make a clear quote or estimate for a client, with line items, tax and terms, and download it as a PDF.",
@@ -2187,7 +2188,7 @@ PAGES = [
          chips=["{{icon:check}} Free, no sign-up", "{{icon:lock}} Converted locally"],
          related=["tip-calculator", "bmi-calculator", "timesheet", "percentage"]),
 
-    dict(tool="us-salaried-pay", src="us-take-home-pay.html", script="us-take-home-pay.js", libs=["data/tax-us.js"], updated=CONTENT_DAY,
+    dict(tool="us-salaried-pay", src="us-take-home-pay.html", script="us-take-home-pay.js", libs=["data/tax-us.js"], updated="2026-12-07",
          title="US Take-Home Pay Calculator 2026 (W-2 Salary) | ToolNest by Vintayz",
          description="Calculate your net paycheck after 2026 federal income tax, FICA (Social Security & Medicare), and state tax. Monthly and bi-weekly.",
          intro="See what you take home from your annual W-2 salary in 2026 after federal income tax, FICA payroll taxes, and state taxes.",
@@ -2657,7 +2658,7 @@ PAGES = [
     dict(path="contact/", src="contact.html", updated=CONTENT_DAY, kind="legal",
          title="Contact ToolNest by Vintayz", h1="Contact Us",
          description="Get in touch with ToolNest to report a mistake, suggest a new calculator or ask a question."),
-    dict(path="privacy-policy/", src="privacy-policy.html", kind="legal", updated=EMBED_DAY,
+    dict(path="privacy-policy/", src="privacy-policy.html", kind="legal", updated=REVIEW_DAY,
          title="Privacy Policy | ToolNest by Vintayz", h1="Privacy Policy",
          description="How ToolNest handles personal information, cookies and analytics, and your privacy rights in the UK, the US and India."),
     dict(path="terms/", src="terms.html", kind="legal", updated=EMBED_DAY,

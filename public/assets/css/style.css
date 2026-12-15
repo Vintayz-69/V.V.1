@@ -3927,6 +3927,70 @@ main .section[hidden],
   color: #fff;
 }
 
+/* Invoice and quote generators: example warning on the paper, handover note, small help lines. */
+.inv-example-flag {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+[data-theme="dark"] .inv-example-flag {
+  background: #3a2a08;
+  border-color: #b45309;
+  color: #fde68a;
+}
+
+.inv-example-flag[hidden],
+.inv-handover[hidden],
+.inv-help[hidden],
+.inv-bar-actions .btn[hidden],
+.handoff[hidden] {
+  display: none;
+}
+
+.inv-handover {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--green-600);
+  font-size: 0.88rem;
+}
+
+.inv-help {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--subtle);
+}
+
+#quote-to-invoice .input-wrap {
+  max-width: 180px;
+}
+
+#quote-to-invoice .inv-bar-actions {
+  margin-top: 12px;
+}
+
+/* "Carry this number to the next tool" links under a calculator's results. */
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+
+.field .field-help {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--subtle);
+}
+
 .inv-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -7483,6 +7547,39 @@ button.sol-slot {
 .az-none {
   margin-top: 24px;
   color: var(--muted);
+}
+
+.az-none[hidden],
+.search-best[hidden] {
+  display: none;
+}
+
+.az-none ul {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+}
+
+.az-none li {
+  margin: 6px 0;
+}
+
+.az-none li a {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.search-best {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.search-best a {
+  font-weight: 700;
+}
+
+.search-best-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 /* "Which tool do I need?" tables on hub pages */

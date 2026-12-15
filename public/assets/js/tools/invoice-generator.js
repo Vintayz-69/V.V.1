@@ -5,30 +5,116 @@
 
   var T = window.ToolNest;
 
+  // Whole cents, rounding half up. toPrecision clears floating-point noise first
+  // (100.01 × 0.5 is stored as 50.00499…, which should round to 50.01).
+  function cents(x) { return Math.round(Number((x * 100).toPrecision(12))); }
+
+  // A line's amount, rounded to the cent exactly as it's shown on the invoice.
+  function lineAmount(qty, rate) { return cents((Number(qty) || 0) * (Number(rate) || 0)) / 100; }
+
+  // Each amount is rounded once, and everything after is worked out in whole cents, so the
+  // lines add up to the subtotal and subtotal − discount + tax = total, to the cent, on screen and in the PDF.
   function calculate(v) {
     var items = v.items || [];
-    var subtotal = 0;
-    for (var i = 0; i < items.length; i++) {
-      var q = Number(items[i].qty) || 0;
-      var r = Number(items[i].rate) || 0;
-      subtotal += q * r;
-    }
+    var subtotalC = 0;
+    for (var i = 0; i < items.length; i++) subtotalC += cents((Number(items[i].qty) || 0) * (Number(items[i].rate) || 0));
     var discountPct = Number(v.discountPct) || 0;
     var taxPct = Number(v.taxPct) || 0;
-    var discount = subtotal * (discountPct / 100);
-    var taxable = Math.max(0, subtotal - discount);
-    var tax = taxable * (taxPct / 100);
-    var total = taxable + tax;
-
+    var discountC = cents(subtotalC / 100 * (discountPct / 100));
+    if (subtotalC >= 0 && discountC > subtotalC) discountC = subtotalC;
+    var taxableC = Math.max(0, subtotalC - discountC);
+    var taxC = cents(taxableC / 100 * (taxPct / 100));
     return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      discount: Math.round(discount * 100) / 100,
-      taxable: Math.round(taxable * 100) / 100,
-      tax: Math.round(tax * 100) / 100,
-      total: Math.round(total * 100) / 100
+      subtotal: subtotalC / 100,
+      discount: discountC / 100,
+      taxable: taxableC / 100,
+      tax: taxC / 100,
+      total: (taxableC + taxC) / 100
     };
   }
 
+  var CURRENCIES = {
+    USD: "$",
+    GBP: "£",
+    CAD: "C$",
+    AUD: "A$"
+  };
+
+  function moneyIn(currency, amount) {
+    return (CURRENCIES[currency] || "$") + new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    }).format(Number(amount) || 0);
+  }
+
+  /*
+   * Moving a price from one tool to the next (project pricing → quote → deposit and balance invoices).
+   * Only numbers travel, after "#" in the link, which browsers never send to a server (LEGAL.md §2):
+   * #price=3680&deposit=50&part=deposit&currency=USD&tax=0. Names, addresses and notes never go in it.
+   * Returns null if the link doesn't hold a usable price.
+   */
+  function readHandover(hash) {
+    var p = {};
+    String(hash || "").replace(/^#/, "").split("&").forEach(function (part) {
+      var i = part.indexOf("=");
+      if (i < 1) return;
+      try { p[decodeURIComponent(part.slice(0, i))] = decodeURIComponent(part.slice(i + 1)); } catch (e) { /* skip */ }
+    });
+    if (p.price == null || p.price === "") return null;
+    var price = Number(p.price);
+    if (!isFinite(price) || price <= 0 || price > 1e9) return null;
+    var deposit = p.deposit == null || p.deposit === "" ? 0 : Number(p.deposit);
+    if (!isFinite(deposit) || deposit < 0 || deposit > 100) deposit = 0;
+    var tax = p.tax == null || p.tax === "" ? 0 : Number(p.tax);
+    if (!isFinite(tax) || tax < 0 || tax > 100) tax = 0;
+    return {
+      price: cents(price) / 100,
+      deposit: deposit,
+      part: p.part === "deposit" || p.part === "balance" ? p.part : "full",
+      tax: tax,
+      currency: CURRENCIES[p.currency] ? p.currency : null
+    };
+  }
+
+  // The line item and note a handover link fills in. The deposit is rounded to the cent and the
+  // balance is what's left, the same way as the project pricing calculator, so they add up to the price.
+  function handoverDoc(h, currency) {
+    var priceC = cents(h.price);
+    var depositC = cents(priceC / 100 * (h.deposit / 100));
+    var balanceC = priceC - depositC;
+    var m = function (c) { return moneyIn(currency, c / 100); };
+    var split = h.deposit > 0 && h.deposit < 100;
+    var pct = function (n) { return String(Math.round(n * 100) / 100); };
+    var doc = { items: [], notes: "", taxPct: h.tax, deposit: depositC / 100, balance: balanceC / 100 };
+    if (h.part === "deposit" && h.deposit > 0) {
+      doc.items.push({ desc: "Deposit (" + pct(h.deposit) + "% of the " + m(priceC) + " project price)", qty: 1, rate: depositC / 100 });
+      if (balanceC > 0) doc.notes = "The balance of " + m(balanceC) + " is due when the work is finished.";
+    } else if (h.part === "balance" && split) {
+      doc.items.push({ desc: "Balance (" + pct(100 - h.deposit) + "% of the " + m(priceC) + " project price)", qty: 1, rate: balanceC / 100 });
+      doc.notes = "The deposit of " + m(depositC) + " was invoiced separately.";
+    } else {
+      doc.items.push({ desc: "Project fee", qty: 1, rate: priceC / 100 });
+      if (split) doc.notes = pct(h.deposit) + "% deposit (" + m(depositC) + ") before work starts, and the balance (" + m(balanceC) + ") when the work is finished.";
+    }
+    return doc;
+  }
+
+  // Which parts of a document still hold the worked example's details (or its "[your …]" gaps).
+  function exampleLeftovers(s, ex) {
+    var same = function (k) { return !!s[k] && !!ex[k] && String(s[k]).trim() === String(ex[k]).trim(); };
+    var found = [];
+    if (same("senderName") || same("senderEmail") || same("senderAddress")) found.push("your name and address");
+    if (same("clientName") || same("clientEmail") || same("clientAddress")) found.push("the client's details");
+    if (same("invoiceNumber")) found.push("the number");
+    var exDescs = (ex.items || []).map(function (it) { return String(it.desc || "").trim(); }).filter(Boolean);
+    if ((s.items || []).some(function (it) { return exDescs.indexOf(String(it.desc || "").trim()) !== -1; })) found.push("line items");
+    if (same("notes") || /\[your /i.test(s.notes || "")) found.push("payment details and notes");
+    return found;
+  }
+
+  calculate.exampleLeftovers = exampleLeftovers;
+  calculate.lineAmount = lineAmount;
+  calculate.readHandover = readHandover;
+  calculate.handoverDoc = handoverDoc;
   window.ToolNestCalc = calculate;
 
   // If running in Node test sandbox without full DOM, exit early.
@@ -44,14 +130,9 @@
              total: "Total:", notes: "TERMS & NOTES", draft: "quote-draft" }
   }[KIND];
 
-  var CURRENCIES = {
-    USD: "$",
-    GBP: "£",
-    CAD: "C$",
-    AUD: "A$"
-  };
-
-  var defaultInvoice = {
+  // The worked example. It only appears when the visitor presses "Load example", and the page
+  // flags any example detail still left in, so nobody sends a client the example's name or bank details.
+  var exampleInvoice = {
     currency: "USD",
     docTitle: "invoice",
     senderName: "Sarah Chen Design",
@@ -70,10 +151,10 @@
     ],
     discountPct: 5,
     taxPct: 0,
-    notes: "Payment is appreciated within 14 days.\nDirect deposit / Wire details:\nBank: First National Bank\nAccount: 9876543210\nRouting / Swift: 123456789"
+    notes: "Payment is appreciated within 14 days.\nDirect deposit / Wire details:\nBank: [your bank's name]\nAccount: [your account number]\nRouting / SWIFT: [your routing or SWIFT code]"
   };
 
-  var defaultQuote = {
+  var exampleQuote = {
     currency: "GBP",
     senderName: "Oak & Pixel Studio",
     senderEmail: "hello@oakandpixel.example.com",
@@ -93,12 +174,36 @@
     taxPct: 20,
     notes: "This quote is valid for 30 days.\n50% deposit to start, balance on launch.\nPrices include two rounds of changes."
   };
-  if (KIND === "quote") defaultInvoice = defaultQuote;
-  if (typeof window !== "undefined" && window.ToolNest && window.ToolNest.initialCurrency) {
-    defaultInvoice.currency = window.ToolNest.initialCurrency();
+  var EXAMPLE = KIND === "quote" ? exampleQuote : exampleInvoice;
+  var startCurrency = T && T.initialCurrency ? T.initialCurrency() : "USD";
+  if (!CURRENCIES[startCurrency]) startCurrency = "USD";
+  EXAMPLE.currency = startCurrency;
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   }
 
-  var state = JSON.parse(JSON.stringify(defaultInvoice));
+  // What the page opens with: nothing but today's date and the visitor's currency.
+  function blankDoc() {
+    return {
+      currency: (state && state.currency) || startCurrency,
+      docTitle: "invoice",
+      senderName: "", senderEmail: "", senderAddress: "",
+      clientName: "", clientEmail: "", clientAddress: "",
+      invoiceNumber: "",
+      invoiceDate: todayIso(),
+      dueDate: "",
+      items: [{ desc: "", qty: 1, rate: 0 }],
+      discountPct: 0,
+      taxPct: 0,
+      notes: ""
+    };
+  }
+
+  var state = null;
+  state = blankDoc();
 
   function getCurrencySymbol() {
     return CURRENCIES[state.currency] || "$";
@@ -106,9 +211,7 @@
 
   // Invoices show "C$" and "A$" so a client can't mistake Canadian or Australian dollars for US dollars.
   function formatMoney(amount) {
-    return getCurrencySymbol() + new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 2, maximumFractionDigits: 2
-    }).format(Number(amount) || 0);
+    return moneyIn(state.currency, amount);
   }
 
   function readFromForm() {
@@ -178,14 +281,14 @@
     tr.querySelector(".item-desc").value = desc || "";
     tr.querySelector(".item-qty").value = qty != null ? qty : 1;
     tr.querySelector(".item-rate").value = rate != null ? rate : 0;
-    tr.querySelector(".item-total").textContent = formatMoney((Number(qty) || 0) * (Number(rate) || 0));
+    tr.querySelector(".item-total").textContent = formatMoney(lineAmount(qty, rate));
     tbody.appendChild(tr);
 
     tr.querySelectorAll("input").forEach(function (inp) {
       inp.addEventListener("input", function () {
         var q = Number(tr.querySelector(".item-qty").value) || 0;
         var r = Number(tr.querySelector(".item-rate").value) || 0;
-        tr.querySelector(".item-total").textContent = formatMoney(q * r);
+        tr.querySelector(".item-total").textContent = formatMoney(lineAmount(q, r));
         update();
       });
     });
@@ -224,7 +327,7 @@
     document.getElementById("prev-client-email").textContent = state.clientEmail || "";
     document.getElementById("prev-client-address").textContent = state.clientAddress || "";
 
-    document.getElementById("prev-inv-num").textContent = state.invoiceNumber || WORDS.number;
+    document.getElementById("prev-inv-num").textContent = state.invoiceNumber || "No number yet";
     document.getElementById("prev-inv-date").textContent = state.invoiceDate || "—";
     document.getElementById("prev-inv-due").textContent = state.dueDate || "—";
 
@@ -235,7 +338,7 @@
       var q = Number(it.qty) || 0;
       var rate = Number(it.rate) || 0;
       // textContent, not innerHTML, so typed text (or an opened draft) can never add HTML to the page.
-      [it.desc || "Item", String(q), formatMoney(rate), formatMoney(q * rate)].forEach(function (val, k) {
+      [it.desc || "Item", String(q), formatMoney(rate), formatMoney(lineAmount(q, rate))].forEach(function (val, k) {
         var td = document.createElement("td");
         if (k > 0) td.className = "num";
         td.textContent = val;
@@ -273,12 +376,62 @@
     } else {
       document.getElementById("prev-notes-box").style.display = "none";
     }
+
+    // Flag example details left in, on the preview itself.
+    var flag = document.getElementById("prev-example-flag");
+    if (flag) {
+      var left = exampleLeftovers(state, EXAMPLE);
+      flag.hidden = !left.length;
+      if (left.length) flag.textContent = "Example details still here: " + left.join(", ") + ". Replace them before you send this.";
+    }
+
+    // Quote page: links that start the deposit and balance invoices from this quote (numbers only).
+    var toInvoice = document.getElementById("quote-to-invoice");
+    if (toInvoice) {
+      var depBox = document.getElementById("quote-deposit");
+      var dep = Number(depBox.value);
+      var depOk = depBox.value.trim() !== "" && isFinite(dep) && dep >= 0 && dep <= 100;
+      depBox.setAttribute("aria-invalid", depOk ? "false" : "true");
+      var base = toInvoice.getAttribute("data-invoice-url");
+      var link = function (part) {
+        return base + "#price=" + r.taxable + "&deposit=" + (depOk ? dep : 0) + "&part=" + part +
+          "&currency=" + encodeURIComponent(state.currency) + "&tax=" + (Number(state.taxPct) || 0);
+      };
+      var depLink = document.getElementById("quote-deposit-invoice");
+      var balLink = document.getElementById("quote-balance-invoice");
+      var usable = r.taxable > 0 && depOk;
+      depLink.hidden = !usable || dep === 0 || dep === 100;
+      balLink.hidden = !usable;
+      depLink.href = link("deposit");
+      balLink.href = dep > 0 && dep < 100 ? link("balance") : link("full");
+      balLink.textContent = dep > 0 && dep < 100 ? "Invoice the balance" : "Invoice the full amount";
+      document.getElementById("quote-invoice-note").hidden = usable;
+    }
+  }
+
+  // Shown before the PDF is made: who it's for, the dates and the money, in one place.
+  function checkBeforeDownload() {
+    var r = calculate(state);
+    var lines = ["Check before you download:", ""];
+    lines.push("Number: " + (String(state.invoiceNumber || "").trim() || "none yet"));
+    lines.push((KIND === "quote" ? "For: " : "To: ") + (String(state.clientName || "").trim() || "no client name yet"));
+    lines.push((KIND === "quote" ? "Quote date: " : "Invoice date: ") + (state.invoiceDate || "none"));
+    lines.push((KIND === "quote" ? "Valid until: " : "Due date: ") + (state.dueDate || "none set"));
+    lines.push("Discount: " + (Number(state.discountPct) || 0) + "%" + (r.discount > 0 ? " (−" + formatMoney(r.discount) + ")" : ""));
+    lines.push("Tax: " + (Number(state.taxPct) || 0) + "%" + (r.tax > 0 ? " (" + formatMoney(r.tax) + ")" : ""));
+    lines.push((KIND === "quote" ? "Total: " : "Total due: ") + formatMoney(r.total));
+    var left = exampleLeftovers(state, EXAMPLE);
+    if (left.length) lines.push("", "Example details still here: " + left.join(", ") + ".");
+    lines.push("", "Press OK to download the PDF, or Cancel to go back and change it.");
+    return window.confirm(lines.join("\n"));
   }
 
   // --- PDF Export with pdf-lib ---
   var A4 = [595.28, 841.89]; // A4 in points (width x height)
 
   async function downloadPdf() {
+    readFromForm();
+    if (!checkBeforeDownload()) return;
     var btn = document.getElementById("btn-download-pdf");
     var origText = btn.innerHTML;
     btn.disabled = true;
@@ -371,8 +524,8 @@
       text(titleText(), margin, 24, fontBold, navy);
       textRight("Date: " + (state.invoiceDate || ""), right, 10, font, textDark);
       y -= 16;
-      text(state.invoiceNumber || WORDS.number, margin, 11, font, subtle);
-      textRight(WORDS.dueLabel + (state.dueDate || ""), right, 10, fontBold, navy);
+      if (state.invoiceNumber) text(state.invoiceNumber, margin, 11, font, subtle);
+      if (state.dueDate) textRight(WORDS.dueLabel + state.dueDate, right, 10, fontBold, navy);
       y -= 34;
       page.drawLine({ start: { x: margin, y: y }, end: { x: right, y: y }, thickness: 1, color: borderGray });
       y -= 25;
@@ -426,7 +579,7 @@
         }
         textRight(String(q), qtyRight, 9.5, font, textDark);
         textRight(formatMoney(r), rateRight, 9.5, font, textDark);
-        textRight(formatMoney(q * r), amountRight, 9.5, font, textDark);
+        textRight(formatMoney(lineAmount(q, r)), amountRight, 9.5, font, textDark);
         lines.forEach(function (ln, k) {
           text(ln, margin + 10, 9.5, font, textDark);
           if (k < lines.length - 1) y -= 12;
@@ -516,8 +669,8 @@
       try {
         var parsed = JSON.parse(e.target.result);
         if (!parsed || typeof parsed !== "object") throw new Error("this is not a draft file");
-        // Start from the example's shape so a partial or older draft still opens.
-        var next = JSON.parse(JSON.stringify(defaultInvoice));
+        // Start from a blank document so a partial or older draft still opens.
+        var next = blankDoc();
         Object.keys(next).forEach(function (k) {
           if (k in parsed) next[k] = parsed[k];
         });
@@ -546,11 +699,21 @@
 
   document.getElementById("btn-download-pdf").addEventListener("click", downloadPdf);
   document.getElementById("btn-save-draft").addEventListener("click", saveDraft);
-  document.getElementById("btn-reset-example").addEventListener("click", function () {
-    state = JSON.parse(JSON.stringify(defaultInvoice));
+  document.getElementById("btn-load-example").addEventListener("click", function () {
+    var currency = state.currency;
+    state = JSON.parse(JSON.stringify(EXAMPLE));
+    state.currency = currency;
     populateForm();
     update();
   });
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    if (!window.confirm("Clear everything and start a blank " + WORDS.docName.toLowerCase() + "?")) return;
+    state = blankDoc();
+    populateForm();
+    update();
+  });
+  var depositBox = document.getElementById("quote-deposit");
+  if (depositBox) depositBox.addEventListener("input", update);
 
   var fileInput = document.getElementById("inv-file-draft");
   fileInput.addEventListener("change", function (e) {
@@ -559,7 +722,20 @@
     }
   });
 
-  // Initial load
+  // Initial load: blank, or filled from a price passed on by another of our tools.
+  var handover = readHandover(window.location.hash);
+  if (handover) {
+    if (handover.currency) state.currency = handover.currency;
+    var filled = handoverDoc(handover, state.currency);
+    state.items = filled.items;
+    state.notes = filled.notes;
+    state.taxPct = filled.taxPct;
+    if (depositBox && handover.deposit > 0) depositBox.value = String(handover.deposit);
+    // The numbers are in the form now, so take them out of the address bar.
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    var arrived = document.getElementById("handover-note");
+    if (arrived) arrived.hidden = false;
+  }
   populateForm();
   update();
 })();

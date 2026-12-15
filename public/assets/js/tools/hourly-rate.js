@@ -52,6 +52,14 @@
       T.setText("out-taxamt", money(r.tax));
       T.setText("out-hours", T.formatNumber(r.billableHours));
 
+      // Carry the rate (rounded up to the cent, so it's never below the minimum) to project pricing.
+      var toProject = document.getElementById("to-project");
+      if (toProject && isFinite(r.hourly)) {
+        var rate = Math.ceil(Number((r.hourly * 100).toPrecision(12))) / 100;
+        toProject.href = toProject.href.split("#")[0] + "#rate=" + rate + "&currency=" + encodeURIComponent(currency);
+        toProject.textContent = "Price a project at " + money(rate) + " an hour";
+      }
+
       var pcts = [50, 60, 70, 80, 90];
       if (pcts.indexOf(v.billable) === -1) pcts.push(v.billable);
       pcts.sort(function (a, b) { return a - b; });

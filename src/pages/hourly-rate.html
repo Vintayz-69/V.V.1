@@ -28,6 +28,7 @@
         <label for="tax">Estimated total tax rate<span class="hint">Income tax plus SE tax or NI</span></label>
         <div class="input-wrap"><input id="tax" type="text" inputmode="decimal" value="25" autocomplete="off"><span class="affix">%</span></div>
         <span class="error-msg">Enter a rate from 0 to 90.</span>
+        <span class="field-help">25% is only the example's figure, and it changes the answer a lot. <a href="{{root}}freelance/tax-set-aside-calculator/">Estimate your own rate</a> for the US, UK, Canada or Australia.</span>
       </div>
 
       <div class="field">
@@ -46,6 +47,7 @@
         <label for="billable">Billable percentage<span class="hint">Share of time clients pay for</span></label>
         <div class="input-wrap"><input id="billable" type="text" inputmode="decimal" value="70" autocomplete="off"><span class="affix">%</span></div>
         <span class="error-msg">Enter a percentage from 1 to 100.</span>
+        <span class="field-help">70% is only the example's figure. <a href="{{root}}freelance/billable-hours-calculator/">Work out your own billable time</a> from the hours you spend on admin and finding clients.</span>
       </div>
 
       <div class="form-actions span-2">
@@ -66,6 +68,9 @@
         <li><span>Billable hours per year</span><span id="out-hours">—</span></li>
       </ul>
       <p class="result-note">This is the least you'd need to charge to reach your goal. Some freelancers add a safety margin on top for slow months.</p>
+      <div class="handoff">
+        <a class="btn btn-sm btn-primary" id="to-project" href="{{root}}freelance/project-pricing-calculator/">Price a project at this rate</a>
+      </div>
     </div>
   </section>
 

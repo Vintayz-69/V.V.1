@@ -22,7 +22,7 @@
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../../assets/js/theme.js?v=d0cb052c"></script>
-<link rel="stylesheet" href="../../assets/css/style.css?v=85fe38b9">
+<link rel="stylesheet" href="../../assets/css/style.css?v=bf58675f">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,7 +58,7 @@
       "description": "Make a professional quote or estimate for a client and download it as a PDF, free. No sign-up, no watermark, and your details never leave your device.",
       "inLanguage": "en",
       "isAccessibleForFree": true,
-      "dateModified": "2026-10-17",
+      "dateModified": "2026-12-15",
       "publisher": {
         "@type": "Organization",
         "name": "Vintayz",
@@ -139,8 +139,10 @@
             <button type="button" class="btn btn-sm" id="btn-save-draft"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg> Save draft</button>
             <input type="file" id="inv-file-draft" accept=".json" class="rf-file">
             <label for="inv-file-draft" class="btn btn-sm"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg> Open draft</label>
-            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-example">Reset example</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-load-example">Load example</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-clear">Clear</button>
           </div>
+          <p class="inv-handover" id="handover-note" role="status" hidden>The price came from the project pricing calculator. Add your own details and your client's below: names and addresses are never carried between pages, so they can't end up in a link.</p>
           <p class="rf-privacy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> <span><strong>Privacy first:</strong> Your quote is created entirely in your browser. Nothing you type or download is ever uploaded or saved on our servers.</span></p>
         </div>
 
@@ -151,7 +153,7 @@
               <div class="select-wrap">
                 <select id="inv-currency">
                   <option value="USD">USD ($)</option>
-                  <option value="GBP" selected>GBP (£)</option>
+                  <option value="GBP">GBP (£)</option>
                   <option value="CAD">CAD (C$)</option>
                   <option value="AUD">AUD (A$)</option>
                 </select>
@@ -159,18 +161,18 @@
             </div>
             <div class="field">
               <label for="inv-number">Quote number</label>
-              <input type="text" id="inv-number" value="QUO-2026-014" placeholder="e.g. QUO-001">
+              <input type="text" id="inv-number" placeholder="e.g. QUO-001">
             </div>
           </div>
 
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-date">Quote date</label>
-              <input type="date" id="inv-date" value="2026-09-30">
+              <input type="date" id="inv-date">
             </div>
             <div class="field">
               <label for="inv-due">Valid until</label>
-              <input type="date" id="inv-due" value="2026-10-30">
+              <input type="date" id="inv-due">
             </div>
           </div>
         </div>
@@ -179,16 +181,16 @@
           <h3>Your Business Info (From)</h3>
           <div class="field">
             <label for="inv-from-name">Your name or business</label>
-            <input type="text" id="inv-from-name" placeholder="e.g. Oak &amp; Pixel Studio" value="Oak &amp; Pixel Studio">
+            <input type="text" id="inv-from-name" placeholder="e.g. Oak &amp; Pixel Studio">
           </div>
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-from-email">Email</label>
-              <input type="email" id="inv-from-email" placeholder="you@example.com" value="hello@oakandpixel.example.com">
+              <input type="email" id="inv-from-email" placeholder="you@example.com">
             </div>
             <div class="field">
               <label for="inv-from-address">City, state, country / tax ID</label>
-              <input type="text" id="inv-from-address" placeholder="Bristol, United Kingdom" value="Bristol, United Kingdom">
+              <input type="text" id="inv-from-address" placeholder="Bristol, United Kingdom">
             </div>
           </div>
         </div>
@@ -197,16 +199,16 @@
           <h3>Client Info (Prepared For)</h3>
           <div class="field">
             <label for="inv-to-name">Client business or name</label>
-            <input type="text" id="inv-to-name" placeholder="e.g. Harbour Coffee Co." value="Harbour Coffee Co.">
+            <input type="text" id="inv-to-name" placeholder="e.g. Harbour Coffee Co.">
           </div>
           <div class="inv-grid-2">
             <div class="field">
               <label for="inv-to-email">Client email</label>
-              <input type="email" id="inv-to-email" placeholder="client@example.com" value="owner@harbourcoffee.example.com">
+              <input type="email" id="inv-to-email" placeholder="client@example.com">
             </div>
             <div class="field">
               <label for="inv-to-address">Client location / billing address</label>
-              <input type="text" id="inv-to-address" placeholder="Bath, United Kingdom" value="Bath, United Kingdom">
+              <input type="text" id="inv-to-address" placeholder="Bath, United Kingdom">
             </div>
           </div>
         </div>
@@ -236,9 +238,23 @@
             </div>
             <div class="field">
               <label for="inv-tax">Tax %<span class="hint">VAT, GST or sales tax</span></label>
-              <input type="text" inputmode="decimal" id="inv-tax" value="20" placeholder="0">
+              <input type="text" inputmode="decimal" id="inv-tax" value="0" placeholder="0">
             </div>
           </div>
+        </div>
+
+        <div class="inv-card" id="quote-to-invoice" data-invoice-url="../../freelance/invoice-generator/">
+          <h3>Client said yes? Turn this quote into invoices</h3>
+          <div class="field">
+            <label for="quote-deposit">Deposit<span class="hint">Share of the price to invoice before you start. Enter 0 for one invoice at the end.</span></label>
+            <div class="input-wrap"><input id="quote-deposit" type="text" inputmode="decimal" value="50" autocomplete="off"><span class="affix">%</span></div>
+          </div>
+          <div class="inv-bar-actions">
+            <a class="btn btn-sm" id="quote-deposit-invoice" href="../../freelance/invoice-generator/">Invoice the deposit</a>
+            <a class="btn btn-sm" id="quote-balance-invoice" href="../../freelance/invoice-generator/">Invoice the balance</a>
+          </div>
+          <p class="inv-help" id="quote-invoice-note" hidden>Add a price above, and a deposit from 0 to 100%, to make the invoices.</p>
+          <p class="inv-help">The deposit is rounded to the cent and the balance is the rest, so the two invoices add up to the quote (before tax). Only the amounts, currency and tax rate go to the invoice page.</p>
         </div>
 
         <div class="inv-card">
@@ -253,29 +269,30 @@
       <!-- Live Preview Panel -->
       <div class="inv-preview-panel">
         <div class="inv-paper" id="invoice-paper">
+          <p class="inv-example-flag" id="prev-example-flag" role="status" hidden></p>
           <div class="inv-paper-header">
             <div>
               <h2 class="inv-paper-title">QUOTE</h2>
-              <div class="inv-paper-meta" id="prev-inv-num">QUO-2026-014</div>
+              <div class="inv-paper-meta" id="prev-inv-num"></div>
             </div>
             <div class="inv-paper-dates">
-              <p><strong>Date:</strong> <span id="prev-inv-date">2026-09-30</span></p>
-              <p><strong>Valid until:</strong> <span id="prev-inv-due">2026-10-30</span></p>
+              <p><strong>Date:</strong> <span id="prev-inv-date"></span></p>
+              <p><strong>Valid until:</strong> <span id="prev-inv-due"></span></p>
             </div>
           </div>
 
           <div class="inv-paper-parties">
             <div>
               <span class="inv-party-lbl">From</span>
-              <strong id="prev-sender-name">Oak &amp; Pixel Studio</strong>
-              <div id="prev-sender-email">hello@oakandpixel.example.com</div>
-              <div id="prev-sender-address">Bristol, United Kingdom</div>
+              <strong id="prev-sender-name"></strong>
+              <div id="prev-sender-email"></div>
+              <div id="prev-sender-address"></div>
             </div>
             <div>
               <span class="inv-party-lbl">Prepared For</span>
-              <strong id="prev-client-name">Harbour Coffee Co.</strong>
-              <div id="prev-client-email">owner@harbourcoffee.example.com</div>
-              <div id="prev-client-address">Bath, United Kingdom</div>
+              <strong id="prev-client-name"></strong>
+              <div id="prev-client-email"></div>
+              <div id="prev-client-address"></div>
             </div>
           </div>
 
@@ -331,8 +348,10 @@
       <li><strong>Set the quote date and "valid until" date.</strong> Prices and availability change, so say how long the quote stands.</li>
       <li><strong>List the work or items</strong>, with quantities or hours and your rate. Add a discount or tax if they apply.</li>
       <li><strong>Add your terms</strong>: what's included, how many rounds of changes, any deposit and when you'll invoice.</li>
-      <li><strong>Download the PDF</strong> and send it. When the client says yes, the <a href="../../freelance/invoice-generator/">invoice generator</a> uses the same layout, so you can copy the lines across.</li>
+      <li><strong>Download the PDF</strong> and send it. Before it downloads, the page shows who it's for, the dates, discount, tax and total together, so you can check them.</li>
+      <li><strong>When the client says yes</strong>, use "Turn this quote into invoices" to open a deposit invoice and a balance invoice with the amounts already filled in.</li>
     </ol>
+    <p>The page opens blank, dated today. To see how a finished quote looks, press <strong>Load example</strong>. If any of the example's details are still there when you download, the page tells you which.</p>
 
     <h2>How the total is calculated</h2>
     <div class="formula">Line total   = quantity × rate
@@ -340,6 +359,7 @@ Subtotal     = all line totals added together
 Discount     = subtotal × discount %
 Tax          = (subtotal − discount) × tax %
 Total        = subtotal − discount + tax</div>
+    <p>Each line, the discount and the tax are rounded to the nearest cent (or penny) once, and the total is worked out from those rounded amounts. So the figures on the quote always add up exactly.</p>
 
     <h2>Worked example</h2>
     <p>Oak &amp; Pixel Studio quotes a coffee shop for a 5-page website (£1,800.00), copywriting for 5 pages at £120.00 each (£600.00) and an online shop set-up (£650.00). The subtotal is <strong>£3,050.00</strong>. The studio is VAT-registered, so it adds 20% VAT of £610.00, for a total of <strong>£3,660.00</strong>.</p>
@@ -357,7 +377,7 @@ Total        = subtotal − discount + tax</div>
     </ul>
 
     <h2>From quote to invoice</h2>
-    <p>When the client accepts, the work and prices on the quote become your invoice. If you ask for a 50% deposit on a $3,680 project, invoice $1,840 to start and $1,840 at the end. For more stages, the <a href="../../freelance/milestone-payment-calculator/">milestone payment calculator</a> splits a price into a deposit, milestones and a final payment. Our <a href="../../freelance/project-pricing-calculator/">project pricing calculator</a> works out the price and deposit, and the <a href="../../freelance/invoice-generator/">invoice generator</a> makes the invoice.</p>
+    <p>When the client accepts, the work and prices on the quote become your invoice. If you ask for a 50% deposit on a $3,680 project, invoice $1,840 to start and $1,840 at the end. The "Turn this quote into invoices" box above does this for you: it opens the invoice generator with the deposit or the balance already filled in. When a price doesn't split evenly, the deposit is rounded to the cent and the balance is the rest, so a 50% deposit on $100.01 is $50.01 and the balance is $50.00. For more stages, the <a href="../../freelance/milestone-payment-calculator/">milestone payment calculator</a> splits a price into a deposit, milestones and a final payment. Our <a href="../../freelance/project-pricing-calculator/">project pricing calculator</a> works out the price and deposit, and the <a href="../../freelance/invoice-generator/">invoice generator</a> makes the invoice.</p>
 
     <h2>Frequently asked questions</h2>
     <div class="faq">
@@ -411,7 +431,7 @@ Total        = subtotal − discount + tax</div>
     <div class="disclaimer">
       <p><strong>Disclaimer:</strong> results are estimates for planning only and are not tax, legal or financial advice. Rules and rates vary by country, state and personal situation. Check with a qualified accountant before making decisions. <a href="../../disclaimer/">Read the full disclaimer</a>.</p>
     </div>
-    <p class="updated">Last updated: <time datetime="2026-10-17">17 October 2026</time></p>
+    <p class="updated">Last updated: <time datetime="2026-12-15">15 December 2026</time></p>
   </div>
 </div>
 </main>
@@ -492,6 +512,6 @@ Total        = subtotal − discount + tax</div>
 
 <script src="../../assets/js/common.js?v=25d08c52"></script>
 <script src="../../assets/vendor/pdf-lib/pdf-lib.min.js?v=2c328f3f"></script>
-<script src="../../assets/js/tools/invoice-generator.js?v=c8697cb8"></script>
+<script src="../../assets/js/tools/invoice-generator.js?v=9b2f72ea"></script>
 </body>
 </html>

@@ -3586,6 +3586,106 @@ async function resumePdfTests() {
   check("share caps pairs at 40", S.decodeShare("#" + Array.from({ length: 50 }, (_, i) => `k${i}=1`).join("&")).length, 40);
 }
 
+// ---------------- Money that adds up to the cent (2026-12-15 owner review)
+// Each amount is rounded once and the last part is what's left, so totals always reconcile.
+{
+  const pp = load("project-pricing");
+  const odd = pp({ hours: 1, rate: 100.01, costs: 0, buffer: 0, deposit: 50 });
+  expectAll("project-pricing $100.01 deposit split", odd, { price: 100.01, deposit: 50.01, balance: 50 });
+  check("project-pricing $100.01 deposit + balance = price", Math.round((odd.deposit + odd.balance) * 100), 10001);
+  for (const v of [
+    { hours: 7, rate: 33.33, costs: 12.34, buffer: 12.5, deposit: 33 },
+    { hours: 2.75, rate: 49.99, costs: 0.01, buffer: 7, deposit: 25 },
+    { hours: 13, rate: 77.77, costs: 99.99, buffer: 33.3, deposit: 66.6 }
+  ]) {
+    const r = pp(v);
+    const c = (n) => Math.round(n * 100);
+    check(`project-pricing parts add up ${v.rate}`, c(r.labour) + c(v.costs) + c(r.buffer), c(r.price));
+    check(`project-pricing deposit + balance ${v.rate}`, c(r.deposit) + c(r.balance), c(r.price));
+  }
+  // Page example: Sam's $3,680 price covers 46.4 hours at $75, so 6 hours 24 minutes of extra work.
+  const sam = pp({ hours: 40, rate: 75, costs: 200, buffer: 15, deposit: 50 });
+  expectAll("project-pricing Sam extra work", sam, { coveredHours: 46.4, extraHours: 6.4 });
+  check("project-pricing Sam extra work words", pp.hoursText(sam.extraHours), "6 hours 24 minutes");
+  check("project-pricing hoursText 1 hour 1 minute", pp.hoursText(61 / 60), "1 hour 1 minute");
+  check("project-pricing hoursText none", pp.hoursText(0), "None");
+  check("project-pricing no rate, no extra-work line", pp({ hours: 10, rate: 0, costs: 0, buffer: 10, deposit: 0 }).extraHours, undefined);
+
+  const inv = load("invoice-generator");
+  expectAll("invoice $100.01 with 50% discount", inv({ items: [{ qty: 1, rate: 100.01 }], discountPct: 50, taxPct: 0 }),
+    { subtotal: 100.01, discount: 50.01, taxable: 50, tax: 0, total: 50 });
+  expectAll("invoice line amounts rounded once", inv({ items: [{ qty: 1.5, rate: 33.33 }, { qty: 3, rate: 0.333 }], discountPct: 0, taxPct: 0 }),
+    { subtotal: 51.0 });
+  check("invoice line amount 1.5 × 33.33", inv.lineAmount(1.5, 33.33), 50);
+  check("invoice line amount 3 × 0.333", inv.lineAmount(3, 0.333), 1);
+  const t = inv({ items: [{ qty: 3, rate: 19.99 }, { qty: 1, rate: 0.05 }], discountPct: 7.5, taxPct: 8.875 });
+  const c = (n) => Math.round(n * 100);
+  check("invoice subtotal − discount = taxable", c(t.subtotal) - c(t.discount), c(t.taxable));
+  check("invoice taxable + tax = total", c(t.taxable) + c(t.tax), c(t.total));
+  check("invoice discount over 100% stops at the subtotal", inv({ items: [{ qty: 1, rate: 10 }], discountPct: 150, taxPct: 0 }).discount, 10);
+
+  // Project pricing → quote → deposit and balance invoices: numbers only, after "#".
+  const h = inv.readHandover("#price=3680&deposit=50&currency=USD");
+  expectAll("handover read", h, { price: 3680, deposit: 50, part: "full", tax: 0, currency: "USD" });
+  check("handover needs a price", inv.readHandover("#deposit=50"), null);
+  check("handover ignores share-style links", inv.readHandover("#q=invoice"), null);
+  check("handover refuses a negative price", inv.readHandover("#price=-5"), null);
+  check("handover ignores an odd currency", inv.readHandover("#price=10&currency=EUR").currency, null);
+  check("handover deposit over 100 ignored", inv.readHandover("#price=10&deposit=150").deposit, 0);
+  const quote = inv.handoverDoc(h, "USD");
+  check("handover quote line", JSON.stringify(quote.items), '[{"desc":"Project fee","qty":1,"rate":3680}]');
+  check("handover quote note", quote.notes, "50% deposit ($1,840.00) before work starts, and the balance ($1,840.00) when the work is finished.");
+  const dep = inv.handoverDoc(inv.readHandover("#price=3680&deposit=50&part=deposit&currency=USD"), "USD");
+  check("handover deposit invoice line", JSON.stringify(dep.items), '[{"desc":"Deposit (50% of the $3,680.00 project price)","qty":1,"rate":1840}]');
+  check("handover deposit invoice note", dep.notes, "The balance of $1,840.00 is due when the work is finished.");
+  const oddDep = inv.handoverDoc(inv.readHandover("#price=100.01&deposit=50&part=deposit&currency=GBP&tax=20"), "GBP");
+  const oddBal = inv.handoverDoc(inv.readHandover("#price=100.01&deposit=50&part=balance&currency=GBP&tax=20"), "GBP");
+  expectAll("handover £100.01 deposit", oddDep, { deposit: 50.01, balance: 50, taxPct: 20 });
+  check("handover £100.01 balance line", oddBal.items[0].rate, 50);
+  check("handover £100.01 balance note", oddBal.notes, "The deposit of £50.01 was invoiced separately.");
+  check("handover deposit + balance = price", c(oddDep.items[0].rate) + c(oddBal.items[0].rate), 10001);
+  const noSplit = inv.handoverDoc(inv.readHandover("#price=500&deposit=0&part=deposit"), "USD");
+  check("handover 0% deposit gives one full line", noSplit.items[0].desc + " " + noSplit.items[0].rate, "Project fee 500");
+
+  // Example details left in are flagged.
+  const ex = { senderName: "Sarah Chen Design", clientName: "Acme Digital Studio", invoiceNumber: "INV-2026-001",
+    items: [{ desc: "Brand Identity & Logo Suite" }], notes: "Bank: [your bank's name]" };
+  check("example leftovers: blank doc", inv.exampleLeftovers({ items: [{ desc: "" }], notes: "" }, ex).length, 0);
+  check("example leftovers: whole example", inv.exampleLeftovers(ex, ex).join("|"), "your name and address|the client's details|the number|line items|payment details and notes");
+  check("example leftovers: only bank gaps left", inv.exampleLeftovers({ senderName: "Me", clientName: "Them", items: [{ desc: "Logo" }], notes: "Account: [your account number]" }, ex).join("|"), "payment details and notes");
+}
+
+// ---------------- Site search: the questions the About page invites (2026-12-15 owner review)
+{
+  const sandbox = { window: {}, document: { getElementById: () => null } };
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(JS, "js/tool-search.js"), "utf8"), sandbox);
+  const S = sandbox.window.ToolNestSearch;
+  const page = fs.readFileSync(path.join(__dirname, "..", "public", "all-tools", "index.html"), "utf8");
+  const tools = [...page.matchAll(/<li data-search="([^"]*)"><a href="[^"]*">([^<]*)<\/a>/g)].map((m) => ({ words: m[1], name: m[2] }));
+  check("search index has tools", tools.length > 80, true);
+  const bestFor = (q) => {
+    const hits = tools.filter((t) => S.matches(t.words, q));
+    let best = null, top = -1;
+    for (const t of hits) { const s = S.score(t.name, t.words, q); if (s > top) { top = s; best = t; } }
+    return { hits: hits.map((t) => t.name), best: best && best.name };
+  };
+  for (const [q, first, alsoShown] of [
+    ["How much should I charge?", "Freelance Hourly Rate Calculator", "Project Pricing Calculator"],
+    ["How much tax should I set aside?", "Freelance Tax Set-Aside Calculator", null],
+    ["What happens in a quiet month?", "Income Smoothing Calculator", "Emergency Fund Calculator for Freelancers"],
+    ["Unpaid invoice", "Invoice Due Date Calculator", "Late Payment Interest Calculator"],
+    ["1099 vs W2", "1099 vs W-2 Calculator", null],
+    ["1099 vs W-2", "1099 vs W-2 Calculator", null],
+    ["overdue invoice", "Invoice Due Date Calculator", "Late Payment Interest Calculator"]
+  ]) {
+    const r = bestFor(q);
+    check(`search "${q}" best match`, r.best, first);
+    if (alsoShown) check(`search "${q}" also shows ${alsoShown}`, r.hits.includes(alsoShown), true);
+  }
+  check("search: plain words still work", bestFor("merge pdf").best, "Merge PDF Files");
+}
+
 hashTests().catch((err) => {
   failed++;
   console.log(`FAIL  hash tests: ${err.message}`);

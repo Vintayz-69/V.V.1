@@ -6,14 +6,47 @@
 (function () {
   "use strict";
 
-  // Words that don't help find a tool ("how to merge my pdf files" → "merge").
+  // Words that don't help find a tool ("how much should I charge?" → "charge").
   var FILLER = {
     a: 1, an: 1, the: 1, to: 1, my: 1, i: 1, me: 1, how: 1, do: 1, can: 1, want: 1, need: 1, for: 1, of: 1,
-    and: 1, into: 1, in: 1, on: 1, with: 1, online: 1, free: 1, tool: 1, tools: 1
+    and: 1, into: 1, in: 1, on: 1, with: 1, online: 1, free: 1, tool: 1, tools: 1,
+    what: 1, whats: 1, which: 1, when: 1, why: 1, who: 1, much: 1, many: 1, should: 1, would: 1, could: 1,
+    will: 1, is: 1, are: 1, am: 1, be: 1, it: 1, if: 1, does: 1, did: 1, happens: 1, happen: 1, get: 1,
+    at: 1, by: 1, from: 1, or: 1, your: 1, our: 1, we: 1, you: 1, there: 1, this: 1, that: 1, about: 1,
+    calculator: 1, calculate: 1, calc: 1, work: 1, out: 1, s: 1
+  };
+
+  // Other ways people say the same thing. A query word matches if it, or any word listed for it,
+  // starts a word in the tool's text. Keep this short and obvious; tool-specific words belong in
+  // the tool's keywords in build.py.
+  var SYNONYMS = {
+    charge: ["charge", "rate", "price", "pricing"],
+    charging: ["charge", "rate", "price", "pricing"],
+    unpaid: ["unpaid", "overdue", "late"],
+    overdue: ["overdue", "late", "unpaid"],
+    owed: ["owed", "overdue", "late", "unpaid"],
+    quiet: ["quiet", "slow", "irregular", "smoothing"],
+    slow: ["slow", "quiet", "irregular", "smoothing"],
+    irregular: ["irregular", "uneven", "quiet", "smoothing"],
+    salary: ["salary", "wage", "pay"],
+    wage: ["wage", "salary", "pay"],
+    cv: ["cv", "resume"],
+    resume: ["resume", "cv"],
+    color: ["color", "colour"],
+    colour: ["colour", "color"],
+    jpeg: ["jpeg", "jpg"],
+    jpg: ["jpg", "jpeg"],
+    estimate: ["estimate", "quote"],
+    bill: ["bill", "invoice"],
+    billing: ["billing", "invoice"],
+    vs: ["vs", "versus", "comparison", "compare"],
+    versus: ["versus", "vs", "comparison", "compare"]
   };
 
   function words(text) {
-    return String(text || "").toLowerCase().replace(/[^a-z0-9À-ɏ]+/g, " ").split(" ").filter(Boolean);
+    return String(text || "").toLowerCase()
+      .replace(/([a-z])-(\d)/g, "$1$2") // "W-2" and "W2" are the same word
+      .replace(/[^a-z0-9À-ɏ]+/g, " ").split(" ").filter(Boolean);
   }
 
   // The words to look for: filler dropped, simple plurals made singular ("pdfs" → "pdf").
@@ -23,11 +56,33 @@
     });
   }
 
-  // True when every query word starts a word in the text ("comp" matches "compress").
+  function hasWord(have, w) {
+    return (SYNONYMS[w] || [w]).some(function (alt) { return have.indexOf(" " + alt) !== -1; });
+  }
+
+  // True when every query word (or a word listed for it) starts a word in the text ("comp" matches "compress").
   function matches(text, query) {
     var wanted = queryWords(query);
     var have = " " + words(text).join(" ");
-    return wanted.every(function (w) { return have.indexOf(" " + w) !== -1; });
+    return wanted.every(function (w) { return hasWord(have, w); });
+  }
+
+  // How closely a tool fits, for putting the best match first: words found in the tool's own name
+  // count most, then the very word typed (not only a synonym).
+  function score(name, text, query) {
+    var wanted = queryWords(query);
+    var inName = " " + words(name).join(" ");
+    var have = " " + words(text).join(" ");
+    var total = 0;
+    // A tool whose words hold the whole question, as typed ("how much should i charge"), fits best.
+    var phrase = words(query).join(" ");
+    if (phrase.indexOf(" ") !== -1 && (have + " ").indexOf(" " + phrase + " ") !== -1) total += 20;
+    wanted.forEach(function (w) {
+      if (inName.indexOf(" " + w) !== -1) total += 4;
+      else if (hasWord(inName, w)) total += 3;
+      if (have.indexOf(" " + w) !== -1) total += 1;
+    });
+    return total;
   }
 
   /*
@@ -53,7 +108,7 @@
     };
   }
 
-  window.ToolNestSearch = { matches: matches, queryWords: queryWords, deckPlace: deckPlace };
+  window.ToolNestSearch = { matches: matches, score: score, queryWords: queryWords, deckPlace: deckPlace };
 
   var input = document.getElementById("tool-search");
   if (!input) return;
