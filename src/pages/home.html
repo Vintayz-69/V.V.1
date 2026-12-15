@@ -17,14 +17,23 @@
     <div class="preview-wrap">
     <aside class="preview-card tilt" data-tilt aria-label="Example result from the hourly rate calculator">
       <span class="label"><span class="live-dot"></span>Example result</span>
-      <div class="big">$63.99 <small>/ hour</small></div>
+      <div class="big" aria-live="polite"><span id="hero-rate">$63.99</span> <small>/ hour</small></div>
       <dl>
         <dt>Take-home goal</dt><dd>$60,000</dd>
-        <dt>Day rate (8 hours)</dt><dd>$511.90</dd>
+        <dt>Day rate (8 hours)</dt><dd id="hero-day">$511.90</dd>
         <dt>Monthly revenue target</dt><dd>$7,166.67</dd>
-        <dt>Billable hours per year</dt><dd>1,344</dd>
+        <dt>Billable hours per year</dt><dd id="hero-hours">1,344</dd>
       </dl>
-      <p class="caption">From our worked example: $60k take-home, $6k expenses, 25% tax, 4 weeks off, 70% billable.</p>
+      <div class="hero-try" id="hero-try" hidden>
+        <p class="hero-try-label" id="hero-try-label">Share of your time clients pay for:</p>
+        <div class="hero-try-buttons" role="group" aria-labelledby="hero-try-label">
+          <button type="button" class="hero-pill" data-billable="50" aria-pressed="false">50%</button>
+          <button type="button" class="hero-pill" data-billable="60" aria-pressed="false">60%</button>
+          <button type="button" class="hero-pill" data-billable="70" aria-pressed="true">70%</button>
+          <button type="button" class="hero-pill" data-billable="80" aria-pressed="false">80%</button>
+        </div>
+      </div>
+      <p class="caption">From our worked example: $60k take-home, $6k expenses, 25% tax, 4 weeks off, <span id="hero-billable">70%</span> billable.</p>
     </aside>
     </div>
   </div>
@@ -43,23 +52,47 @@
     <nav class="meta-row finder-chips" aria-label="Popular tools">{{popular}}</nav>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="paths-title">
     <div class="section-head">
       <div>
         <span class="kicker">Start here</span>
-        <h2>Price your work and get paid</h2>
-        <p>The tools freelancers use most: work out your rate, plan your hours, send an invoice and chase late payments.</p>
+        <h2 id="paths-title">What do you want to do?</h2>
+        <p>Three starting points for freelancers. Each step's result can be carried to the next one, so you don't type a price twice.</p>
       </div>
       <a class="btn btn-sm" href="{{root}}freelance/">All freelancer tools</a>
     </div>
-    <ul class="card-grid">
-{{tool:hourly-rate}}
-{{tool:day-rate}}
-{{tool:project-pricing}}
-{{tool:billable-hours}}
-{{tool:invoice-generator}}
-{{tool:late-payment}}
-    </ul>
+    <ol class="paths">
+      <li class="path">
+        <span class="path-icon">{{icon:clock}}</span>
+        <h3>Price my work</h3>
+        <p>Find your rate, then turn it into a project price and a quote.</p>
+        <ul>
+          <li><a href="{{root}}freelance/freelance-hourly-rate-calculator/">Hourly rate</a></li>
+          <li><a href="{{root}}freelance/contractor-day-rate-calculator/">Day rate</a></li>
+          <li><a href="{{root}}freelance/project-pricing-calculator/">Project price and quote</a></li>
+        </ul>
+      </li>
+      <li class="path">
+        <span class="path-icon">{{icon:shield}}</span>
+        <h3>Estimate my take-home pay</h3>
+        <p>See how much of each payment to keep for tax, then go deeper for your country and tax year.</p>
+        <ul>
+          <li><a href="{{root}}freelance/tax-set-aside-calculator/">Tax to set aside</a></li>
+          <li><a href="{{root}}us/">United States</a> · <a href="{{root}}uk/">United Kingdom</a></li>
+          <li><a href="{{root}}ca/">Canada</a> · <a href="{{root}}au/">Australia</a></li>
+        </ul>
+      </li>
+      <li class="path">
+        <span class="path-icon">{{icon:receipt}}</span>
+        <h3>Get paid</h3>
+        <p>Send the invoice, know when it's due, and work out what you can claim if it's late.</p>
+        <ul>
+          <li><a href="{{root}}freelance/invoice-generator/">Invoice</a></li>
+          <li><a href="{{root}}freelance/invoice-due-date-calculator/">Due date</a></li>
+          <li><a href="{{root}}freelance/late-payment-interest-calculator/">Overdue payment</a></li>
+        </ul>
+      </li>
+    </ol>
   </section>
 
   <section class="section">

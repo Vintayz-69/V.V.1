@@ -3655,6 +3655,16 @@ async function resumePdfTests() {
   check("example leftovers: only bank gaps left", inv.exampleLeftovers({ senderName: "Me", clientName: "Them", items: [{ desc: "Logo" }], notes: "Account: [your account number]" }, ex).join("|"), "payment details and notes");
 }
 
+// ---------------- Homepage example card: billable share buttons (home-hero.js uses hourly-rate.js)
+{
+  const calc = load("hourly-rate");
+  const ex = { income: 60000, expenses: 6000, tax: 25, weeksOff: 4, hours: 40 };
+  // 86,000 revenue ÷ (48 weeks × 40 hours × share)
+  for (const [b, hours, rate, day] of [[50, 960, 89.58, 716.67], [60, 1152, 74.65, 597.22], [70, 1344, 63.99, 511.9], [80, 1536, 55.99, 447.92]]) {
+    expectAll(`homepage example ${b}% billable`, calc({ ...ex, billable: b }), { billableHours: hours, hourly: rate, day: day });
+  }
+}
+
 // ---------------- Site search: the questions the About page invites (2026-12-15 owner review)
 {
   const sandbox = { window: {}, document: { getElementById: () => null } };

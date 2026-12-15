@@ -1462,7 +1462,7 @@ TIME_LIBS = ["js/date-common.js"]
 TEXT_CHIPS = ["{{icon:check}} Free, no sign-up", "{{icon:lock}} Your text never leaves your browser"]
 
 PAGES = [
-    dict(path="", src="home.html", kind="home", nav="home", updated=CONTENT_DAY, libs=["js/home-search.js"],
+    dict(path="", src="home.html", kind="home", nav="home", updated=REVIEW_DAY, libs=["js/home-search.js", "js/tools/hourly-rate.js", "js/home-hero.js"],
          title="ToolNest by Vintayz: Free Money Calculators for Freelancers",
          description="Free calculators for freelancers in the US, UK, Canada and Australia. Price your work, plan your income and chase late payments."),
     dict(path="freelance/", src="freelance.html", kind="section", nav="tools",
@@ -2677,6 +2677,19 @@ HEALTH_TOOLS = False
 # Guides are new written pages, so they stay out of Google (noindex, not in the sitemap) until the
 # owner has read them (LEGAL.md section 2: every page reviewed by a human). Set True after review.
 GUIDES_REVIEWED = False
+# Brain games (/games/) stay on the site and in its search, but out of Google (noindex, not in the
+# sitemap), so Google and AdSense see a clearly focused freelancer money site. Ads can't go next to a
+# game board anyway (LEGAL.md section 5), so these pages earn little. Owner's choice, 2026-12-15.
+# Set True to put them back in Google.
+GAMES_INDEXED = False
+
+
+def kept_out_of_google(page):
+    """True for pages that carry noindex and are left out of the sitemap."""
+    if page.get("kind") == "guide" and not GUIDES_REVIEWED:
+        return True
+    return not GAMES_INDEXED and page.get("path", "").startswith("games/")
+
 if not HEALTH_TOOLS:
     for key in ("tdee-calculator", "bmi-calculator"):
         del TOOLS[key]
@@ -3857,7 +3870,7 @@ def render(page):
     if ADSENSE_PUBLISHER_ID:  # AdSense asks for this on every page
         verify += f'<meta name="google-adsense-account" content="{ADSENSE_PUBLISHER_ID}">\n'
 
-    if page["kind"] == "guide" and not GUIDES_REVIEWED:
+    if kept_out_of_google(page):
         verify += '<meta name="robots" content="noindex">\n'
 
     lang, og_loc = page_locale(page)
@@ -4010,7 +4023,10 @@ FAVICON = LOGO.replace(' class="logo-mark"', ' xmlns="http://www.w3.org/2000/svg
 # Framing: X-Frame-Options: DENY stops other websites putting our pages in a frame. Only the
 # embedded calculators (/embed/*) drop it, so other sites can show them. (frame-ancestors isn't in the
 # Content-Security-Policy, because Cloudflare can't take it out for one folder; X-Frame-Options can be.)
+# Strict-Transport-Security: browsers that have visited once always use HTTPS for a year. It
+# leaves out includeSubDomains and preload on purpose, so a future subdomain without HTTPS can't break.
 HEADERS = """/*
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
@@ -4133,7 +4149,7 @@ def main():
                 write("embed/" + page["path"] + "index.html", embed_html)
                 embeds += 1
 
-    listed = [(p["path"], p["updated"]) for p in PAGES if GUIDES_REVIEWED or p.get("kind") != "guide"]
+    listed = [(p["path"], p["updated"]) for p in PAGES if not kept_out_of_google(p)]
     listed += HAND_MADE_SITEMAP
     urls = "\n".join(
         f"  <url>\n    <loc>{DOMAIN}/{path}</loc>\n    <lastmod>{updated}</lastmod>\n  </url>"

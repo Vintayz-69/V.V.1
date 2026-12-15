@@ -630,6 +630,119 @@ ol {
   color: var(--muted);
 }
 
+/* Homepage example: billable share buttons (home-hero.js). */
+.hero-try[hidden] {
+  display: none;
+}
+
+.hero-try {
+  margin: 16px 0 0;
+}
+
+.hero-try-label {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hero-try-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-pill {
+  min-width: 56px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.hero-pill:hover {
+  border-color: var(--blue-600);
+}
+
+.hero-pill[aria-pressed="true"] {
+  background: var(--blue-600);
+  border-color: var(--blue-600);
+  color: #fff;
+}
+
+.hero-pill:focus-visible {
+  outline: 3px solid var(--blue-600);
+  outline-offset: 2px;
+}
+
+/* Homepage "What do you want to do?" starting points. */
+.paths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.path-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+
+.path-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.path h3 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.path p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.path ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.path li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.path li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
 /* ---------- Light page header band (inner pages) ---------- */
 
 .page-hero {
