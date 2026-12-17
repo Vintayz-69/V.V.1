@@ -1983,7 +1983,7 @@ PAGES = [
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["invoice-generator", "billable-hours", "overtime", "week-number"]),
     dict(tool="business-days", src="business-days.html", script="business-days.js", libs=["data/holidays.js"], updated="2026-12-17",
-         stylesheet="css/business-days.css",
+         stylesheet="css/business-days.css", faq_schema=True,
          title="Working Days Calculator 2026–2028 | UK & US Business Days",
          h1="Working Days Calculator for the UK and US",
          description="Count business days between dates or add working days. Compare 2027 workdays and hours by month, with US federal and UK bank holidays. Download a free CSV.",
@@ -3203,7 +3203,18 @@ APP_CATEGORY = {
 }
 
 
-def json_ld(page):
+def faq_entries(main_html):
+    """The visible FAQ's questions and answers as plain text, so the markup matches the page word for word."""
+    box = re.search(r'<div class="faq">(.*?)\n    </div>', main_html, re.S)
+    if not box:
+        raise ValueError("faq_schema is set but the page has no FAQ box")
+    def text(s):
+        return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s))).strip()
+    return [(text(q), text(a)) for q, a in
+            re.findall(r"<summary>(.*?)</summary>(.*?)</details>", box.group(1), re.S)]
+
+
+def json_ld(page, main_html=""):
     url = f"{DOMAIN}/{page['path']}"
     graph = []
     org = {"@type": "Organization", "@id": f"{DOMAIN}/#org", "name": OWNER, "url": f"{DOMAIN}/",
@@ -3254,7 +3265,15 @@ def json_ld(page):
                 {"@type": "ListItem", "position": i + 1, "name": TOOLS[s]["name"], "url": f"{DOMAIN}/{TOOLS[s]['path']}"}
                 for i, s in enumerate(slugs)]},
         })
+    if page.get("faq_schema"):
+        # Google shows FAQ rich results only for well-known government and health sites (since 2023),
+        # but Bing and AI search tools still read it. Use only where the FAQ answers real searches.
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faq_entries(main_html)]})
     data = json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2, ensure_ascii=False)
+    # A "</" inside an answer must not end the script block early.
+    data = data.replace("</", "<\\/")
     return f'<script type="application/ld+json">\n{data}\n</script>'
 
 
@@ -3957,7 +3976,7 @@ def render(page):
 <link rel="preload" href="{up}assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="{up}{asset("js/theme.js")}"></script>
 <link rel="stylesheet" href="{up}{asset("css/style.css")}">{extra_css}
-{json_ld(page)}
+{json_ld(page, main_html)}
 </head>
 <body>
 {header(page, up)}

@@ -3389,6 +3389,36 @@ async function resumePdfTests() {
   check("Scotland June 2026", B.countBetween("2026-06-01", "2026-06-30", "scotland", true).days, 21);
   check("2028 leap day is a working day", B.countBetween("2028-02-29", "2028-02-29", "us", true).days, 1);
   check("2028 US holidays", B.countBetween("2028-01-01", "2028-12-31", "us", true).holidays.length, 10);
+  // Every number in the page's FAQ answers.
+  const yearDays = (y, r) => B.countBetween(y + "-01-01", y + "-12-31", r, true).days;
+  const faqYears = { 2026: [261, 253, 251, 251, 250], 2027: [261, 253, 252, 251, 249], 2028: [260, 252, 251, 250, 250] };
+  for (const y of Object.keys(faqYears)) {
+    check("FAQ " + y + " weekdays and working days",
+      [yearDays(y, "none"), yearDays(y, "england-and-wales"), yearDays(y, "scotland"), yearDays(y, "northern-ireland"), yearDays(y, "us")].join(","),
+      faqYears[y].join(","));
+  }
+  check("FAQ 2027 hours at 8 a day",
+    ["england-and-wales", "scotland", "northern-ireland", "us"].map((r) => yearDays(2027, r) * 8).join(","), "2024,2016,2008,1992");
+  check("FAQ 2027 England and Wales hours at 7.5 a day", yearDays(2027, "england-and-wales") * 7.5, 1897.5);
+  const monthDays = (y, m, r) => B.countBetween(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10),
+    new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10), r, true).days;
+  const ew27 = Array.from({ length: 12 }, (_, m) => monthDays(2027, m, "england-and-wales"));
+  check("FAQ May 2027 fewest in England and Wales", ew27[4] + " " + Math.min(...ew27), "19 19");
+  check("FAQ May 2027 two bank holidays", B.countBetween("2027-05-01", "2027-05-31", "england-and-wales", true).holidays.length, 2);
+  check("FAQ 2027 England and Wales 22-day months",
+    ew27.map((d, m) => d === 22 ? m + 1 : null).filter(Boolean).join(","), "4,6,7,9,11");
+  const allMonths = [];
+  for (const y of [2026, 2027, 2028]) for (const r of ["england-and-wales", "scotland", "northern-ireland", "us"])
+    for (let m = 0; m < 12; m++) allMonths.push(monthDays(y, m, r));
+  check("FAQ monthly range 2026 to 2028", Math.min(...allMonths) + "-" + Math.max(...allMonths), "18-23");
+  check("FAQ most months have 20 to 22", allMonths.filter((d) => d >= 20 && d <= 22).length > allMonths.length / 2, true);
+  // The FAQ markup must repeat the visible questions and answers exactly.
+  const bdHtml = fs.readFileSync(path.join(JS, "..", "freelance", "business-days-calculator", "index.html"), "utf8");
+  const bdLd = JSON.parse(bdHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const faqLd = bdLd["@graph"].find((g) => g["@type"] === "FAQPage");
+  const visibleQs = [...bdHtml.split('<div class="faq">')[1].split("\n    </div>")[0].matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1].replace(/&#x27;|&#39;/g, "'"));
+  check("FAQ markup has every visible question", faqLd.mainEntity.map((q) => q.name).join(" | "), visibleQs.join(" | "));
+  check("FAQ markup answers are plain text", faqLd.mainEntity.every((q) => q.acceptedAnswer.text.length > 40 && !/[<>]/.test(q.acceptedAnswer.text)), true);
   // Compare Python's static downloads against the browser calculator for every month and region.
   const regions = ["england-and-wales", "scotland", "northern-ireland", "us"];
   for (const year of [2026, 2027, 2028]) {
