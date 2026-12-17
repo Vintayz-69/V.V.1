@@ -93,10 +93,28 @@
     el("end").closest(".field").hidden = add;
     el("includeStart").closest(".check-field").hidden = add;
     el("count").closest(".field").hidden = !add;
+    el("hours-row").hidden = add;
     el("out-title").textContent = add ? "The date will be" : "Working days";
   }
   mode.addEventListener("change", applyMode);
   applyMode();
+
+  // Set the inclusive range without changing the visitor's holiday calendar.
+  document.querySelectorAll("[data-range]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var range = button.dataset.range;
+      var now = new Date();
+      var month = range === "month";
+      var year = month ? now.getFullYear() : Number(range);
+      var first = month ? now.getMonth() : 0;
+      mode.value = "between";
+      el("start").value = iso(Date.UTC(year, first, 1));
+      el("end").value = iso(Date.UTC(year, month ? first + 1 : 12, 0));
+      el("includeStart").checked = true;
+      mode.dispatchEvent(new Event("change", { bubbles: true }));
+      if (location.hash.indexOf("=") !== -1) history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
 
   // "Friday, 18 December 2026" in UK English, "Friday, December 18, 2026" in US English.
   function longDate(isoDate) {
@@ -123,8 +141,9 @@
 
   T.setupCalculator({
     rules: { count: { min: -3650, max: 3650 } },
-    check: function () {
+    check: function (v) {
       var problems = {};
+      if (mode.value === "add" && !Number.isInteger(v.count)) problems.count = "Enter a whole number of working days.";
       if (parse(el("start").value) === null) problems.start = "Choose a start date.";
       if (mode.value !== "add" && parse(el("end").value) === null) problems.end = "Choose an end date.";
       if (!problems.start && !problems.end && mode.value !== "add" && Math.abs(parse(el("end").value) - parse(el("start").value)) > 3650 * DAY) {
@@ -132,9 +151,9 @@
       }
       return problems;
     },
-    defaults: { mode: "between", start: "2026-10-01", end: "2026-10-31", count: "10", region: "england-and-wales", includeStart: true },
+    defaults: { mode: "between", start: "2027-01-01", end: "2027-01-31", count: "10", region: "england-and-wales", includeStart: true },
     onReset: applyMode,
-    outputs: ["out-main", "out-a", "out-b", "out-c"],
+    outputs: ["out-main", "out-a", "out-b", "out-c", "out-hours"],
     onInvalid: function () { showHolidays([]); el("coverage-note").hidden = true; },
     render: function (v) {
       var region = el("region").value;
@@ -157,6 +176,7 @@
         T.setText("out-b", T.formatNumber(r.weekends));
         T.setText("out-c-label", "Public holidays on weekdays");
         T.setText("out-c", String(r.holidays.length));
+        T.setText("out-hours", T.formatNumber(r.days * 8));
       }
       showHolidays(r.holidays);
       var note = el("coverage-note");

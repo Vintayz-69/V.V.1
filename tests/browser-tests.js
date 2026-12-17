@@ -196,6 +196,31 @@ async function main() {
         await copy.close();
       }
     }
+    if (url === "/freelance/business-days-calculator/") {
+      await page.selectOption("#region", "us");
+      await page.click('[data-range="2027"]');
+      check("2027 annual shortcut uses US holidays", await page.innerText("#out-main") === "249 working days");
+      check("2027 annual US hours", await page.innerText("#out-hours") === "1,992");
+      check("2027 holiday list names next year's observed holiday", (await page.innerText("#out-holidays")).includes("2028"));
+      await page.selectOption("#mode", "add");
+      await page.fill("#count", "1.5");
+      check("fractional day rejected", await page.getAttribute("#count", "aria-invalid") === "true");
+      await page.click('[data-range="2028"]');
+      check("2028 shortcut returns to counting", await page.innerText("#out-main") === "250 working days");
+      for (const w of [320, 390, 1280]) {
+        await page.setViewportSize({ width: w, height: 844 });
+        check("monthly tables fit at " + w, await page.evaluate(() => {
+          const tables = [...document.querySelectorAll(".work-calendar")];
+          return tables.length === 3 && tables.every(t => t.offsetWidth <= t.parentElement.clientWidth + 1)
+            && document.documentElement.scrollWidth <= innerWidth;
+        }));
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      const download = page.waitForEvent("download", { timeout: 5000 });
+      await page.click('a[download][href$="working-days-2027.csv"]');
+      const file = await download;
+      check("2027 spreadsheet downloads", file.suggestedFilename() === "working-days-2027.csv" && !(await file.failure()));
+    }
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     check(`${url} fits a 390px phone`, width <= 390, `${width}px wide`);
     check(`${url} has no script errors`, errors.length === 0, errors.join(" | "));

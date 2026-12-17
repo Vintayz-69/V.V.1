@@ -4,6 +4,7 @@
  *
  *   python build.py         (makes the pages)
  *   node og-images.js       (makes any missing cards in public/assets/og/)
+ *   node og-images.js freelance/business-days-calculator/  (one page, no cleanup)
  *   python build.py         (points each page at its card)
  *
  * Each card's file name ends in a short code made from its title (og_card_name in build.py does
@@ -16,6 +17,7 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { pathToFileURL } = require("url");
 
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, "public");
@@ -82,13 +84,15 @@ async function main() {
     return;
   }
   fs.mkdirSync(OUT, { recursive: true });
-  const pages = pagesFromSitemap();
+  const target = process.argv[2];
+  const pages = pagesFromSitemap().filter(p => !target || p.path === target);
+  if (target && !pages.length) throw new Error("No page in the sitemap for " + target);
   const wanted = new Set(pages.map((p) => p.file));
   const logo = fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8");
-  const fontUrl = "file://" + path.join(PUBLIC, "assets", "fonts", "inter-latin-var.woff2");
+  const fontUrl = pathToFileURL(path.join(PUBLIC, "assets", "fonts", "inter-latin-var.woff2")).href;
 
   let removed = 0;
-  for (const f of fs.readdirSync(OUT)) {
+  for (const f of target ? [] : fs.readdirSync(OUT)) {
     if (/\.(png|jpg)$/.test(f) && !wanted.has(f)) {
       fs.unlinkSync(path.join(OUT, f));
       removed++;
@@ -102,7 +106,7 @@ async function main() {
     for (const p of todo) {
       const tmp = path.join(OUT, ".card.html");
       fs.writeFileSync(tmp, cardHtml({ title: escapeHtml(decode(p.title)), section: escapeHtml(decode(p.section)) }, logo, fontUrl));
-      await page.goto("file://" + tmp);
+      await page.goto(pathToFileURL(tmp).href);
       await page.evaluate(() => document.fonts.ready);
       // Long titles get smaller until they fit in three lines.
       await page.evaluate(() => {

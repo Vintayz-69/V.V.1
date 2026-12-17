@@ -14,6 +14,35 @@ Rules for every message (LEGAL.md section 2):
 
 ---
 
+<a id="calendar-2027"></a>
+## 2027 working days calendar · Drafts for after publication
+
+Check the published downloads before using these drafts. Pick the example that answers a real question and follow the community's rules. No messages have been sent.
+
+### For a US project planner asking why two calendars disagree
+
+> Check Friday, December 31, 2027. Most US federal employees observe New Year's Day 2028 on that Friday. The [OPM holiday list](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) puts it under 2028, so it's easy to miss when counting 2027. That leaves 249 working days on a Monday to Friday federal schedule. A private employer may use different days off.
+>
+> I run Vintayz and made a [monthly calendar with a free spreadsheet](https://vintayz.com/freelance/business-days-calculator/#working-days-2027). The calculator also lists every holiday it skipped, so you can check where your count differs.
+
+### For UK freelancers comparing project capacity
+
+> A March 2027 project has 23 weekdays. Using the [GOV.UK bank holiday dates](https://www.gov.uk/bank-holidays), that leaves 21 working days in England and Wales, 22 in Scotland and 20 in Northern Ireland. Good Friday falls in March, and Easter Monday and St Patrick's Day affect the calendars differently. Check which dates your client closes.
+>
+> I built a [UK and US monthly comparison](https://vintayz.com/freelance/business-days-calculator/#working-days-2027) at Vintayz. You can download the days and hours as a CSV and adjust for your own leave.
+
+### For an editor who maintains a freelancer planning resource
+
+> Subject — A date to double-check in your 2027 planning calendar
+>
+> Hi [name],
+>
+> I was reading [specific page] while checking holiday dates for Vintayz, which I run. One detail that might help your readers is that the US federal calendar observes New Year's Day 2028 on December 31, 2027. The [source](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) lists the date in the following year's schedule.
+>
+> I put together a [monthly comparison and downloadable spreadsheet](https://vintayz.com/freelance/business-days-calculator/#working-days-2027) for people scheduling projects across the UK and US. Feel free to include it if it helps with [specific planning question].
+>
+> Kunal
+
 ## 1. Reddit and forum answers (daily)
 
 **Where:** see GROWTH.md section 3. Read each community's rules on self-promotion first; some ban links completely, and then you just answer without one.

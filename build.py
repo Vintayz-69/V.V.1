@@ -18,7 +18,10 @@ Placeholders you can use inside src/pages files:
   {{tool:KEY}}        one card for a single tool, e.g. {{tool:uk-vat}} (to show a tool on a second hub)
   {{categories:GROUP}} homepage cards, one per section (money, files, more, fun; see HOME_CATEGORIES)
 """
+import calendar
+import csv
 import hashlib
+import io
 import html
 import json
 import os
@@ -562,7 +565,7 @@ TOOLS = {
         name="Working Days Calculator",
         card="Working days calculator",
         short="Count working days between two dates, or add working days to a date, skipping US or UK public holidays.",
-        icon="calendar", group="planning", parent="freelance", keywords="business days bank holidays",
+        icon="calendar", group="planning", parent="freelance", keywords="business days bank holidays workdays weekdays working hours monthly calendar 2026 2027 2028",
     ),
 
     # Business tools (Stage 4)
@@ -1462,7 +1465,7 @@ TIME_LIBS = ["js/date-common.js"]
 TEXT_CHIPS = ["{{icon:check}} Free, no sign-up", "{{icon:lock}} Your text never leaves your browser"]
 
 PAGES = [
-    dict(path="", src="home.html", kind="home", nav="home", updated=REVIEW_DAY, libs=["js/home-search.js", "js/tools/hourly-rate.js", "js/home-hero.js"],
+    dict(path="", src="home.html", kind="home", nav="home", updated="2026-12-17", libs=["js/home-search.js", "js/tools/hourly-rate.js", "js/home-hero.js"],
          title="ToolNest by Vintayz: Free Money Calculators for Freelancers",
          description="Free calculators for freelancers in the US, UK, Canada and Australia. Price your work, plan your income and chase late payments."),
     dict(path="freelance/", src="freelance.html", kind="section", nav="tools",
@@ -1479,13 +1482,13 @@ PAGES = [
          intro="Free multi-currency tools for international freelancers, remote contractors, and digital businesses. Calculate anywhere in USD, GBP, CAD, or AUD.",
          chips=[CURRENCY_CHIP, "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
-    dict(path="us/", src="us.html", kind="section", nav="us", region="us",
+    dict(path="us/", src="us.html", kind="section", nav="us", region="us", updated="2026-12-17",
          title="US Freelancer Calculators for 1099 Workers | ToolNest by Vintayz",
          description="Free 2026 tax calculators for US freelancers and 1099 contractors: self-employment tax, quarterly estimates, take-home pay and more.",
          h1="Freelancer Calculators for the United States",
          intro="Free tools for 1099 contractors and self-employed people in the US, plus what's different about freelancing in America.",
          chips=["{{flag:us}} Built for the US", "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
-    dict(path="uk/", src="uk.html", kind="section", nav="uk", region="uk",
+    dict(path="uk/", src="uk.html", kind="section", nav="uk", region="uk", updated="2026-12-17",
          title="UK Self-Employed & Contractor Calculators | ToolNest by Vintayz",
          description="Free 2026/27 calculators for UK sole traders and contractors: self-employed tax and NI, payments on account, sole trader vs Ltd and more.",
          h1="Calculators for the Self-Employed in the UK",
@@ -1498,7 +1501,7 @@ PAGES = [
          intro="Find the hourly rate you need to charge to reach your take-home income goal, after tax, business expenses, time off and the hours clients don't pay for.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["day-rate", "project-pricing", "billable-hours"]),
-    dict(tool="day-rate", src="day-rate.html", updated=MONEY_DAY, script="day-rate.js",
+    dict(tool="day-rate", src="day-rate.html", updated="2026-12-17", script="day-rate.js",
          title="Contractor Day Rate Calculator | ToolNest by Vintayz",
          description="Work out the day rate you need as a contractor or freelancer, allowing for tax, expenses, holidays and gaps between contracts.",
          intro="Work out the day rate you need to charge, allowing for tax, expenses, holidays, public holidays and the gaps between contracts.",
@@ -1979,11 +1982,12 @@ PAGES = [
          intro="Enter your start and finish times for each day. The calculator takes off your breaks, adds up the hours and works out your pay.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["invoice-generator", "billable-hours", "overtime", "week-number"]),
-    dict(tool="business-days", src="business-days.html", script="business-days.js", libs=["data/holidays.js"], updated=SEARCH_DAY,
-         title="Working Days Calculator UK & US: Business Days | Vintayz",
-         h1="Working Days Calculator (Business Days)",
-         description="Count working days (business days) between two dates, or add them to a date, skipping weekends and UK bank holidays or US federal holidays.",
-         intro="Count the working days (business days) between two dates, or find the date a number of working days from now, skipping weekends and public holidays.",
+    dict(tool="business-days", src="business-days.html", script="business-days.js", libs=["data/holidays.js"], updated="2026-12-17",
+         stylesheet="css/business-days.css",
+         title="Working Days Calculator 2026–2028 | UK & US Business Days",
+         h1="Working Days Calculator for the UK and US",
+         description="Count business days between dates or add working days. Compare 2027 workdays and hours by month, with US federal and UK bank holidays. Download a free CSV.",
+         intro="Count working days between dates or find a deadline. Compare monthly working days and hours for 2026, 2027 and 2028, with weekends and public holidays removed.",
          chips=["{{icon:globe}} US federal and UK bank holidays"] + TOOL_CHIPS,
          related=["late-payment", "invoice-generator", "timesheet", "date-difference"]),
 
@@ -2016,7 +2020,7 @@ PAGES = [
          related=["invoice-generator", "uk-vat", "profit-margin", "sales-tax"]),
 
     # Career Tools
-    dict(tool="salary-to-hourly", src="salary-to-hourly.html", updated=SEARCH_DAY, script="salary-to-hourly.js",
+    dict(tool="salary-to-hourly", src="salary-to-hourly.html", updated="2026-12-17", script="salary-to-hourly.js",
          title="Salary to Hourly Calculator + Salary Table | Vintayz",
          description="Convert a yearly salary to an hourly wage, with a table of common salaries: 50,000 a year is 24.04 an hour at 40 hours a week. Also monthly and weekly.",
          intro="Convert an annual salary into equivalent hourly, daily, weekly, bi-weekly and overtime rates based on your work schedule.",
@@ -2658,7 +2662,7 @@ PAGES = [
     dict(path="about/", src="about.html", kind="legal", nav="about", updated=CONTENT_DAY,
          title="About ToolNest by Vintayz", h1="About ToolNest",
          description="ToolNest builds free, accurate calculators for freelancers and self-employed people in the US, UK, Canada and Australia."),
-    dict(path="sources/", src="sources.html", kind="legal", updated=FRS_DAY,
+    dict(path="sources/", src="sources.html", kind="legal", updated="2026-12-17",
          title="Our Sources: Official Tax Figures We Use | ToolNest by Vintayz", h1="Our Sources and Checks",
          description="Every official tax figure ToolNest uses, the IRS, GOV.UK, CRA and ATO pages it comes from, the date it was last checked, and the tools that use it."),
     dict(path="contact/", src="contact.html", updated=CONTENT_DAY, kind="legal",
@@ -3060,7 +3064,7 @@ def sources_list(up):
         with open(os.path.join(OUT, "assets", "data", name), encoding="utf-8") as f:
             text = f.read()
         header = text.split("*/", 1)[0]
-        checked = re.search(r'checked(?:UpTo)?:\s*"(\d{4}-\d{2}-\d{2})"', text).group(1)
+        checked = re.search(r'checked(?:UpTo)?"?:\s*"(\d{4}-\d{2}-\d{2})"', text).group(1)
         urls = []
         for u in re.findall(r"https?://[^\s)\"',]+", header):
             u = u.rstrip(".;:")
@@ -3090,6 +3094,50 @@ def soon_card(name, short, icon_name):
 </div></li>"""
 
 
+def work_calendar(year, up):
+    """Build crawlable tables and spreadsheet downloads from the calculator's holiday list."""
+    with open(os.path.join(OUT, "assets", "data", "holidays.js"), encoding="utf-8") as f:
+        data = json.loads(f.read().split("window.ToolNestHolidays = ", 1)[1].strip().rstrip(";"))
+    regions = ["england-and-wales", "scotland", "northern-ireland", "us"]
+    labels = ["England and Wales", "Scotland", "Northern Ireland", "US federal"]
+    holidays = [data["regions"][key] for key in regions]
+    if any(r["from"] > f"{year}-01-01" or r["to"] < f"{year}-12-31" for r in holidays):
+        raise ValueError(f"Incomplete holiday coverage for {year}")
+
+    output = io.StringIO()
+    sheet = csv.writer(output)
+    sheet.writerow(["Month", "Weekdays"] + [f"{label} {unit}" for label in labels
+                                          for unit in ("working days", "hours at 8 per day")])
+    head = "".join(f'<th scope="col" class="num"><span>{label}</span><abbr title="{label}">{short}</abbr></th>'
+                   for label, short in zip(labels, ["E&amp;W", "Scot.", "NI", "US"]))
+    rows = []
+    totals = [0] * len(regions)
+    weekdays = 0
+    for month in range(1, 13):
+        dates = [d.isoformat() for d in calendar.Calendar().itermonthdates(year, month)
+                 if d.month == month and d.weekday() < 5]
+        days = [sum(d not in r["dates"] for d in dates) for r in holidays]
+        weekdays += len(dates)
+        totals = [a + b for a, b in zip(totals, days)]
+        sheet.writerow([f"{year}-{month:02}", len(dates)] + [n for d in days for n in (d, d * 8)])
+        cells = "".join(f'<td class="num">{n}</td>' for n in days)
+        rows.append(f'<tr><th scope="row">{calendar.month_abbr[month]}</th>{cells}</tr>')
+    sheet.writerow([year, weekdays] + [n for d in totals for n in (d, d * 8)])
+    path = f"assets/calendars/working-days-{year}.csv"
+    write(path, output.getvalue())
+    total_days = "".join(f'<td class="num">{d}</td>' for d in totals)
+    hours = "".join(f'<td class="num">{d * 8:,}</td>' for d in totals)
+    return f"""<div class="table-wrap">
+      <table class="work-calendar" aria-label="{year} working days by month">
+        <thead><tr><th scope="col">{year}</th>{head}</tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+        <tfoot><tr><th scope="row">Days</th>{total_days}</tr>
+        <tr><th scope="row">Hours</th>{hours}</tr></tfoot>
+      </table>
+    </div>
+    <a class="btn btn-sm" href="{up}{path}" download>Download {year} days and hours (CSV)</a>"""
+
+
 def expand(text, up, page=None):
     region = page.get("region") if page else None
     def sub(m):
@@ -3114,6 +3162,8 @@ def expand(text, up, page=None):
             return all_tools_list(up)
         if key == "sourcelist":
             return sources_list(up)
+        if key == "workcalendar":
+            return work_calendar(int(arg), up)
         if key == "recent":
             return "\n".join(tool_card(s, up, region) for s in recent_tools(int(arg)))
         if key == "sections":
@@ -3412,7 +3462,7 @@ def data_checked(page):
     for lib in page.get("libs", []):
         if lib.startswith("data/"):
             with open(os.path.join(OUT, "assets", *lib.split("/")), encoding="utf-8") as f:
-                m = re.search(r'checked(?:UpTo)?:\s*"(\d{4}-\d{2}-\d{2})"', f.read())
+                m = re.search(r'checked(?:UpTo)?"?:\s*"(\d{4}-\d{2}-\d{2})"', f.read())
             if m:
                 dates.append(m.group(1))
     return min(dates) if dates else None
@@ -3860,6 +3910,7 @@ def render(page):
     if page.get("script"):
         scripts.append(f'<script src="{up}{asset("js/tools/" + page["script"])}"></script>')
     scripts_html = "\n".join(scripts)
+    extra_css = f'\n<link rel="stylesheet" href="{up}{asset(page["stylesheet"])}">' if page.get("stylesheet") else ""
 
     hreflang_tags = ""
     if "hreflang_cluster" in page:
@@ -3905,7 +3956,7 @@ def render(page):
 {verify}<link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{up}assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="{up}{asset("js/theme.js")}"></script>
-<link rel="stylesheet" href="{up}{asset("css/style.css")}">
+<link rel="stylesheet" href="{up}{asset("css/style.css")}">{extra_css}
 {json_ld(page)}
 </head>
 <body>

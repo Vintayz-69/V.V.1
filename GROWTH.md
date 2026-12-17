@@ -4,6 +4,21 @@
 
 > Follow LEGAL.md in everything below. Nothing here is worth breaking a rule for: one fake review, bought link or spam post can cost more than it brings.
 
+## 17 December 2026 · Working days calendar experiment
+
+**Local review only.** The November project notes flagged working days as a page with search visibility. Current Search Console data was unavailable. The hypothesis is that people planning 2027 projects will use and share a monthly calendar they can open in a spreadsheet. The [working days page](public/freelance/business-days-calculator/index.html#working-days-2027) answers that question on its existing URL. The [2027 CSV](public/assets/calendars/working-days-2027.csv) covers all three UK calendars and the US federal calendar.
+
+Before a future release, check the US year-end example and the downloads. Once live, record the release date and confirm the public page, CSV links, sitemap date and social preview. Only then are the [drafts](OUTREACH.md#calendar-2027) ready to use.
+
+| Measure | How to interpret it |
+| --- | --- |
+| Organic clicks to the working days page | Compare the 28 complete days before release with the next 28 complete days in Search Console. Separate US and UK results. Keep the date ranges with the numbers. |
+| Impressions, click-through rate and position | Filter by the exact page, then group queries about business days, working days, hours and 2027. If impressions rise while clicks stay flat, inspect the actual queries and the search result before changing the title. |
+| Referral visits | Look at referring sites and page views in the existing Cloudflare reports. Record which resources linked to the calendar. A page view alone cannot confirm a download. |
+| Seasonality | Compare changes with the date-difference and invoice-due-date pages over the same weeks. New Year planning can raise demand on its own. |
+
+If impressions are still negligible after four weeks, inspect the URL and selected canonical in Search Console before rewriting it. If one question repeatedly brings visitors, improve the answer on this same page. Keep calculator inputs and visitor search terms out of tracking.
+
 ---
 
 ## 1. The short answer

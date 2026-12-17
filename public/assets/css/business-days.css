@@ -1,0 +1,19 @@
+/* Keep each month on one line even when the complete region names would wrap. */
+.content h2[id^="working-days-"] { scroll-margin-top: 6rem; }
+.work-calendar abbr, .calendar-key { display: none; }
+.work-calendar th, .work-calendar td { padding: 9px 12px; }
+.work-calendar tbody th { background: transparent; color: var(--text); }
+.work-calendar tfoot td, .work-calendar tfoot th {
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+}
+.work-calendar tbody tr:hover { background: var(--bg); }
+@media (max-width: 660px) {
+  .work-calendar thead span { display: none; }
+  .work-calendar abbr { display: inline; text-decoration: none; }
+  .calendar-key { display: block; font-size: .875rem; }
+  .work-calendar th, .work-calendar td { padding: 10px 4px; font-size: .84rem; }
+  .work-calendar th:first-child { padding-left: 8px; }
+  .work-calendar .num:last-child { padding-right: 8px; }
+}

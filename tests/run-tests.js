@@ -1211,7 +1211,11 @@ function loadResume(country) {
   check("add 10 days Scotland", B.addDays("2026-12-18", 10, "scotland").date, "2027-01-07");
   check("add 10 days US", B.addDays("2026-12-18", 10, "us").date, "2027-01-05");
   check("add -1 day from Monday", B.addDays("2026-10-05", -1, "none").date, "2026-10-02");
-  check("holidays outside the list flagged", B.addDays("2027-12-20", 10, "us").uncovered, true);
+  check("holidays outside the list flagged", B.addDays("2028-12-20", 10, "us").uncovered, true);
+  check("US New Year observed on the preceding Friday", B.addDays("2027-12-30", 1, "us").date, "2028-01-03");
+  check("US New Year going backwards", B.addDays("2028-01-03", -1, "us").date, "2027-12-30");
+  check("US 2028 covered", B.addDays("2027-12-20", 10, "us").uncovered, false);
+  check("US 2028 Veterans Day observed", B.addDays("2028-11-09", 1, "us").date, "2028-11-13");
   check("holidays inside the list not flagged", B.countBetween("2026-10-01", "2026-10-31", "us", true).uncovered, false);
 }
 
@@ -3370,14 +3374,40 @@ async function resumePdfTests() {
 
   // 2027 table, year totals and the "5 or 10 business days" examples (2026-11-02)
   const eng27 = [20, 20, 21, 22, 19, 22, 22, 21, 22, 21, 22, 21];
-  const us27 = [19, 19, 23, 22, 20, 21, 21, 22, 21, 20, 20, 22];
+  const us27 = [19, 19, 23, 22, 20, 21, 21, 22, 21, 20, 20, 21];
   for (let m = 1; m <= 12; m++) {
     const mm = String(m).padStart(2, "0");
     check(`working days 2027-${mm} England`, B.countBetween(`2027-${mm}-01`, `2027-${mm}-${last[m - 1]}`, "england-and-wales", true).days, eng27[m - 1]);
     check(`working days 2027-${mm} US`, B.countBetween(`2027-${mm}-01`, `2027-${mm}-${last[m - 1]}`, "us", true).days, us27[m - 1]);
   }
   check("working days 2027 England", B.countBetween("2027-01-01", "2027-12-31", "england-and-wales", true).days, 253);
-  check("working days 2027 US", B.countBetween("2027-01-01", "2027-12-31", "us", true).days, 250);
+  check("working days 2027 US", B.countBetween("2027-01-01", "2027-12-31", "us", true).days, 249);
+  const englandDays = B.countBetween("2027-01-01", "2027-12-31", "england-and-wales", true).days;
+  check("2027 example hours", englandDays * 7.5, 1897.5);
+  check("2027 example days after leave", englandDays - 20, 233);
+  check("2027 example hours after leave", (englandDays - 20) * 7.5, 1747.5);
+  check("Scotland June 2026", B.countBetween("2026-06-01", "2026-06-30", "scotland", true).days, 21);
+  check("2028 leap day is a working day", B.countBetween("2028-02-29", "2028-02-29", "us", true).days, 1);
+  check("2028 US holidays", B.countBetween("2028-01-01", "2028-12-31", "us", true).holidays.length, 10);
+  // Compare Python's static downloads against the browser calculator for every month and region.
+  const regions = ["england-and-wales", "scotland", "northern-ireland", "us"];
+  for (const year of [2026, 2027, 2028]) {
+    const csv = fs.readFileSync(path.join(JS, "calendars", "working-days-" + year + ".csv"), "utf8");
+    const rows = csv.trim().split(/\r?\n/).slice(1);
+    check(year + " calendar rows", rows.length, 13);
+    for (let i = 0; i < 13; i++) {
+      const start = new Date(Date.UTC(year, i % 12, 1)).toISOString().slice(0, 10);
+      const end = new Date(Date.UTC(year, Math.min(i + 1, 12), 0)).toISOString().slice(0, 10);
+      const label = start.slice(0, i === 12 ? 4 : 7);
+      const expected = [label, B.countBetween(start, end, "none", true).days];
+      for (const region of regions) {
+        const r = B.countBetween(start, end, region, true);
+        check(label + " covered for " + region, r.uncovered, false);
+        expected.push(r.days, r.days * 8);
+      }
+      check(label + " calendar days and hours", rows[i], expected.join(","));
+    }
+  }
   check("weekdays 2027", B.countBetween("2027-01-01", "2027-12-31", "none", true).days, 261);
   check("working days 2026 Scotland", B.countBetween("2026-01-01", "2026-12-31", "scotland", true).days, 251);
   check("working days 2027 Scotland", B.countBetween("2027-01-01", "2027-12-31", "scotland", true).days, 252);

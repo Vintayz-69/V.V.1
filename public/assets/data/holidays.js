@@ -1,22 +1,22 @@
 /*
  * Public holidays for the business days calculator — the ONLY place these dates live.
- * Checked 2026-09-30 against:
+ * Checked 2026-12-17 against:
  *   UK bank holidays (all three regions): https://www.gov.uk/bank-holidays  (GOV.UK's own data file,
- *     https://www.gov.uk/bank-holidays.json, which lists 2026 to 2028)
+ *     https://www.gov.uk/bank-holidays.json)
  *   US federal holidays (as observed by federal offices): https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/
- *     (OPM lists 2026 and 2027)
+ *     Include the next schedule's New Year if observed in December, as on 2027-12-31.
  *
- * TO UPDATE: once GOV.UK or OPM publish a new year, add its dates and change `to`.
+ * Keep the assigned object valid JSON. build.py reads it for the monthly tables and CSVs.
  * Dates outside `from`–`to` are counted with weekends only, and the page says so.
  */
 window.ToolNestHolidays = {
-  checked: "2026-09-30",
+  "checked": "2026-12-17",
 
-  regions: {
-    us: {
-      name: "US federal holidays",
-      from: "2026-01-01", to: "2027-12-31",
-      dates: {
+  "regions": {
+    "us": {
+      "name": "US federal holidays",
+      "from": "2026-01-01", "to": "2028-12-31",
+      "dates": {
         "2026-01-01": "New Year's Day",
         "2026-01-19": "Birthday of Martin Luther King, Jr.",
         "2026-02-16": "Washington's Birthday",
@@ -38,13 +38,24 @@ window.ToolNestHolidays = {
         "2027-10-11": "Columbus Day",
         "2027-11-11": "Veterans Day",
         "2027-11-25": "Thanksgiving Day",
-        "2027-12-24": "Christmas Day (observed)"
+        "2027-12-24": "Christmas Day (observed)",
+        "2027-12-31": "New Year's Day 2028 (observed)",
+        "2028-01-17": "Birthday of Martin Luther King, Jr.",
+        "2028-02-21": "Washington's Birthday",
+        "2028-05-29": "Memorial Day",
+        "2028-06-19": "Juneteenth National Independence Day",
+        "2028-07-04": "Independence Day",
+        "2028-09-04": "Labor Day",
+        "2028-10-09": "Columbus Day",
+        "2028-11-10": "Veterans Day (observed)",
+        "2028-11-23": "Thanksgiving Day",
+        "2028-12-25": "Christmas Day"
       }
     },
     "england-and-wales": {
-      name: "England and Wales bank holidays",
-      from: "2026-01-01", to: "2028-12-31",
-      dates: {
+      "name": "England and Wales bank holidays",
+      "from": "2026-01-01", "to": "2028-12-31",
+      "dates": {
         "2026-01-01": "New Year's Day",
         "2026-04-03": "Good Friday",
         "2026-04-06": "Easter Monday",
@@ -71,10 +82,10 @@ window.ToolNestHolidays = {
         "2028-12-26": "Boxing Day"
       }
     },
-    scotland: {
-      name: "Scotland bank holidays",
-      from: "2026-01-01", to: "2028-12-31",
-      dates: {
+    "scotland": {
+      "name": "Scotland bank holidays",
+      "from": "2026-01-01", "to": "2028-12-31",
+      "dates": {
         "2026-01-01": "New Year's Day",
         "2026-01-02": "2nd January",
         "2026-04-03": "Good Friday",
@@ -106,9 +117,9 @@ window.ToolNestHolidays = {
       }
     },
     "northern-ireland": {
-      name: "Northern Ireland bank holidays",
-      from: "2026-01-01", to: "2028-12-31",
-      dates: {
+      "name": "Northern Ireland bank holidays",
+      "from": "2026-01-01", "to": "2028-12-31",
+      "dates": {
         "2026-01-01": "New Year's Day",
         "2026-03-17": "St Patrick's Day",
         "2026-04-03": "Good Friday",

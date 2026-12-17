@@ -1,5 +1,13 @@
   <section class="calculator" aria-label="Working days calculator">
     <form class="calc-form" id="calc-form" novalidate>
+      <div class="span-2">
+        <div class="meta-row" role="group" aria-label="Count working days for a whole month or year">
+          <button type="button" class="btn btn-sm" data-range="month">This month</button>
+          <button type="button" class="btn btn-sm" data-range="2026">2026</button>
+          <button type="button" class="btn btn-sm" data-range="2027">2027</button>
+          <button type="button" class="btn btn-sm" data-range="2028">2028</button>
+        </div>
+      </div>
       <div class="field">
         <label for="mode">What do you want to do?</label>
         <div class="select-wrap">
@@ -25,13 +33,13 @@
 
       <div class="field">
         <label for="start">Start date</label>
-        <div class="input-wrap"><input id="start" type="date" value="2026-10-01"></div>
+        <div class="input-wrap"><input id="start" type="date" value="2027-01-01"></div>
         <span class="error-msg">Choose a start date.</span>
       </div>
 
       <div class="field">
         <label for="end">End date</label>
-        <div class="input-wrap"><input id="end" type="date" value="2026-10-31"></div>
+        <div class="input-wrap"><input id="end" type="date" value="2027-01-31"></div>
         <span class="error-msg">Choose an end date.</span>
       </div>
 
@@ -58,6 +66,7 @@
         <li class="key"><span id="out-a-label">Calendar days</span><span id="out-a">—</span></li>
         <li><span id="out-b-label">Weekend days</span><span id="out-b">—</span></li>
         <li><span id="out-c-label">Public holidays on weekdays</span><span id="out-c">—</span></li>
+        <li id="hours-row"><span>Hours at 8 per day</span><span id="out-hours">—</span></li>
       </ul>
       <div class="bd-holidays" id="holidays-wrap" hidden>
         <p class="bd-holidays-title">Public holidays skipped</p>
@@ -68,6 +77,32 @@
   </section>
 
   <div class="content">
+    <nav class="meta-row" aria-label="Monthly calendars and CSV downloads">
+      <strong>Days and hours by month</strong>
+      <a class="chip chip-link" href="#working-days-2026">2026</a>
+      <a class="chip chip-link" href="#working-days-2027">2027</a>
+      <a class="chip chip-link" href="#working-days-2028">2028</a>
+    </nav>
+    <h2 id="working-days-2027">How many working days are there in 2027?</h2>
+    <p>Of the 261 weekdays in 2027, <strong>253 are working days in England and Wales</strong>, 252 in Scotland and 251 in Northern Ireland. The US federal calendar has <strong>249 working days</strong>. All four counts assume a Monday to Friday week.</p>
+    <p><strong>Why 249 in the US?</strong> Two New Year holidays fall inside the same calendar year. Most federal employees observe New Year’s Day 2028 on Friday 31 December 2027. Together with Christmas on Friday 24 December, that leaves 21 working days in December. The <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" rel="noopener">OPM schedule</a> lists 31 December under 2028.</p>
+    <h3>Working days by month in 2027</h3>
+    <p>Hours assume eight hours per working day, before personal leave. Each CSV includes monthly days and hours for all four calendars.</p>
+    <p class="calendar-key">E&amp;W = England and Wales · Scot. = Scotland · NI = Northern Ireland · US = federal</p>
+    {{workcalendar:2027}}
+
+    <h3>How many hours can I schedule in 2027?</h3>
+    <p>For example, at 7.5 hours per day in England and Wales, 253 days give 1,897.5 hours. Taking 20 more working days off leaves 233 days, or 1,747.5 hours. Subtract time spent on admin and sales with the <a href="{{root}}freelance/billable-hours-calculator/">billable hours calculator</a>.</p>
+    <p>For a fixed annual salary, paid holidays may still count as paid time. The <a href="{{root}}career/salary-to-hourly-calculator/">salary to hourly calculator</a> uses paid weeks. For a contract paid by the day, use the <a href="{{root}}freelance/contractor-day-rate-calculator/">day rate calculator</a> to allow for gaps between projects.</p>
+
+    <h2 id="working-days-2026">Working days by month in 2026</h2>
+    <p>Scotland has an extra bank holiday on 15 June. That leaves 21 working days in June in Scotland and 22 in England and Wales.</p>
+    {{workcalendar:2026}}
+
+    <h2 id="working-days-2028">Working days by month in 2028</h2>
+    <p>Leap day falls on a Tuesday. February has 21 weekdays, including one US federal holiday. The US calendar excludes 10 observed holidays during 2028 because the New Year holiday was observed in December 2027.</p>
+    {{workcalendar:2028}}
+
     <h2>How to use this calculator</h2>
     <ol class="steps">
       <li><strong>Choose what you want to do.</strong> Count the working days between two dates (for example, to check how long a project really has), or add working days to a date (for example, "payment due within 10 working days").</li>
@@ -91,53 +126,6 @@ Adding      = step forward one day at a time from the start date (which isn't co
   Scotland           →  Thursday 7 January 2027 (also skips 4 January)
   United States      →  Tuesday 5 January 2027</div>
 
-    <h2>Working days in each month of 2026</h2>
-    <p>Monday to Friday, less public holidays (England and Wales bank holidays, or US federal holidays). 2026 has 261 weekdays in all.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Month (2026)</th><th class="num">England and Wales</th><th class="num">United States</th></tr></thead>
-        <tbody>
-          <tr><td>January</td><td class="num">21</td><td class="num">20</td></tr>
-          <tr><td>February</td><td class="num">20</td><td class="num">19</td></tr>
-          <tr><td>March</td><td class="num">22</td><td class="num">22</td></tr>
-          <tr><td>April</td><td class="num">20</td><td class="num">22</td></tr>
-          <tr><td>May</td><td class="num">19</td><td class="num">20</td></tr>
-          <tr><td>June</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>July</td><td class="num">23</td><td class="num">22</td></tr>
-          <tr><td>August</td><td class="num">20</td><td class="num">21</td></tr>
-          <tr><td>September</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>October</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>November</td><td class="num">21</td><td class="num">19</td></tr>
-          <tr><td>December</td><td class="num">21</td><td class="num">22</td></tr>
-          <tr><td><strong>Whole year</strong></td><td class="num"><strong>253</strong></td><td class="num"><strong>250</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Useful for monthly retainers and day-rate contracts: a month with 23 working days earns 15% more at a day rate than one with 20. Scotland and Northern Ireland have different bank holidays; choose them in the calculator above.</p>
-
-    <h2>Working days in each month of 2027</h2>
-    <p>The same count for next year. 2027 also has 261 weekdays. In England and Wales, Christmas Day and Boxing Day 2027 fall on a weekend, so the bank holidays move to Monday 27 and Tuesday 28 December.</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Month (2027)</th><th class="num">England and Wales</th><th class="num">United States</th></tr></thead>
-        <tbody>
-          <tr><td>January</td><td class="num">20</td><td class="num">19</td></tr>
-          <tr><td>February</td><td class="num">20</td><td class="num">19</td></tr>
-          <tr><td>March</td><td class="num">21</td><td class="num">23</td></tr>
-          <tr><td>April</td><td class="num">22</td><td class="num">22</td></tr>
-          <tr><td>May</td><td class="num">19</td><td class="num">20</td></tr>
-          <tr><td>June</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>July</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>August</td><td class="num">21</td><td class="num">22</td></tr>
-          <tr><td>September</td><td class="num">22</td><td class="num">21</td></tr>
-          <tr><td>October</td><td class="num">21</td><td class="num">20</td></tr>
-          <tr><td>November</td><td class="num">22</td><td class="num">20</td></tr>
-          <tr><td>December</td><td class="num">21</td><td class="num">22</td></tr>
-          <tr><td><strong>Whole year</strong></td><td class="num"><strong>253</strong></td><td class="num"><strong>250</strong></td></tr>
-        </tbody>
-      </table>
-    </div>
-
     <h2>How long is 5 or 10 business days?</h2>
     <p>Five business days is usually one calendar week. Ten is usually two. Start counting on the next working day, not the day you start from. For example, in England and Wales:</p>
     <ul>
@@ -149,7 +137,7 @@ Adding      = step forward one day at a time from the start date (which isn't co
     <h2>Holidays included</h2>
     <ul>
       <li><strong>UK bank holidays</strong> for England and Wales, Scotland and Northern Ireland, from 2026 to the end of 2028, from GOV.UK's official list.</li>
-      <li><strong>US federal holidays</strong> for 2026 and 2027 as observed by federal offices, from the US Office of Personnel Management. State holidays aren't included.</li>
+      <li><strong>US federal holidays</strong> from 2026 through 2028 as observed by federal offices, from the US Office of Personnel Management. State holidays aren't included.</li>
       <li>Outside those years, only weekends are skipped, and the result tells you.</li>
     </ul>
 
@@ -161,7 +149,7 @@ Adding      = step forward one day at a time from the start date (which isn't co
       </details>
       <details>
         <summary>How many working days are in a year?</summary>
-        <p>2026 and 2027 both have 261 weekdays (Monday to Friday). Take away public holidays and you get <strong>253 working days in England and Wales</strong> and <strong>250 in the US</strong> (federal holidays) in both years. Scotland has 251 in 2026 and 252 in 2027; Northern Ireland has 251 in both years.</p>
+        <p>2026 and 2027 each have 261 weekdays. England and Wales have 253 working days in both years. The US federal calendar has 250 in 2026 and 249 in 2027. Your employer or client may follow a different holiday calendar.</p>
       </details>
       <details>
         <summary>Why is Boxing Day on 28 December 2026?</summary>
@@ -173,5 +161,5 @@ Adding      = step forward one day at a time from the start date (which isn't co
       </details>
     </div>
 
-    <p class="sources"><strong>Sources:</strong> <a href="https://www.gov.uk/bank-holidays" rel="noopener">GOV.UK: UK bank holidays</a>; <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" rel="noopener">US Office of Personnel Management: federal holidays</a>. Checked 30 September 2026.</p>
+    <p class="sources"><strong>Sources:</strong> <a href="https://www.gov.uk/bank-holidays" rel="noopener">GOV.UK: UK bank holidays</a>; <a href="https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/" rel="noopener">US Office of Personnel Management: federal holidays</a>. Checked 17 December 2026.</p>
   </div>
