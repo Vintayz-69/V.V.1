@@ -1,7 +1,7 @@
   <section class="calculator" aria-label="S corporation vs sole proprietor calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field">
-        <label for="profit">Business profit before paying yourself<span class="hint">Your Schedule C net profit for 2026, if you stay a sole proprietor</span></label>
+        <label for="profit">Business profit before paying yourself<span class="hint">Your Schedule C net profit for the tax year, if you stay a sole proprietor</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="profit" type="text" inputmode="decimal" value="100000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount above 0.</span>
       </div>
@@ -16,6 +16,16 @@
         <label for="costs">Extra yearly costs of an S corporation<span class="hint">Your estimate: payroll service, extra accounting, state fees and unemployment taxes</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="costs" type="text" inputmode="decimal" value="2000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
+      </div>
+
+      <div class="field">
+        <label for="tax-year">Tax year</label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -49,7 +59,7 @@
         <li><span>QBI deduction: sole proprietor vs S corporation</span><span id="out-qbi">—</span></li>
       </ul>
       <p class="result-note" id="out-qbi-note" hidden>Your taxable income is over the QBI deduction threshold, where the real rules are more complex than this estimate. Talk to a tax professional.</p>
-      <p class="result-note">A federal estimate for 2026 with the standard deduction and no other income. It's a comparison, not advice: a CPA or enrolled agent can tell you whether an S corporation suits your business.</p>
+      <p class="result-note">A federal estimate for <span id="note-year">2026</span> with the standard deduction and no other income. It's a comparison, not advice: a CPA or enrolled agent can tell you whether an S corporation suits your business.</p>
     </div>
   </section>
 
@@ -86,6 +96,8 @@ You keep = profit − costs − all of the taxes above</div>
     <p><strong>$150,000 of profit, a $70,000 salary, $2,500 of costs.</strong> You keep $112,392.38 as a sole proprietor and $117,404.16 as an S corporation: <strong>$5,011.78 more</strong>.</p>
     <p><strong>A salary that's too high.</strong> $100,000 of profit with a $90,000 salary: payroll taxes of $13,770 and almost no QBI deduction. You'd keep $73,063.76, which is <strong>$4,571.69 less</strong> than as a sole proprietor.</p>
 
+    <p><strong>The same first example in 2027.</strong> With the 2027 standard deduction ($16,600) and brackets, you keep $77,893.95 as a sole proprietor ($7,976.50 of income tax after a $15,267.05 QBI deduction) and $80,685.70 as an S corporation ($9,664.30 of income tax). Payroll taxes ($7,650) and the K-1 income ($44,175) don't change. The S corporation leaves <strong>$2,791.75 more</strong>, $22.00 more than in 2026. Choose 2027 in the calculator to compare your own numbers.</p>
+
     <h2>What "reasonable compensation" means</h2>
     <p>The IRS says an S corporation must pay reasonable compensation to a shareholder-employee for their services <strong>before</strong> making non-wage distributions, and it can reclassify distributions as wages. The IRS lists factors such as:</p>
     <ul>
@@ -103,7 +115,7 @@ You keep = profit − costs − all of the taxes above</div>
     <ul>
       <li><strong>State taxes</strong>, including state income tax, franchise taxes and state rules on S corporations.</li>
       <li><strong>Unemployment taxes</strong> on your salary. Add an estimate to the costs.</li>
-      <li><strong>Income over the QBI threshold</strong> ($201,750 of taxable income for single filers in 2026), where the deduction depends on wages and the type of business.</li>
+      <li><strong>Income over the QBI threshold</strong> ($201,750 of taxable income for single filers in 2026, $208,300 in 2027), where the deduction depends on wages and the type of business.</li>
       <li><strong>Retirement plan contributions and health insurance.</strong> The IRS has a separate page on S corporation compensation and medical insurance.</li>
       <li><strong>Other income, itemized deductions and credits.</strong></li>
     </ul>
@@ -128,5 +140,5 @@ You keep = profit − costs − all of the taxes above</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources:</strong> <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues" rel="noopener">IRS: S corporation compensation</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporations" rel="noopener">IRS: S corporations</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS: Topic 751, Social Security and Medicare withholding</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Rev. Proc. 2025-32 (2026 brackets, standard deduction, QBI threshold)</a>. Checked October 27, 2026.</p>
+    <p class="sources"><strong>Sources:</strong> <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporation-compensation-and-medical-insurance-issues" rel="noopener">IRS: S corporation compensation</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/s-corporations" rel="noopener">IRS: S corporations</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS: Topic 751, Social Security and Medicare withholding</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">IRS Rev. Proc. 2025-32 (2026 brackets, standard deduction, QBI threshold)</a>. Checked October 27, 2026. <strong>2027:</strong> <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" rel="noopener">IRS Rev. Proc. 2026-35 (2027 brackets, standard deduction, QBI threshold)</a> and <a href="https://www.irs.gov/pub/irs-pdf/p926.pdf" rel="noopener">2027 Publication 926 (wage base $192,300; 6.2% and 1.45% rates)</a>, checked December 21, 2026.</p>
   </div>

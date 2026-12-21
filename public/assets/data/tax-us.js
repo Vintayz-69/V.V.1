@@ -24,7 +24,7 @@
  *   Additional Medicare Tax thresholds ("not indexed for inflation", Form 8959 instructions —
  *   https://www.irs.gov/pub/irs-pdf/i8959.pdf). The engine (us-tax.js) takes those from the main block.
  *   Not yet published, so nothing for 2027 here: estimated tax due dates (2027 Form 1040-ES) and mileage.
- *   Used by the tax bracket, self-employment tax and freelancer take-home pay calculators. Every other tool stays on 2026 until the
+ *   Used by the tax bracket, self-employment tax, freelancer take-home pay and S corp calculators. Every other tool stays on 2026 until the
  *   January update, when nextYear's figures move up and the rest of 2027 is added.
  *
  * TO UPDATE (every January, and when the IRS announces mid-year changes): replace the figures below,

@@ -990,6 +990,16 @@ function loadResume(country) {
   expectAll("S corp salary too high", run(100000, 90000, 2000), { payroll: 13770, corpKeep: 73063.76, difference: -4571.69 });
   // Above the QBI threshold the page warns
   check("S corp QBI threshold warning", run(400000, 150000, 3000).overQbiThreshold, true);
+  // 2027 ($100,000, $50,000, $2,000), by hand: sole AGI 92,935.225 − 16,600 = 76,335.225; QBI 15,267.045;
+  // taxable 61,068.18 → 1,280 + 12% × 39,225 + 22% × 9,043.18 = 7,976.50; keep 100,000 − 14,129.55 − 7,976.50.
+  // S corp: payroll 7,650, K-1 44,175; taxable 94,175 − 16,600 − 8,835 = 68,740 → 5,987 + 22% × 16,715 = 9,664.30.
+  expectAll("S corp $100k 2027", sc({ profit: 100000, salary: 50000, costs: 2000, status: "single", year: 2027 }), { soleSE: 14129.55, soleQbi: 15267.05, soleIncomeTax: 7976.5, soleKeep: 77893.95,
+    payroll: 7650, k1: 44175, corpQbi: 8835, corpIncomeTax: 9664.3, corpKeep: 80685.7, difference: 2791.75, year: 2027 });
+  check("S corp $100k 2027 is $22 more than 2026", run(100000, 50000, 2000).difference, 2769.75);
+  check("S corp 2027 vs 2026 difference", sc({ profit: 100000, salary: 50000, costs: 2000, status: "single", year: 2027 }).difference - run(100000, 50000, 2000).difference, 22);
+  // 2027 salary above the 2026 wage base: Social Security on $190,000 of wages (under $192,300) in 2027 but only $184,500 in 2026.
+  check("S corp 2027 payroll uses 2027 wage base", sc({ profit: 400000, salary: 190000, costs: 0, status: "mfj", year: 2027 }).payroll - sc({ profit: 400000, salary: 190000, costs: 0, status: "mfj" }).payroll, 682);
+  check("S corp defaults to 2026", run(100000, 50000, 2000).year, 2026);
 }
 
 // ---------------- "Will I get a 1099?" checker, payments made in 2026 (page examples by hand)
