@@ -213,66 +213,6 @@
     <lastmod>2026-11-17</lastmod>
   </url>
   <url>
-    <loc>https://vintayz.com/pdf/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/merge-pdf/</loc>
-    <lastmod>2026-09-29</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/split-pdf/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/compress-pdf/</loc>
-    <lastmod>2026-09-29</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/rotate-pdf/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/delete-pdf-pages/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/extract-pdf-pages/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/rearrange-pdf-pages/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/jpg-to-pdf/</loc>
-    <lastmod>2026-09-29</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/pdf-to-text/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/pdf-to-jpg/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/add-page-numbers-to-pdf/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/add-watermark-to-pdf/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/sign-pdf/</loc>
-    <lastmod>2026-09-30</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/add-text-to-pdf/</loc>
-    <lastmod>2026-10-05</lastmod>
-  </url>
-  <url>
     <loc>https://vintayz.com/resume-maker/</loc>
     <lastmod>2026-10-17</lastmod>
   </url>
@@ -303,10 +243,6 @@
   <url>
     <loc>https://vintayz.com/career/</loc>
     <lastmod>2026-12-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/education/</loc>
-    <lastmod>2026-10-17</lastmod>
   </url>
   <url>
     <loc>https://vintayz.com/freelance/invoice-generator/</loc>
@@ -377,36 +313,8 @@
     <lastmod>2026-10-17</lastmod>
   </url>
   <url>
-    <loc>https://vintayz.com/education/word-counter/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/education/citation-generator/</loc>
-    <lastmod>2026-09-30</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/education/gpa-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/education/uk-degree-classification-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/education/final-grade-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
     <loc>https://vintayz.com/finance/</loc>
     <lastmod>2026-10-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/</loc>
-    <lastmod>2026-10-17</lastmod>
   </url>
   <url>
     <loc>https://vintayz.com/finance/compound-interest-calculator/</loc>
@@ -415,22 +323,6 @@
   <url>
     <loc>https://vintayz.com/finance/mortgage-calculator/</loc>
     <lastmod>2026-10-05</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/json-formatter/</loc>
-    <lastmod>2026-10-16</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/color-contrast-checker/</loc>
-    <lastmod>2026-10-16</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/tip-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/unit-converter/</loc>
-    <lastmod>2026-10-16</lastmod>
   </url>
   <url>
     <loc>https://vintayz.com/career/us-take-home-pay-calculator/</loc>
@@ -469,10 +361,6 @@
     <lastmod>2026-10-17</lastmod>
   </url>
   <url>
-    <loc>https://vintayz.com/education/weighted-grade-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
     <loc>https://vintayz.com/finance/simple-interest-calculator/</loc>
     <lastmod>2026-10-20</lastmod>
   </url>
@@ -487,18 +375,6 @@
   <url>
     <loc>https://vintayz.com/finance/monthly-expenses-calculator/</loc>
     <lastmod>2026-10-05</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/unix-timestamp-converter/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/percentage-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/pdf/edit-pdf-metadata/</loc>
-    <lastmod>2026-10-17</lastmod>
   </url>
   <url>
     <loc>https://vintayz.com/resume-maker/resignation-letter-maker/</loc>
@@ -529,104 +405,8 @@
     <lastmod>2026-10-17</lastmod>
   </url>
   <url>
-    <loc>https://vintayz.com/image/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/image/resize-image/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/image/compress-image/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/image/convert-image/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/image/crop-image/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/days-between-dates-calculator/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/add-days-to-date-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/week-number-calculator/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/time-zone-converter/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/text/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/text/case-converter/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/text/text-compare/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/text/remove-duplicate-lines/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/discount-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/qr-code-generator/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/random-number-generator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/password-generator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/color-converter/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/base64-encode-decode/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/time/online-timer/</loc>
-    <lastmod>2026-10-11</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/more-tools/</loc>
-    <lastmod>2026-10-20</lastmod>
-  </url>
-  <url>
     <loc>https://vintayz.com/all-tools/</loc>
     <lastmod>2026-12-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/fuel-cost-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/tools/unit-price-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
   </url>
   <url>
     <loc>https://vintayz.com/business/sales-tax-calculator/</loc>
@@ -634,22 +414,6 @@
   </url>
   <url>
     <loc>https://vintayz.com/career/commission-calculator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/uuid-generator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/url-encode-decode/</loc>
-    <lastmod>2026-10-16</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/hash-generator/</loc>
-    <lastmod>2026-10-17</lastmod>
-  </url>
-  <url>
-    <loc>https://vintayz.com/dev/regex-tester/</loc>
     <lastmod>2026-10-17</lastmod>
   </url>
   <url>

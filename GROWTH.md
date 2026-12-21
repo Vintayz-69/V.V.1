@@ -10,6 +10,8 @@
 
 Before a future release, check the US year-end example and the downloads. Once live, record the release date and confirm the public page, CSV links, sitemap date and social preview. Only then are the [drafts](OUTREACH.md#calendar-2027) ready to use.
 
+**Released 17 December 2026; confirmed live 21 December 2026:** page, 2026 to 2028 CSV links, sitemap date (2026-12-17) and share picture all load. The [drafts](OUTREACH.md#calendar-2027) can be used now. Measure from 17 December: compare 19 November to 16 December with 17 December to 13 January.
+
 | Measure | How to interpret it |
 | --- | --- |
 | Organic clicks to the working days page | Compare the 28 complete days before release with the next 28 complete days in Search Console. Separate US and UK results. Keep the date ranges with the numbers. |
@@ -130,7 +132,7 @@ Also for January: 1099 forms arrive, and many US freelancers will search for the
 ## 4. Decisions for you
 
 1. **The three guides** (`/guides/`, including "One freelance project, from estimate to final payment", added 15 December 2026) are hidden from Google until you've read them (`GUIDES_REVIEWED = False` in `build.py`). Read them, fix anything you disagree with, then set it to `True`. Helpful articles are what other sites link to.
-2. **The off-topic sections** (games, PDF, image, text, time, everyday and developer tools: 67 pages). My advice: keep them for now, add nothing, and decide in January with Search Console data. If a section has had almost no impressions by then, hiding it from Google (`noindex`) makes the site more clearly "the freelancer money site", which helps both Google and the AdSense review. **Update 15 December 2026:** the 16 game pages are now hidden from Google (`GAMES_INDEXED = False` in `build.py`; they stay on the site). Decide on the other sections in January.
+2. **The off-topic sections** (games, PDF, image, text, time, everyday and developer tools: 67 pages). My advice: keep them for now, add nothing, and decide in January with Search Console data. If a section has had almost no impressions by then, hiding it from Google (`noindex`) makes the site more clearly "the freelancer money site", which helps both Google and the AdSense review. **Update 15 December 2026:** the 16 game pages are now hidden from Google (`GAMES_INDEXED = False` in `build.py`; they stay on the site). Decide on the other sections in January. **Update 21 December 2026:** Search Console showed 3 impressions in 7 days and none on the other off-topic sections, so PDF, image, text, date and time, developer, everyday and student tools and the "More free tools" hub (59 pages) are hidden from Google too (`OFF_TOPIC_INDEXED = False` in `build.py`). They stay on the site, in its search and in `llms.txt`. The sitemap now has 111 pages, all money, tax, work and legal pages. In late January, compare impressions on the money pages with the 3 a week before this change.
 3. **AdSense:** don't ask for another review until Search Console shows steady visitors from search for a few weeks (README section 11).
 
 ---

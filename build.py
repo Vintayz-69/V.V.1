@@ -2692,13 +2692,23 @@ GUIDES_REVIEWED = False
 # game board anyway (LEGAL.md section 5), so these pages earn little. Owner's choice, 2026-12-15.
 # Set True to put them back in Google.
 GAMES_INDEXED = False
+# The other off-topic sections (PDF, image, text, date and time, developer, everyday and student tools,
+# and the "More free tools" hub that lists them) work the same way: on the site, out of Google. Search
+# Console for 13 to 19 December 2026 showed 3 impressions site-wide and none on these 59 pages, so they
+# only made the site look unfocused (GROWTH.md section 4). Owner's choice, 2026-12-21.
+# Set True to put them back in Google.
+OFF_TOPIC_INDEXED = False
+OFF_TOPIC_PATHS = ("pdf/", "image/", "text/", "time/", "dev/", "tools/", "education/", "more-tools/")
 
 
 def kept_out_of_google(page):
     """True for pages that carry noindex and are left out of the sitemap."""
     if page.get("kind") == "guide" and not GUIDES_REVIEWED:
         return True
-    return not GAMES_INDEXED and page.get("path", "").startswith("games/")
+    path = page.get("path", "")
+    if not OFF_TOPIC_INDEXED and path.startswith(OFF_TOPIC_PATHS):
+        return True
+    return not GAMES_INDEXED and path.startswith("games/")
 
 if not HEALTH_TOOLS:
     for key in ("tdee-calculator", "bmi-calculator"):
