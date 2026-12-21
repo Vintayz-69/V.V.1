@@ -283,6 +283,18 @@ const US_LIBS = ["data/tax-us.js", "js/us-tax.js"];
   const calc = load("us-take-home", US_LIBS);
   expectAll("US take-home with 5% state", calc({ profit: 80000, status: "single", stateRate: 5 }),
     { state: 4000, total: 20647.47, takeHome: 59352.53 });
+  // Tax year 2027 (page section "The same profit in 2027"): Jamie, single, $80,000, no state tax.
+  const j27 = calc({ profit: 80000, status: "single", stateRate: 0, year: 2027 });
+  expectAll("US take-home 2027 Jamie", j27, { total: 16591.47, takeHome: 63408.53, year: 2027 });
+  check("US take-home 2027 Jamie SE tax same as 2026", j27.federal.se.total, 11303.64);
+  check("US take-home 2027 Jamie taxable before QBI", j27.federal.taxable + j27.federal.qbiDeduction, 57748.18);
+  check("US take-home 2027 Jamie QBI deduction", j27.federal.qbiDeduction, 11549.64);
+  check("US take-home 2027 Jamie income tax", j27.federal.incomeTax, 5287.83);
+  check("US take-home 2027 Jamie keeps $56 more", j27.takeHome - calc({ profit: 80000, status: "single", stateRate: 0 }).takeHome, 56);
+  // MFJ $100,000 in 2027: SE 14,129.55; AGI 92,935.225; − 33,200 = 59,735.225; QBI 11,947.045;
+  // taxable 47,788.18: 10% × 25,600 + 12% × 22,188.18 = 2,560 + 2,662.58 = 5,222.58.
+  expectAll("US take-home 2027 MFJ 100k", calc({ profit: 100000, status: "mfj", stateRate: 0, year: 2027 }), { total: 19352.13, takeHome: 80647.87 });
+  check("US take-home defaults to 2026", calc({ profit: 80000, status: "single", stateRate: 0 }).year, 2026);
 }
 
 // ---------------- UK (tax year 2026 to 2027)

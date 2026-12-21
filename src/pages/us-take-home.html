@@ -1,9 +1,19 @@
   <section class="calculator" aria-label="Freelancer take-home pay calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field span-2">
-        <label for="profit">Net profit for 2026<span class="hint">Freelance income minus business expenses</span></label>
+        <label for="profit">Net profit for the tax year<span class="hint">Freelance income minus business expenses</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="profit" type="text" inputmode="decimal" value="80000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
+      </div>
+
+      <div class="field">
+        <label for="tax-year">Tax year<span class="hint">2026 for the return you file in 2027</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026 (the return you file in 2027)</option>
+            <option value="2027">2027 (this year's income)</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -18,7 +28,7 @@
         </div>
       </div>
 
-      <div class="field">
+      <div class="field span-2">
         <label for="stateRate">State income tax rate<span class="hint">Optional flat estimate; 0 if none</span></label>
         <div class="input-wrap"><input id="stateRate" type="text" inputmode="decimal" value="0" autocomplete="off"><span class="affix">%</span></div>
         <span class="error-msg">Enter a rate from 0 to 15.</span>
@@ -31,7 +41,7 @@
     </form>
 
     <div class="calc-results" aria-live="polite">
-      <h2>Your take-home pay</h2>
+      <h2>Your take-home pay for <span id="out-year">2026</span></h2>
       <div class="result-main"><span id="out-take">—</span> <small>/ year</small></div>
       <ul class="result-list">
         <li class="key"><span>Per month</span><span id="out-monthly">—</span></li>
@@ -43,7 +53,7 @@
         <li><span>Effective tax rate</span><span id="out-rate">—</span></li>
         <li><span>Federal tax bracket</span><span id="out-bracket">—</span></li>
       </ul>
-      <p class="result-note" id="qbi-note" hidden>Your income is above the 2026 QBI threshold, so the 20% qualified business income deduction may be reduced or unavailable. We've left it out, so your tax may be overstated. Ask a tax professional.</p>
+      <p class="result-note" id="qbi-note" hidden>Your income is above the <span id="qbi-year">2026</span> QBI threshold, so the 20% qualified business income deduction may be reduced or unavailable. We've left it out, so your tax may be overstated. Ask a tax professional.</p>
     </div>
   </section>
 
@@ -58,7 +68,8 @@
 
     <h2>How to use this calculator</h2>
     <ol class="steps">
-      <li><strong>Enter your expected net profit</strong> for 2026: income minus business expenses.</li>
+      <li><strong>Choose the tax year</strong>: 2026 for the return you file in 2027, or 2027 to plan for this year.</li>
+      <li><strong>Enter your net profit</strong> for that year: income minus business expenses.</li>
       <li><strong>Choose your filing status.</strong></li>
       <li><strong>Optionally add a state tax rate.</strong> State rules vary a lot, so this is a simple flat estimate. Check your own state's department of revenue for its rates.</li>
     </ol>
@@ -68,11 +79,12 @@
 Adjusted gross income = profit − half of self-employment tax
 Taxable (before QBI) = AGI − standard deduction
 QBI deduction        = 20% × the smaller of (profit − half SE tax) and taxable income
-                       (only below the 2026 threshold)
+                       (only below that year's threshold)
 Taxable income       = taxable before QBI − QBI deduction
-Federal income tax   = 2026 tax brackets applied to taxable income
+Federal income tax   = that year's tax brackets applied to taxable income
 Take-home            = profit − income tax − SE tax − Additional Medicare − state tax</div>
     <p>2026 standard deduction: $16,100 single or married filing separately, $32,200 married filing jointly, $24,150 head of household.</p>
+    <p>2027 standard deduction: $16,600 single or married filing separately, $33,200 married filing jointly, $24,925 head of household.</p>
 
     <h2>Worked example</h2>
     <p>Jamie is single with $80,000 net profit and lives in a state with no income tax.</p>
@@ -85,6 +97,18 @@ Income tax           = 1,240 + 12% × (46,598.54 − 12,400) = 5,343.83
 Total tax            = 11,303.64 + 5,343.83       = 16,647.47
 Take-home            = 80,000 − 16,647.47         = $63,352.53</div>
     <p>Jamie keeps <strong>$63,352.53</strong>, about <strong>$5,279 a month</strong>. Total federal tax is 20.8% of profit, even though Jamie is in the 12% bracket, because self-employment tax applies from the first dollar.</p>
+
+    <h2>The same profit in 2027</h2>
+    <p>For 2027 the IRS raised the standard deduction and the bracket limits for inflation. Self-employment tax on $80,000 doesn't change (the rates are set in law, and Jamie is far below the Social Security limit).</p>
+    <div class="formula">Self-employment tax  = 11,303.64 (half = 5,651.82)   same as 2026
+AGI                  = 80,000 − 5,651.82          = 74,348.18
+Taxable before QBI   = 74,348.18 − 16,600         = 57,748.18
+QBI deduction        = 20% × 57,748.18            = 11,549.64
+Taxable income       = 57,748.18 − 11,549.64      = 46,198.54
+Income tax           = 1,280 + 12% × (46,198.54 − 12,800) = 5,287.83
+Total tax            = 11,303.64 + 5,287.83       = 16,591.47
+Take-home            = 80,000 − 16,591.47         = $63,408.53</div>
+    <p>On the same profit, Jamie keeps <strong>$56.00 more</strong> in 2027. Choose 2027 in the calculator to see your own figures. The IRS notes that later changes in the law could still change the 2027 figures.</p>
 
     <h2>Take-home pay at other profit levels</h2>
     <p>Federal tax only (self-employment tax plus income tax), standard deduction, no other income, for 2026:</p>
@@ -113,7 +137,7 @@ Yours to spend             $1,500</div>
     <h2>What this calculator doesn't cover</h2>
     <ul>
       <li>Other income (W-2 wages, investments), itemized deductions and tax credits such as the Child Tax Credit.</li>
-      <li>The QBI deduction above the 2026 threshold, and the self-employed health insurance and retirement deductions. Our <a href="{{root}}us/self-employed-health-insurance-deduction-calculator/">health insurance deduction calculator</a> works out that one.</li>
+      <li>The QBI deduction above that year's threshold, and the self-employed health insurance and retirement deductions. Our <a href="{{root}}us/self-employed-health-insurance-deduction-calculator/">health insurance deduction calculator</a> works out that one.</li>
       <li>Exact state and local taxes. The state figure is a simple flat estimate.</li>
     </ul>
 
@@ -125,7 +149,7 @@ Yours to spend             $1,500</div>
       </details>
       <details>
         <summary>What is the QBI deduction?</summary>
-        <p>The qualified business income deduction lets many self-employed people deduct up to 20% of their business income. Below the 2026 threshold ($201,750, or $403,500 married filing jointly) the calculation is simple, and this calculator includes it.</p>
+        <p>The qualified business income deduction lets many self-employed people deduct up to 20% of their business income. Below the threshold ($201,750 for 2026 and $208,300 for 2027, or $403,500 and $416,600 married filing jointly) the calculation is simple, and this calculator includes it.</p>
       </details>
       <details>
         <summary>Why is my effective rate higher than my tax bracket?</summary>
@@ -141,5 +165,5 @@ Yours to spend             $1,500</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" rel="noopener">IRS 2026 inflation adjustments</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener">IRS self-employment tax</a>.</p>
+    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill" rel="noopener">IRS 2026 inflation adjustments</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener">IRS self-employment tax</a>. <strong>2027:</strong> <a href="https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts" rel="noopener">IRS 2027 inflation adjustments</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" rel="noopener">Rev. Proc. 2026-35</a>, <a href="https://www.irs.gov/pub/irs-pdf/p926.pdf" rel="noopener">2027 Publication 926 (Social Security wage base)</a>.</p>
   </div>
