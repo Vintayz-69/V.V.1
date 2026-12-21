@@ -15,11 +15,12 @@
     var trips = v.roundTrip ? 2 : 1;
     var km = v.distance * (v.distUnit === "mi" ? KM_PER_MILE : 1) * trips;
     var miles = km / KM_PER_MILE;
-    var litres;
-    if (v.econUnit === "mpg-us") litres = miles / v.economy * LITRES.usgal;
-    else if (v.econUnit === "mpg-uk") litres = miles / v.economy * LITRES.ukgal;
-    else if (v.econUnit === "kml") litres = km / v.economy;
-    else litres = km * v.economy / 100;
+    var litresPerKm;
+    if (v.econUnit === "mpg-us") litresPerKm = LITRES.usgal / v.economy / KM_PER_MILE;
+    else if (v.econUnit === "mpg-uk") litresPerKm = LITRES.ukgal / v.economy / KM_PER_MILE;
+    else if (v.econUnit === "kml") litresPerKm = 1 / v.economy;
+    else litresPerKm = v.economy / 100;
+    var litres = km * litresPerKm;
     var perLitre = v.price / LITRES[v.priceUnit];
     var cost = litres * perLitre;
     var people = Math.max(1, Math.floor(v.people || 1));
@@ -30,8 +31,8 @@
       ukGallons: round(litres / LITRES.ukgal, 2),
       cost: round(cost, 2),
       perPerson: round(cost / people, 2),
-      perMile: round(cost / miles, 3),
-      perKm: round(cost / km, 3),
+      perMile: round(litresPerKm * KM_PER_MILE * perLitre, 3),
+      perKm: round(litresPerKm * perLitre, 3),
       km: round(km, 1),
       miles: round(miles, 1)
     };

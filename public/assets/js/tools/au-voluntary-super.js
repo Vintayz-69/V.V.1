@@ -46,7 +46,7 @@
       T.setText("out-benefit", money(r.netBenefit));
       T.setText("out-saved", money(r.taxSaved));
       T.setText("out-ctax", money(r.contributionsTax));
-      T.setText("out-take", "−" + money(-r.takeHomeChange));
+      T.setText("out-take", (r.takeHomeChange <= -0.005 ? "−" : "") + money(Math.abs(r.takeHomeChange)));
       T.setText("out-cap", r.overCap ? "Over the cap by " + money(-r.capRoom) : money(r.capRoom) + " left");
     }
   });

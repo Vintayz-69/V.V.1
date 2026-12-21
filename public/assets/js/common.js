@@ -16,6 +16,7 @@
   function formatMoney(amount, currency, decimals) {
     var info = CURRENCIES[currency] || CURRENCIES.USD;
     var digits = typeof decimals === "number" ? decimals : 2;
+    if (Math.abs(amount) < 0.5 / Math.pow(10, digits)) amount = 0; // never "-$0.00"
     return new Intl.NumberFormat(info.locale, {
       style: "currency",
       currency: currency,

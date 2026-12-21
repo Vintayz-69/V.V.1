@@ -2471,6 +2471,10 @@ const TIME_LIBS = ["js/date-common.js"];
 // ---------------- More tools: fuel cost, unit price, sales tax, commission, UUID, URL, hash, regex
 {
   const calc = load("fuel-cost");
+  // A distance of 0 still has a cost per mile (3.50 / 30 = 0.117); it showed $NaN before 2026-12-22.
+  const f0 = load("fuel-cost")({ distance: 0, distUnit: "mi", economy: 30, econUnit: "mpg-us", price: 3.5, priceUnit: "usgal", people: 1 });
+  check("fuel zero distance cost", f0.cost, 0);
+  check("fuel zero distance, per mile in tenths of a cent", f0.perMile * 1000, 117);
   // Page examples.
   expectAll("fuel US", calc({ distance: 300, distUnit: "mi", economy: 30, econUnit: "mpg-us", price: 3.5, priceUnit: "usgal", people: 1 }), { usGallons: 10, cost: 35 });
   check("fuel US return", calc({ distance: 300, distUnit: "mi", economy: 30, econUnit: "mpg-us", price: 3.5, priceUnit: "usgal", roundTrip: true, people: 1 }).cost, 70);

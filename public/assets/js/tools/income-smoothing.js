@@ -63,7 +63,7 @@
     },
     render: function (v, currency) {
       var money = function (n, d) { return T.formatMoney(n, currency, d); };
-      var signed = function (n) { return (n < 0 ? "−" : "+") + money(Math.abs(n), 0); };
+      var signed = function (n) { return (Math.round(Math.abs(n)) === 0 ? "" : n < 0 ? "−" : "+") + money(Math.abs(n), 0); };
       var r = calculate(incomesOf(v), v);
       T.setText("out-salary", money(r.salary));
       T.setText("out-avg", money(r.avg, 0));
