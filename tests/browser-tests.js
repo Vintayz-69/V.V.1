@@ -11,6 +11,8 @@
  *   1. every page loads with no script errors and nothing wider than a 390px phone
  *   2. every calculator's results change when a number is changed (the mileage tools failed
  *      this from 30 September to 5 November 2026 without anyone noticing)
+ *      ...and every drop-down changes something (until 22 December 2026 the US take-home calculator
+ *      ignored filing status and compound interest ignored how often interest is added)
  *   3. "Copy link to these numbers" opens the same results
  *   4. every embedded calculator works inside another website's page, and normal pages
  *      can't be put in a frame
@@ -149,6 +151,45 @@ async function resultsReact(frame) {
   return false;
 }
 
+// Drop-downs that rightly change nothing at the example numbers, with numbers where they do.
+const DROPDOWN_NUMBERS = {
+  "/ca/tax-instalments-calculator/": { current: "2500", last: "2500", before: "2500" }, // Quebec's $1,800 limit
+  "/uk/dividend-tax-calculator/": { other: "45000" },          // Scottish rates on the salary
+  "/uk/director-salary-calculator/": { custom: "45000" },      // the same
+  "/uk/marriage-allowance-calculator/": { higher: "45000" }    // over Scotland's income limit only
+};
+
+// Ids of the calculator's visible drop-downs where no choice changes anything on the page.
+async function deadDropdowns(page, url) {
+  for (const [id, value] of Object.entries(DROPDOWN_NUMBERS[url] || {})) await page.fill("#" + id, value);
+  await page.waitForTimeout(60);
+  return page.evaluate(async () => {
+    const wait = () => new Promise((r) => setTimeout(r, 30));
+    const fire = (e) => ["input", "change"].forEach((t) => e.dispatchEvent(new Event(t, { bubbles: true })));
+    const main = document.querySelector("main");
+    const seen = () => main.innerText + [...main.querySelectorAll(".field")].map((f) => f.hidden).join();
+    const dead = [];
+    for (const select of document.querySelectorAll("#calc-form select")) {
+      if (!select.offsetParent || select.options.length < 2) continue;
+      const first = select.value;
+      const before = seen();
+      let changed = false;
+      for (const option of select.options) {
+        if (option.value === first) continue;
+        select.value = option.value;
+        fire(select);
+        await wait();
+        if (seen() !== before) { changed = true; break; }
+      }
+      select.value = first;
+      fire(select);
+      await wait();
+      if (!changed) dead.push(select.id);
+    }
+    return dead;
+  });
+}
+
 async function main() {
   let chromium;
   try {
@@ -228,6 +269,12 @@ async function main() {
       await page.click('a[download][href$="working-days-2027.csv"]');
       const file = await download;
       check("2027 spreadsheet downloads", file.suggestedFilename() === "working-days-2027.csv" && !(await file.failure()));
+    }
+    if (await page.$("#calc-form select")) {
+      await page.goto(SITE + url);
+      await page.waitForTimeout(80);
+      const dead = await deadDropdowns(page, url);
+      check(`${url} every drop-down changes something`, dead.length === 0, dead.join(", "));
     }
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     check(`${url} fits a 390px phone`, width <= 390, `${width}px wide`);

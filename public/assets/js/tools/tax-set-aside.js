@@ -16,17 +16,18 @@
 
   /*
    * v: { country: "us" | "uk" | "ca" | "au", profit, payment,
+   *      year (US and Canada, optional: 2026 or 2027; the main year if left out),
    *      status (US), stateRate (US, %), region (UK: "ruk" | "scotland"),
    *      provincial (Canada, % of taxable income), eligible (Australia: small business offset) }
    */
   function calculate(v) {
     var tax;
     if (v.country === "us") {
-      tax = W.ToolNestUS.estimate(v.profit, v.status || "single").total + v.profit * (v.stateRate || 0) / 100;
+      tax = W.ToolNestUS.estimate(v.profit, v.status || "single", v.year).total + v.profit * (v.stateRate || 0) / 100;
     } else if (v.country === "uk") {
       tax = W.ToolNestUK.soleTrader(v.profit, v.region || "ruk").total;
     } else if (v.country === "ca") {
-      tax = W.ToolNestCA.selfEmployed(v.profit, v.provincial || 0).total;
+      tax = W.ToolNestCA.selfEmployed(v.profit, v.provincial || 0, v.year).total;
     } else {
       tax = W.ToolNestAU.individual(v.profit, v.eligible === false ? 0 : v.profit).total;
     }
@@ -46,13 +47,17 @@
 
   var country = document.getElementById("country");
   var status = document.getElementById("status");
+  var year = document.getElementById("tax-year");
   var region = document.getElementById("region");
   var eligible = document.getElementById("eligible");
-  var extras = { us: ["field-status", "field-state"], uk: ["field-region"], ca: ["field-provincial"], au: ["field-eligible"] };
+  var extras = {
+    "field-year": ["us", "ca"], "field-status": ["us"], "field-state": ["us"],
+    "field-region": ["uk"], "field-provincial": ["ca"], "field-eligible": ["au"]
+  };
 
   function showFields() {
-    Object.keys(extras).forEach(function (c) {
-      extras[c].forEach(function (id) { document.getElementById(id).hidden = c !== country.value; });
+    Object.keys(extras).forEach(function (id) {
+      document.getElementById(id).hidden = extras[id].indexOf(country.value) === -1;
     });
     var sym = COUNTRIES[country.value].symbol;
     document.querySelectorAll("[data-country-symbol]").forEach(function (el) { el.textContent = sym; });
@@ -68,7 +73,7 @@
       stateRate: { min: 0, max: 15 },
       provincial: { min: 0, max: 25 }
     },
-    defaults: { country: "us", profit: "60000", payment: "2000", status: "single", stateRate: "0", region: "ruk", provincial: "5", eligible: "yes" },
+    defaults: { country: "us", "tax-year": "2026", profit: "60000", payment: "2000", status: "single", stateRate: "0", region: "ruk", provincial: "5", eligible: "yes" },
     outputs: ["out-rate", "out-payment", "out-keep", "out-tax", "out-monthly", "out-take"],
     onReset: showFields,
     onInvalid: function () {
@@ -77,6 +82,7 @@
     render: function (v) {
       v.country = country.value;
       v.status = status.value;
+      v.year = Number(year.value);
       v.region = region.value;
       v.eligible = eligible.value === "yes";
       var cur = COUNTRIES[v.country].currency;
@@ -93,7 +99,7 @@
       if (levels.indexOf(v.profit) === -1) levels.push(v.profit);
       levels.sort(function (a, b) { return a - b; });
       var rows = levels.map(function (p) {
-        var alt = calculate({ country: v.country, profit: p, payment: 0, status: v.status, stateRate: v.stateRate, region: v.region, provincial: v.provincial, eligible: v.eligible });
+        var alt = calculate({ country: v.country, year: v.year, profit: p, payment: 0, status: v.status, stateRate: v.stateRate, region: v.region, provincial: v.provincial, eligible: v.eligible });
         return [money(p, 0) + (p === v.profit ? " (yours)" : ""), money(alt.tax, 0), T.formatNumber(alt.rate * 100, 1) + "%"];
       });
       document.getElementById("whatif-body").innerHTML = T.tableRows(rows, levels.indexOf(v.profit));

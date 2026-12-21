@@ -58,7 +58,7 @@
       "description": "Calculate compound interest with regular monthly deposits, annual returns and a year-by-year growth table. Free in USD, GBP, CAD, AUD.",
       "inLanguage": "en",
       "isAccessibleForFree": true,
-      "dateModified": "2026-10-16",
+      "dateModified": "2026-12-22",
       "publisher": {
         "@type": "Organization",
         "name": "Vintayz",
@@ -168,19 +168,19 @@
       </div>
 
       <div class="field span-2">
-        <label for="frequency">Compounding Frequency</label>
+        <label for="frequency">How often interest is added<span class="hint">For an AER or APY rate, choose Annually</span></label>
         <div class="select-wrap">
           <select id="frequency">
-            <option value="12" selected>Monthly (12 times / year - standard)</option>
-            <option value="1">Annually (Once / year)</option>
-            <option value="4">Quarterly (4 times / year)</option>
+            <option value="12" selected>Monthly (12 times a year)</option>
+            <option value="1">Annually (once a year)</option>
+            <option value="4">Quarterly (4 times a year)</option>
           </select>
         </div>
       </div>
 
       <div class="form-actions span-2">
         <button type="button" class="btn btn-sm" id="reset"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg> Reset to example</button>
-        <span class="privacy-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> 100% private. Runs in your browser.</span>
+        <span class="privacy-note"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Your numbers stay on your device</span>
       </div>
     </form>
 
@@ -239,7 +239,10 @@ Where:
   PMT = Monthly deposit amount (added at the end of each month)
   r   = Annual interest rate (decimal)
   n   = Compounding periods per year (12 for monthly)
-  t   = Time in years</div>
+  t   = Time in years
+
+With quarterly or yearly compounding, your monthly deposits grow at the monthly
+rate that gives the same yearly result: (1 + r / n)^(n / 12) − 1</div>
 
     <h2>Worked examples</h2>
     <p><strong>Saving every month.</strong> Sam starts with $5,000 and adds $200 at the end of every month for 5 years. The account pays 6% a year, compounded monthly.</p>
@@ -247,6 +250,10 @@ Where:
 Ending balance  = $20,698.26
 Interest earned = 20,698.26 − 17,000       = $3,698.26</div>
     <p><strong>Leaving a lump sum alone.</strong> $10,000 left for 10 years at 7% a year, compounded monthly, with nothing added, grows to <strong>$20,096.61</strong>. The money roughly doubles, and more than half of the final balance is interest.</p>
+    <p><strong>Why the compounding choice matters.</strong> $10,000 is left for 10 years in an account that quotes 5% as an AER or APY. That rate already includes compounding, so "Annually" is the right choice.</p>
+    <div class="formula">Annually   = 10,000 × 1.05^10             = $16,288.95   ← right for AER or APY
+Quarterly  = 10,000 × (1 + 5% ÷ 4)^40     = $16,436.19
+Monthly    = 10,000 × (1 + 5% ÷ 12)^120   = $16,470.09   ← $181.14 too much</div>
 
     <h2>What this calculator doesn't include</h2>
     <ul>
@@ -321,7 +328,7 @@ Interest earned = 20,698.26 − 17,000       = $3,698.26</div>
     <div class="disclaimer">
       <p><strong>Disclaimer:</strong> results are estimates for planning only and are not tax, legal or financial advice. Rules and rates vary by country, state and personal situation. Check with a qualified accountant before making decisions. <a href="../../disclaimer/">Read the full disclaimer</a>.</p>
     </div>
-    <p class="updated">Last updated: <time datetime="2026-10-16">16 October 2026</time></p>
+    <p class="updated">Last updated: <time datetime="2026-12-22">22 December 2026</time></p>
   </div>
 </div>
 </main>
@@ -401,6 +408,6 @@ Interest earned = 20,698.26 − 17,000       = $3,698.26</div>
 </footer>
 
 <script src="../../assets/js/common.js?v=d6ebd523"></script>
-<script src="../../assets/js/tools/compound-interest.js?v=88f8d2ae"></script>
+<script src="../../assets/js/tools/compound-interest.js?v=f1f1b262"></script>
 </body>
 </html>

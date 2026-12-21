@@ -1,48 +1,30 @@
-/* US Salaried Take-Home Pay Calculator (2026 Tax Year) — 100% in-browser */
+/* US Salaried Take-Home Pay Calculator, tax year 2026 or 2027 — runs in the browser only.
+ * All figures come from tax-us.js through us-tax.js (IRS and SSA sources listed there). */
 (function () {
   "use strict";
 
   var T = window.ToolNest;
-  // All figures come from assets/data/tax-us.js (IRS and SSA sources listed there).
-  var TAX = window.ToolNestTaxUS;
+  var US = window.ToolNestUS;
 
-  function calculateFederalTax(taxableIncome, status) {
-    if (taxableIncome <= 0) return 0;
-    var brackets = (TAX.brackets && TAX.brackets[status]) || TAX.brackets.single;
-    var tax = 0;
-    var prev = 0;
-    for (var i = 0; i < brackets.length; i++) {
-      var limit = brackets[i][0];
-      var rate = brackets[i][1];
-      if (taxableIncome > prev) {
-        var chunk = Math.min(taxableIncome - prev, limit - prev);
-        tax += chunk * rate;
-      }
-      prev = limit;
-      if (taxableIncome <= limit) break;
-    }
-    return tax;
-  }
-
+  // v.year is optional: 2026 or 2027 (the main year if left out).
   function calculate(v) {
+    var F = US.figures(v.year);
+    var payroll = US.data.employerPayroll; // the employee pays the same 6.2% and 1.45% as the employer
     var salary = Math.max(0, Number(v.salary) || 0);
     var status = v.status || "single";
     var preTax = Math.max(0, Number(v.preTax) || 0); // e.g. 401(k), HSA
     var stateRate = Math.max(0, Number(v.stateRate) || 0) / 100;
 
     // FICA Taxes
-    var ssCap = TAX.selfEmployment.socialSecurityWageBase;
-    var ssTax = Math.min(salary, ssCap) * TAX.employerPayroll.socialSecurityRate;
-    var medTax = salary * TAX.employerPayroll.medicareRate;
-    var addlThreshold = (TAX.additionalMedicare.threshold && TAX.additionalMedicare.threshold[status]) || TAX.additionalMedicare.threshold.single;
-    var addlMed = salary > addlThreshold ? (salary - addlThreshold) * TAX.additionalMedicare.rate : 0;
+    var ssTax = Math.min(salary, F.selfEmployment.socialSecurityWageBase) * payroll.socialSecurityRate;
+    var medTax = salary * payroll.medicareRate;
+    var addlMed = Math.max(0, salary - F.additionalMedicare.threshold[status]) * F.additionalMedicare.rate;
     var totalFica = ssTax + medTax + addlMed;
 
     // Federal Income Tax
-    var stdDed = (TAX.standardDeduction && TAX.standardDeduction[status]) || TAX.standardDeduction.single;
     var adjustedWage = Math.max(0, salary - preTax);
-    var taxableIncome = Math.max(0, adjustedWage - stdDed);
-    var fedTax = calculateFederalTax(taxableIncome, status);
+    var taxableIncome = Math.max(0, adjustedWage - F.standardDeduction[status]);
+    var fedTax = US.incomeTax(taxableIncome, status, v.year);
 
     // State Tax Estimate
     var stateTax = adjustedWage * stateRate;
@@ -55,6 +37,7 @@
     var effectiveTaxRate = salary > 0 ? (totalTaxes / salary) * 100 : 0;
 
     return {
+      year: F.year,
       salary: salary,
       netAnnual: Math.round(netAnnual * 100) / 100,
       netMonthly: Math.round(netMonthly * 100) / 100,
@@ -92,12 +75,16 @@
       preTax: { min: 0, max: 10000000 },
       stateRate: { min: 0, max: 15 }
     },
-    defaults: { salary: "75000", status: "single", preTax: "0", stateRate: "0" },
+    defaults: { salary: "75000", status: "single", "tax-year": String(US.data.year), preTax: "0", stateRate: "0" },
     outputs: OUTPUTS,
     render: function (v) {
       var money = function (n) { return T.formatMoney(n, "USD"); };
+      // setupCalculator only passes on number boxes, so the drop-downs are read here.
+      v.status = document.getElementById("status").value;
+      v.year = Number(document.getElementById("tax-year").value);
       var r = calculate(v);
 
+      T.setText("out-year", String(r.year));
       T.setText("out-net-monthly", money(r.netMonthly));
       T.setText("out-net-biweekly", money(r.netBiweekly));
       T.setText("out-net-annual", money(r.netAnnual));

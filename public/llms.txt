@@ -52,7 +52,7 @@ Tax figures come only from official sources (IRS, HMRC, CRA, ATO, GOV.UK) and ea
 - [UK Statutory Redundancy Pay Calculator](https://vintayz.com/career/uk-redundancy-pay-calculator/): Work out the legal minimum redundancy pay from your age, service and weekly pay.
 - [UK Statutory Sick Pay Calculator (2026 to 2027)](https://vintayz.com/career/uk-statutory-sick-pay-calculator/): Work out Statutory Sick Pay for 2026 to 2027: £123.25 a week or 80% of earnings, from the first day off sick.
 - [UK Take-Home Pay Calculator (2026/27)](https://vintayz.com/career/uk-take-home-pay-calculator/): Your salary after Income Tax, National Insurance, student loan and pension for 2026 to 2027.
-- [US Take-Home Pay Calculator (2026)](https://vintayz.com/career/us-take-home-pay-calculator/): Calculate your net W-2 paycheck after 2026 federal income tax, FICA (Social Security & Medicare), and state tax.
+- [US Take-Home Pay Calculator (2026 and 2027)](https://vintayz.com/career/us-take-home-pay-calculator/): Calculate your net W-2 paycheck after 2026 or 2027 federal income tax, FICA (Social Security & Medicare), and state tax.
 
 ## Personal Finance
 

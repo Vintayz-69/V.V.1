@@ -78,6 +78,8 @@
       if (tbody) tbody.innerHTML = '<tr><td colspan="4">Fix highlighted fields to see annual growth.</td></tr>';
     },
     render: function (v, currency) {
+      // setupCalculator only passes on number boxes, so the drop-down is read here.
+      v.frequency = Number(document.getElementById("frequency").value);
       var money = function (n) { return T.formatMoney(n, currency); };
       var r = calculate(v);
 

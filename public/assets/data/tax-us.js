@@ -30,7 +30,7 @@
  *     and the same rule (15th of months 4, 6, 9 and 1) in 2027 Publication 509 — https://www.irs.gov/publications/p509
  *   The $1,000, 90%, 100% and 110% rules come from the main block. Check them against the 2027 Form 1040-ES once it's out.
  *   Not yet published, so nothing for 2027 here: mileage.
- *   Used by the tax bracket, self-employment tax, quarterly estimated tax, freelancer take-home pay and S corp calculators. Every other tool stays on 2026 until the
+ *   Used by the tax bracket, self-employment tax, quarterly estimated tax, W-2 take-home pay, tax set-aside, freelancer take-home pay and S corp calculators. Every other tool stays on 2026 until the
  *   January update, when nextYear's figures move up and the rest of 2027 is added.
  *
  * TO UPDATE (every January, and when the IRS announces mid-year changes): replace the figures below,

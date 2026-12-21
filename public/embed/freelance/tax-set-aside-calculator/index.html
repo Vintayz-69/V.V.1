@@ -18,16 +18,26 @@
         <label for="country">Where you pay tax</label>
         <div class="select-wrap">
           <select id="country">
-            <option value="us">United States (2026)</option>
+            <option value="us">United States</option>
             <option value="uk">United Kingdom (2026 to 2027)</option>
-            <option value="ca">Canada (2026)</option>
+            <option value="ca">Canada</option>
             <option value="au">Australia (2026–27)</option>
           </select>
         </div>
       </div>
 
+      <div class="field span-2" id="field-year">
+        <label for="tax-year">Tax year<span class="hint">The year you earn the income</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+      </div>
+
       <div class="field">
-        <label for="profit">Expected profit this year<span class="hint">Income minus business expenses</span></label>
+        <label for="profit">Expected profit for the year<span class="hint">Income minus business expenses</span></label>
         <div class="input-wrap"><span class="affix" data-country-symbol>$</span><input id="profit" type="text" inputmode="decimal" value="60000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
       </div>
@@ -115,7 +125,7 @@
 
     <h2>How to use this calculator</h2>
     <ol class="steps">
-      <li><strong>Choose your country</strong> and enter the profit you expect this year. If you're not sure, use last year's profit or your best guess, and update it as the year goes on.</li>
+      <li><strong>Choose your country</strong> (and the tax year, for the US and Canada) and enter the profit you expect that year. If you're not sure, use last year's profit or your best guess, and update it as the year goes on.</li>
       <li><strong>Fill in the extra boxes</strong> for your country, such as filing status in the US or where you live in the UK.</li>
       <li><strong>Enter a payment you've just received</strong> to see how much of it to move into a separate tax savings account.</li>
       <li><strong>Do it every time you're paid.</strong> When the tax is due, the money is already waiting.</li>
@@ -133,7 +143,7 @@ From a payment  = payment × set-aside rate</div>
     </ul>
 
     <h2>Worked examples</h2>
-    <p>Each person has the profit shown and no other income. Each has just been paid 2,000 in their own currency.</p>
+    <p>These use 2026 for the US and Canada, 2026 to 2027 for the UK and 2026–27 for Australia. Each person has the profit shown and no other income. Each has just been paid 2,000 in their own currency.</p>
     <div class="table-wrap">
       <table class="stack">
         <thead><tr><th>Freelancer</th><th class="num">Yearly profit</th><th class="num">Estimated tax</th><th class="num">Set aside</th><th class="num">From a 2,000 payment</th></tr></thead>
@@ -146,6 +156,19 @@ From a payment  = payment × set-aside rate</div>
       </table>
     </div>
     <p>The UK freelancer, for example, pays £5,486 Income Tax and £1,645.80 Class 4 National Insurance on £40,000 of profit: £7,131.80, or 17.8%. Moving £356.59 of every £2,000 into a separate account covers it.</p>
+
+    <h2>From January 2027: US and Canada</h2>
+    <p>The 2027 tax year starts on January 1 in the US and Canada, so payments you earn from then on need the 2027 rate. For the same two freelancers, still on $60,000 profit:</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Freelancer</th><th class="num">2026 rate</th><th class="num">2027 tax</th><th class="num">2027 rate</th><th class="num">From a 2,000 payment</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Freelancer">US, single, no state tax</td><td class="num" data-label="2026 rate">20.1%</td><td class="num" data-label="2027 tax">$11,981.20</td><td class="num" data-label="2027 rate">20%</td><td class="num" data-label="From a 2,000 payment">$399.37</td></tr>
+          <tr><td data-label="Freelancer">Canada, 5% provincial estimate</td><td class="num" data-label="2026 rate">24.5%</td><td class="num" data-label="2027 tax">$14,434.10</td><td class="num" data-label="2027 rate">24.1%</td><td class="num" data-label="From a 2,000 payment">$481.14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Canadian figure uses the lower 2027 CPP rate from the CRA's January 2027 payroll tables. That change still needs the provinces' formal consent and a federal order. Our <a href="../../../ca/self-employed-tax-calculator/">Canada self-employed tax calculator</a> explains it.</p>
 
     <h2>Why a separate account helps</h2>
     <p>No one takes tax out of a freelancer's pay, so the full amount lands in your account and it's easy to spend it. Then the bill arrives months later, all at once. Moving the set-aside share out on the day you're paid keeps the two apart. Many banks let you open a separate savings account for this.</p>
@@ -186,7 +209,7 @@ From a payment  = payment × set-aside rate</div>
       </details>
       <details>
         <summary>Is this the tax I'll actually pay?</summary>
-        <p>It's an estimate based on the rules above and the official rates for this tax year. Your real bill depends on everything on your return. An accountant can give you an exact figure.</p>
+        <p>It's an estimate based on the rules above and the official rates for the tax year shown. Your real bill depends on everything on your return. An accountant can give you an exact figure.</p>
       </details>
     </div>
 
@@ -201,7 +224,7 @@ From a payment  = payment × set-aside rate</div>
     <a href="https://vintayz.com/terms/" rel="noopener">Terms</a></p>
 </footer>
 <script src="../../../assets/js/common.js?v=d6ebd523"></script>
-<script src="../../../assets/data/tax-us.js?v=0b29aa11"></script>
+<script src="../../../assets/data/tax-us.js?v=b99faf4d"></script>
 <script src="../../../assets/js/us-tax.js?v=766497f6"></script>
 <script src="../../../assets/data/tax-uk.js?v=de2c3929"></script>
 <script src="../../../assets/js/uk-tax.js?v=47c6d50b"></script>
@@ -209,6 +232,6 @@ From a payment  = payment × set-aside rate</div>
 <script src="../../../assets/js/ca-tax.js?v=b31c375a"></script>
 <script src="../../../assets/data/tax-au.js?v=6dd3eb0d"></script>
 <script src="../../../assets/js/au-tax.js?v=4267ad6f"></script>
-<script src="../../../assets/js/tools/tax-set-aside.js?v=cea2c3f2"></script>
+<script src="../../../assets/js/tools/tax-set-aside.js?v=8a14637d"></script>
 </body>
 </html>

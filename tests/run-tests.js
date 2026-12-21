@@ -1460,6 +1460,10 @@ function loadResume(country) {
     { totalInvested: 10000, futureValue: 20096.61, totalInterest: 10096.61 });
   expectAll("compound-interest 5yr monthly", calc({ principal: 5000, monthlyDeposit: 200, rate: 6, years: 5, frequency: 12 }),
     { totalInvested: 17000, futureValue: 20698.26, totalInterest: 3698.26 });
+  // Page example: 5% AER for 10 years. 10,000 x 1.05^10; quarterly (1.0125)^40; monthly (1 + 0.05/12)^120.
+  for (const [frequency, want] of [[1, 16288.95], [4, 16436.19], [12, 16470.09]])
+    check("compound-interest 5% frequency " + frequency, calc({ principal: 10000, monthlyDeposit: 0, rate: 5, years: 10, frequency }).futureValue, want);
+  check("compound-interest monthly vs AER gap", 16470.09 - 16288.95, 181.14);
   expectAll("compound-interest zero rate", calc({ principal: 1000, monthlyDeposit: 100, rate: 0, years: 2, frequency: 12 }),
     { totalInvested: 3400, futureValue: 3400, totalInterest: 0 });
 }
@@ -1577,7 +1581,7 @@ function loadResume(country) {
 
 // ---------------- US Salaried Take-Home Pay
 {
-  const calc = load("us-take-home-pay", ["data/tax-us.js"]);
+  const calc = load("us-take-home-pay", US_LIBS);
   expectAll("us-take-home-pay $75k single", calc({ salary: 75000, status: "single", preTax: 0, stateRate: 0 }),
     { taxableIncome: 58900, fedTax: 7670, totalFica: 5737.5, totalTaxes: 13407.5, netAnnual: 61592.5, netMonthly: 5132.71, netBiweekly: 2368.94 });
   expectAll("us-take-home-pay $120k with 401k & state tax", calc({ salary: 120000, status: "single", preTax: 5000, stateRate: 5 }),
@@ -1605,6 +1609,22 @@ function loadResume(country) {
   check("us-take-home-pay table $201,775", calc({ salary: 217875, status: "single" }).fedTax, 41024);
   check("us-take-home-pay table $256,225", calc({ salary: 272325, status: "single" }).fedTax, 58448);
   check("us-take-home-pay table $640,600", calc({ salary: 656700, status: "single" }).fedTax, 192979.25);
+  // 2027 bracket table: salary = taxable income + 16,600.
+  for (const [top, base] of [[12800, 1280], [52025, 5987], [109125, 18549], [208325, 42357], [264550, 60349], [661375, 199237.75]])
+    check("us-take-home-pay 2027 table $" + top, calc({ salary: top + 16600, status: "single", year: 2027 }).fedTax, base);
+  // Taylor in 2027: taxable 58,400; 1,280 + 4,707 + 22% x 6,375 (1,402.50) = 7,389.50; FICA 5,737.50.
+  expectAll("us-take-home-pay 2027 $75k", calc({ salary: 75000, status: "single", year: 2027 }),
+    { year: 2027, taxableIncome: 58400, fedTax: 7389.5, totalFica: 5737.5, netAnnual: 61873, netMonthly: 5156.08, netBiweekly: 2379.73 });
+  // 2026 vs 2027 table.
+  for (const [s, a, b] of [[50000, 42355, 42423], [75000, 61592.5, 61873], [100000, 79180, 79460.5], [150000, 113791, 114150], [200000, 148927, 148802.4]]) {
+    check("us-take-home-pay table 2026 $" + s, calc({ salary: s, status: "single" }).netAnnual, a);
+    check("us-take-home-pay table 2027 $" + s, calc({ salary: s, status: "single", year: 2027 }).netAnnual, b);
+  }
+  const hi26 = calc({ salary: 200000, status: "single" }), hi27 = calc({ salary: 200000, status: "single", year: 2027 });
+  check("us-take-home-pay $200k income tax falls", hi26.fedTax - hi27.fedTax, 359);
+  check("us-take-home-pay $200k Social Security rises", hi27.ssTax - hi26.ssTax, 483.6);
+  // 1099 vs W-2 page: the most extra employer Social Security tax in 2027, 6.2% x 7,800.
+  check("1099 vs W-2 2027 most extra employer tax", hi27.ssTax - hi26.ssTax, 483.6);
 }
 
 // ---------------- E-Commerce ROAS & Break-Even
@@ -3683,6 +3703,15 @@ async function resumePdfTests() {
   expectAll("set-aside AU $80k", sa({ country: "au", profit: 80000, payment: 2000, eligible: true }), { tax: 15120, fromPayment: 378, takeHome: 64880 });
   check("set-aside AU no offset costs $1,000 more", sa({ country: "au", profit: 80000, payment: 0, eligible: false }).tax, 16120);
   check("set-aside US with 5% state", sa({ country: "us", profit: 80000, payment: 0, status: "single", stateRate: 5 }).tax, 20647.47);
+  // 2027 (US and Canada). US: SE 8,477.73; AGI 55,761.135; - 16,600 = 39,161.135; QBI 7,832.227; taxable 31,328.908:
+  // 1,280 + 12% x 18,528.908 = 3,503.47. Total 11,981.20. Canada: CPP 6,497.50 + federal 5,127.29 + 5% x 56,186.25.
+  const us27 = sa({ country: "us", year: 2027, profit: 60000, payment: 2000, status: "single", stateRate: 0 });
+  expectAll("set-aside US 2027", us27, { tax: 11981.2, fromPayment: 399.37 });
+  check("set-aside US 2027 rate", Math.round(us27.rate * 1000) / 10, 20);
+  const ca27 = sa({ country: "ca", year: 2027, profit: 60000, payment: 2000, provincial: 5 });
+  expectAll("set-aside CA 2027", ca27, { tax: 14434.1, fromPayment: 481.14 });
+  check("set-aside CA 2027 rate", Math.round(ca27.rate * 1000) / 10, 24.1);
+  check("set-aside UK ignores the year", sa({ country: "uk", year: 2027, profit: 40000, payment: 0, region: "ruk" }).tax, 7131.8);
   expectAll("set-aside zero profit", sa({ country: "uk", profit: 0, payment: 1000, region: "ruk" }), { tax: 0, rate: 0, fromPayment: 0 });
   check("set-aside keep + aside = payment", Math.round((sa({ country: "ca", profit: 60000, payment: 2000, provincial: 5 }).keepFromPayment + 489.42) * 100) / 100, 2000);
 }

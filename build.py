@@ -896,10 +896,10 @@ TOOLS = {
     # Career Deepening (Part 2)
     "us-salaried-pay": dict(
         path="career/us-take-home-pay-calculator/",
-        name="US Take-Home Pay Calculator (2026)",
+        name="US Take-Home Pay Calculator (2026 and 2027)",
         card="US take-home pay calculator",
-        short="Calculate your net W-2 paycheck after 2026 federal income tax, FICA (Social Security & Medicare), and state tax.",
-        icon="receipt", group="career-country", parent="career", keywords="us salary take home pay net paycheck w2 federal tax fica 2026",
+        short="Calculate your net W-2 paycheck after 2026 or 2027 federal income tax, FICA (Social Security & Medicare), and state tax.",
+        icon="receipt", group="career-country", parent="career", keywords="us salary take home pay net paycheck w2 federal tax fica 2026 2027",
     ),
 
     # Business Deepening (Part 2)
@@ -1532,7 +1532,7 @@ PAGES = [
          intro="Work out how many hours you can really bill each week and year once admin, sales, learning and time off are taken out.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["hourly-rate", "hourly-to-annual", "project-pricing"]),
-    dict(tool="tax-set-aside", src="tax-set-aside.html", updated=MONEY_DAY, script="tax-set-aside.js",
+    dict(tool="tax-set-aside", src="tax-set-aside.html", updated="2026-12-22", script="tax-set-aside.js",
          libs=["data/tax-us.js", "js/us-tax.js", "data/tax-uk.js", "js/uk-tax.js", "data/tax-ca.js", "js/ca-tax.js", "data/tax-au.js", "js/au-tax.js"],
          title="How Much to Save for Tax: Freelancer Calculator | Vintayz",
          description="Work out what share of each payment to save for tax as a freelancer in the US, UK, Canada or Australia, using this year's official rates.",
@@ -1569,7 +1569,7 @@ PAGES = [
          intro="See how much to pay the IRS each quarter for 2026 or 2027, the safe harbor amount that avoids an underpayment penalty, and when each payment is due.",
          chips=["{{flag:us}} US federal, tax years 2026 and 2027"] + TOOL_CHIPS,
          related=["us-take-home", "us-self-employment-tax", "us-tax-bracket"]),
-    dict(tool="us-1099-vs-w2", src="us-1099-vs-w2.html", updated=MONEY_DAY, script="us-1099-vs-w2.js", libs=["data/tax-us.js", "js/us-tax.js"],
+    dict(tool="us-1099-vs-w2", src="us-1099-vs-w2.html", updated="2026-12-22", script="us-1099-vs-w2.js", libs=["data/tax-us.js", "js/us-tax.js"],
          title="1099 vs W-2 Calculator: Contractor vs Employee | ToolNest by Vintayz",
          description="Compare a 1099 contractor rate with a W-2 salary and benefits. Find the break-even hourly rate, including employer payroll taxes.",
          intro="Find the 1099 hourly rate that matches a W-2 job once benefits, employer payroll tax and unpaid time off are counted.",
@@ -2149,7 +2149,7 @@ PAGES = [
          chips=TOOL_CHIPS + [CURRENCY_CHIP]),
 
     # Tool pages (Part 1 & Part 2)
-    dict(tool="compound-interest", src="compound-interest.html", script="compound-interest.js", updated=CONTENT_DAY,
+    dict(tool="compound-interest", src="compound-interest.html", script="compound-interest.js", updated="2026-12-22",
          title="Compound Interest Calculator: Savings Growth | ToolNest by Vintayz",
          description="Calculate compound interest with regular monthly deposits, annual returns and a year-by-year growth table. Free in USD, GBP, CAD, AUD.",
          intro="See how compound interest and regular monthly contributions grow your savings over time, with a year-by-year schedule.",
@@ -2205,11 +2205,11 @@ PAGES = [
          chips=["{{icon:check}} Free, no sign-up", "{{icon:lock}} Converted locally"],
          related=["tip-calculator", "bmi-calculator", "timesheet", "percentage"]),
 
-    dict(tool="us-salaried-pay", src="us-take-home-pay.html", script="us-take-home-pay.js", libs=["data/tax-us.js"], updated="2026-12-07",
-         title="US Take-Home Pay Calculator 2026 (W-2 Salary) | ToolNest by Vintayz",
-         description="Calculate your net paycheck after 2026 federal income tax, FICA (Social Security & Medicare), and state tax. Monthly and bi-weekly.",
-         intro="See what you take home from your annual W-2 salary in 2026 after federal income tax, FICA payroll taxes, and state taxes.",
-         chips=["{{flag:us}} US federal, tax year 2026"] + TOOL_CHIPS,
+    dict(tool="us-salaried-pay", src="us-take-home-pay.html", script="us-take-home-pay.js", libs=["data/tax-us.js", "js/us-tax.js"], updated="2026-12-22",
+         title="US Take-Home Pay Calculator 2026 & 2027 (W-2) | ToolNest by Vintayz",
+         description="Calculate your net paycheck for 2026 or 2027 after federal income tax, FICA (Social Security & Medicare) and state tax. Monthly and bi-weekly.",
+         intro="See what you take home from your annual W-2 salary in 2026 or 2027 after federal income tax, FICA payroll taxes, and state taxes.",
+         chips=["{{flag:us}} US federal, tax years 2026 and 2027"] + TOOL_CHIPS,
          related=["overtime", "us-tax-bracket", "us-take-home"]),
 
     dict(tool="roas-calculator", src="roas.html", script="roas.js", updated=MONEY_DAY,
