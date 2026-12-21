@@ -210,7 +210,10 @@ const US_LIBS = ["data/tax-us.js", "js/us-tax.js"];
   check("US 2027 keeps 2.9% (set in law)", U.figures(2027).selfEmployment.medicareRate * 1000, 29);
   check("US 2027 keeps 92.35% (set in law)", U.figures(2027).selfEmployment.netEarningsFactor * 10000, 9235);
   check("US 2027 Additional Medicare threshold unchanged", U.figures(2027).additionalMedicare.threshold.mfj, 250000);
-  check("US 2027 has no estimated tax dates yet", U.figures(2027).estimatedTax, undefined);
+  // 2027 dates: IRS payment options page, reviewed 15 December 2026. The rules are shared with 2026.
+  check("US 2027 estimated tax dates", U.figures(2027).estimatedTax.dueDates.join(","), "2027-04-15,2027-06-15,2027-09-15,2028-01-18");
+  check("US 2026 estimated tax dates unchanged", U.figures(2026).estimatedTax.dueDates.join(","), "2026-04-15,2026-06-15,2026-09-15,2027-01-15");
+  check("US 2027 has no mileage rate yet", U.figures(2027).mileage, undefined);
   check("US no year or other year means 2026", U.figures().year + U.figures(2025).year, 4052);
   check("US years offered", U.years.join(","), "2026,2027");
   // $250,000 single in 2027: net 230,875; SS 12.4% × 192,300; Medicare 2.9% × 230,875; Additional 0.9% × 30,875.
@@ -251,6 +254,20 @@ const US_LIBS = ["data/tax-us.js", "js/us-tax.js"];
   // $10,000 profit: SE 1,412.96; taxable 0 after standard deduction → owed 1,412.96; withholding 500 → 912.96 < 1,000.
   expectAll("US quarterly, under $1,000", calc({ profit: 10000, status: "single", withholding: 500, priorTax: null, priorAgi: null }),
     { owed: 1412.96, required: false, safePay: 0 });
+  // Tax year 2027, $100,000 single: SE 14,129.55; AGI 92,935.225; - 16,600 = 76,335.225; QBI 15,267.045;
+  // taxable 61,068.18: 1,280 + 12% x 39,225 + 22% x 9,043.18 = 7,976.50. Total 22,106.05.
+  const q27 = calc({ profit: 100000, status: "single", withholding: 0, priorTax: 16647.47, priorAgi: 90000, year: 2027 });
+  expectAll("US quarterly 2027, prior year 100%", q27,
+    { year: 2027, owed: 22106.05, safeTarget: 16647.47, safeQuarterly: 4161.87, fullQuarterly: 5526.51, usesPriorYear: true });
+  check("US quarterly 2027 90% of tax", q27.owed * 0.9, 19895.44);
+  check("US quarterly 2027 left to pay when filing", Math.round(q27.owed - q27.safePay), 5459);
+  check("US quarterly 2027 last date", q27.dueDates[3], "2028-01-18");
+  expectAll("US quarterly 2027, same $80,000 profit", calc({ profit: 80000, status: "single", withholding: 0, priorTax: 16647.47, priorAgi: 74348.18, year: 2027 }),
+    { owed: 16591.47, safeQuarterly: 3733.08, usesPriorYear: false });
+  // MFS 2027 with 2026 AGI over $75,000: 110% of last year's tax.
+  expectAll("US quarterly 2027, MFS 110%", calc({ profit: 100000, status: "mfs", withholding: 0, priorTax: 10000, priorAgi: 80000, year: 2027 }),
+    { priorPct: 110, safeTarget: 11000, safeQuarterly: 2750 });
+  check("US quarterly defaults to 2026", calc({ profit: 80000, status: "single", withholding: 0, priorTax: null, priorAgi: null }).year, 2026);
 }
 {
   const calc = load("us-1099-vs-w2", US_LIBS);

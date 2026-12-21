@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quarterly Estimated Tax Calculator (2026) | ToolNest</title>
+<title>Quarterly Estimated Tax Calculator (2026 and 2027) | ToolNest</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://vintayz.com/us/quarterly-estimated-tax-calculator/">
 <base target="_blank">
@@ -15,9 +15,19 @@
   <section class="calculator" aria-label="Quarterly estimated tax calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field">
-        <label for="profit">Expected 2026 net profit<span class="hint">Freelance income minus expenses</span></label>
+        <label for="profit">Expected <span data-tax-year>2026</span> net profit<span class="hint">Freelance income minus expenses</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="profit" type="text" inputmode="decimal" value="80000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
+      </div>
+
+      <div class="field">
+        <label for="tax-year">Tax year<span class="hint">2026 for the payment due January 15, 2027</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -32,20 +42,20 @@
         </div>
       </div>
 
-      <div class="field span-2">
-        <label for="withholding">Tax withheld elsewhere in 2026<span class="hint">From a W-2 job, for example. Enter 0 if none.</span></label>
+      <div class="field">
+        <label for="withholding">Tax withheld elsewhere in <span data-tax-year>2026</span><span class="hint">From a W-2 job, for example. Enter 0 if none.</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="withholding" type="text" inputmode="decimal" value="0" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
       </div>
 
       <div class="field">
-        <label for="priorTax">Your total 2025 tax<span class="hint">Optional: from your 2025 return</span></label>
+        <label for="priorTax">Your total <span data-prior-year>2025</span> tax<span class="hint">Optional: from your <span data-prior-year>2025</span> return</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="priorTax" type="text" inputmode="decimal" value="" autocomplete="off"></div>
         <span class="error-msg">Enter an amount, or leave blank.</span>
       </div>
 
       <div class="field">
-        <label for="priorAgi">Your 2025 AGI<span class="hint">Optional: decides the 100% or 110% rule</span></label>
+        <label for="priorAgi">Your <span data-prior-year>2025</span> AGI<span class="hint">Optional: decides the 100% or 110% rule</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="priorAgi" type="text" inputmode="decimal" value="" autocomplete="off"></div>
         <span class="error-msg">Enter an amount, or leave blank.</span>
       </div>
@@ -61,7 +71,7 @@
       <div class="result-main"><span id="out-quarter">—</span> <small>/ quarter</small></div>
       <ul class="result-list">
         <li class="key"><span>To cover your full bill</span><span id="out-full">—</span></li>
-        <li><span>Estimated 2026 federal tax</span><span id="out-owed">—</span></li>
+        <li><span>Estimated <time data-tax-year>2026</time> federal tax</span><span id="out-owed">—</span></li>
         <li><span>Safe harbor amount for the year</span><span id="out-safe">—</span></li>
         <li><span>Based on</span><span id="out-basis">—</span></li>
       </ul>
@@ -70,7 +80,7 @@
   </section>
 
   <div class="content">
-    <h2>Your 2026 payment schedule</h2>
+    <h2>Your <span data-tax-year>2026</span> payment schedule</h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Due date</th><th class="num">Minimum (safe harbor)</th><th class="num">Full amount</th></tr></thead>
@@ -81,9 +91,10 @@
 
     <h2>How to use this calculator</h2>
     <ol class="steps">
-      <li><strong>Enter your expected 2026 net profit</strong> and filing status.</li>
+      <li><strong>Choose the tax year.</strong> Pick 2026 for the payment due January 15, 2027, or 2027 to plan the payments that start in April 2027.</li>
+      <li><strong>Enter your expected net profit</strong> for that year and your filing status.</li>
       <li><strong>Add any tax already withheld</strong>, for example from a part-time job.</li>
-      <li><strong>If you filed a 2025 return, add your total 2025 tax and AGI.</strong> Basing payments on last year's tax is often the easiest safe harbor.</li>
+      <li><strong>If you filed a return for the year before, add that year's total tax and AGI.</strong> Basing payments on last year's tax is often the easiest safe harbor.</li>
     </ol>
 
     <h2>How it's calculated</h2>
@@ -91,7 +102,7 @@
 Payments required?  = yes if (this year's tax − withholding) is $1,000 or more
 Safe harbor         = the smaller of:
                         90% of this year's tax, or
-                        100% of your 2025 tax (110% if 2025 AGI was over $150,000,
+                        100% of last year's tax (110% if last year's AGI was over $150,000,
                         or $75,000 if married filing separately)
 Quarterly payment   = (safe harbor − withholding) ÷ 4</div>
 
@@ -104,19 +115,30 @@ Quarterly payment    = 12,000 ÷ 4  = $3,000
 Full quarterly       = 16,647.47 ÷ 4 = $4,161.87</div>
     <p>Paying <strong>$3,000 each quarter</strong> avoids a penalty; Jamie would then owe about $4,647 more when filing. Without a 2025 return to go on, the safe harbor would be 90% of this year's tax: $3,745.68 a quarter.</p>
 
-    <h2>2026 due dates and the months each payment covers</h2>
+    <h2>Planning 2027: when your profit grows</h2>
+    <p>Say Jamie's total 2026 tax turns out to be the $16,647.47 above, with a 2026 AGI under $150,000, and Jamie expects <strong>$100,000</strong> net profit in 2027.</p>
+    <div class="formula">2027 tax (estimate)  = $22,106.05
+90% of 2027 tax      = 19,895.44
+100% of 2026 tax     = 16,647.47   ← smaller, so this is the safe harbor
+Quarterly payment    = 16,647.47 ÷ 4 = $4,161.87
+Full quarterly       = 22,106.05 ÷ 4 = $5,526.51</div>
+    <p>Paying <strong>$4,161.87 each quarter</strong> avoids a penalty even though Jamie earns more, but leaves about $5,459 to pay with the 2027 return. If Jamie's profit stayed at $80,000, 2027 tax would be $16,591.47 and the 90% rule would be the smaller one: $3,733.08 a quarter.</p>
+    <p>The 2027 estimate uses the 2027 brackets, standard deduction and Social Security limit the IRS has published. The IRS hasn't published the 2027 Form 1040-ES yet (checked December 22, 2026), so the calculator uses the same $1,000 and safe harbor rules as the 2026 form. We'll check them again when the 2027 form comes out.</p>
+
+    <h2>2026 and 2027 due dates and the months each payment covers</h2>
     <p>The four payments aren't evenly spaced, which catches many new freelancers out. The second payment comes only two months after the first.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Payment</th><th>Income earned</th><th>Due date</th></tr></thead>
+        <thead><tr><th>Payment</th><th>Income earned</th><th>Due for 2026</th><th>Due for 2027</th></tr></thead>
         <tbody>
-          <tr><td>1st</td><td>January 1 to March 31, 2026</td><td>April 15, 2026</td></tr>
-          <tr><td>2nd</td><td>April 1 to May 31, 2026</td><td>June 15, 2026</td></tr>
-          <tr><td>3rd</td><td>June 1 to August 31, 2026</td><td>September 15, 2026</td></tr>
-          <tr><td>4th</td><td>September 1 to December 31, 2026</td><td>January 15, 2027</td></tr>
+          <tr><td>1st</td><td>January 1 to March 31</td><td>April 15, 2026</td><td>April 15, 2027</td></tr>
+          <tr><td>2nd</td><td>April 1 to May 31</td><td>June 15, 2026</td><td>June 15, 2027</td></tr>
+          <tr><td>3rd</td><td>June 1 to August 31</td><td>September 15, 2026</td><td>September 15, 2027</td></tr>
+          <tr><td>4th</td><td>September 1 to December 31</td><td>January 15, 2027</td><td>January 18, 2028</td></tr>
         </tbody>
       </table>
     </div>
+    <p>The last 2027 payment is due on January 18, 2028, not January 15: the 15th is a Saturday, and Monday the 17th is a federal holiday (Martin Luther King Jr. Day).</p>
 
     <h2>How the underpayment penalty works</h2>
     <p>If you pay too little, or pay late, the IRS can charge a penalty. It isn't a fixed fine. The IRS works it out from three things:</p>
@@ -134,7 +156,7 @@ Full quarterly       = 16,647.47 ÷ 4 = $4,161.87</div>
       <li><strong>EFTPS</strong>: the Electronic Federal Tax Payment System.</li>
       <li><strong>By mail</strong>: with a payment voucher from Form 1040-ES.</li>
     </ul>
-    <p>Keep a note of each payment's date and amount. You'll need the total when you file your 2026 return.</p>
+    <p>Keep a note of each payment's date and amount. You'll need the total when you file that year's return.</p>
 
     <h2>What this calculator doesn't cover</h2>
     <ul>
@@ -171,19 +193,19 @@ Full quarterly       = 16,647.47 ÷ 4 = $4,161.87</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/pub/irs-pdf/f1040es.pdf" rel="noopener">2026 Form 1040-ES</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes" rel="noopener">IRS estimated taxes</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/payments/underpayment-of-estimated-tax-by-individuals-penalty" rel="noopener">IRS underpayment penalty</a>, <a href="https://www.irs.gov/payments/direct-pay" rel="noopener">IRS Direct Pay</a>, <a href="https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2" rel="noopener">IRS estimated tax FAQs (payment periods)</a>.</p>
+    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/pub/irs-pdf/f1040es.pdf" rel="noopener">2026 Form 1040-ES</a>, <a href="https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes" rel="noopener">IRS estimated taxes</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf" rel="noopener">Rev. Proc. 2025-32</a>, <a href="https://www.irs.gov/payments/underpayment-of-estimated-tax-by-individuals-penalty" rel="noopener">IRS underpayment penalty</a>, <a href="https://www.irs.gov/payments/direct-pay" rel="noopener">IRS Direct Pay</a>, <a href="https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2" rel="noopener">IRS estimated tax FAQs (payment periods)</a>. <strong>2027:</strong> <a href="https://www.irs.gov/payments/electronic-funds-withdrawal-and-credit-or-debit-card-payment-options-for-individuals" rel="noopener">IRS payment options (2027 due dates)</a>, <a href="https://www.irs.gov/publications/p509" rel="noopener">2027 Publication 509</a>, <a href="https://www.irs.gov/pub/irs-drop/rp-26-35.pdf" rel="noopener">Rev. Proc. 2026-35</a>, <a href="https://www.irs.gov/pub/irs-pdf/p926.pdf" rel="noopener">2027 Publication 926 (Social Security limit)</a>.</p>
   </div>
 
 </main>
 <footer class="embed-foot">
-  <p><a href="https://vintayz.com/us/quarterly-estimated-tax-calculator/" rel="noopener">Quarterly Estimated Tax Calculator (2026)</a> by <a href="https://vintayz.com/" rel="noopener">ToolNest</a> (vintayz.com).
+  <p><a href="https://vintayz.com/us/quarterly-estimated-tax-calculator/" rel="noopener">Quarterly Estimated Tax Calculator (2026 and 2027)</a> by <a href="https://vintayz.com/" rel="noopener">ToolNest</a> (vintayz.com).
     Estimates only, not tax, legal or financial advice. Official figures checked 28 September 2026.
     <a href="https://vintayz.com/disclaimer/" rel="noopener">Disclaimer</a> · <a href="https://vintayz.com/privacy-policy/" rel="noopener">Privacy</a> ·
     <a href="https://vintayz.com/terms/" rel="noopener">Terms</a></p>
 </footer>
 <script src="../../../assets/js/common.js?v=d6ebd523"></script>
-<script src="../../../assets/data/tax-us.js?v=20111b19"></script>
-<script src="../../../assets/js/us-tax.js?v=1b044606"></script>
-<script src="../../../assets/js/tools/us-quarterly-tax.js?v=46e5a3f4"></script>
+<script src="../../../assets/data/tax-us.js?v=0b29aa11"></script>
+<script src="../../../assets/js/us-tax.js?v=766497f6"></script>
+<script src="../../../assets/js/tools/us-quarterly-tax.js?v=6d66d4fc"></script>
 </body>
 </html>

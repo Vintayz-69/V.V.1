@@ -10,8 +10,8 @@
 
   // The figures for a tax year: the main year's, or 2027 from the nextYear block. nextYear only holds what
   // changes with the year; rates set in law and the Additional Medicare thresholds (not indexed for
-  // inflation) come from the main block. Estimated tax dates and mileage aren't here for 2027 on purpose,
-  // so nothing can use 2026 dates by mistake. No year, or any other year, means the main year.
+  // inflation) come from the main block. Estimated tax: 2027 has its own due dates and shares the $1,000 and
+  // safe harbor rules. Mileage isn't here for 2027 on purpose, so nothing can use 2026 rates by mistake. No year, or any other year, means the main year.
   var NEXT = N && N.selfEmployment && N.qbi ? {
     year: N.year,
     checked: N.checked,
@@ -25,7 +25,8 @@
       medicareRate: D.selfEmployment.medicareRate
     },
     additionalMedicare: D.additionalMedicare,
-    qbi: { rate: D.qbi.rate, threshold: N.qbi.threshold }
+    qbi: { rate: D.qbi.rate, threshold: N.qbi.threshold },
+    estimatedTax: N.estimatedTax ? Object.assign({}, D.estimatedTax, { dueDates: N.estimatedTax.dueDates }) : undefined
   } : null;
 
   function figures(year) {

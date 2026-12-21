@@ -2,6 +2,8 @@
  * Browser tests — open every page in Chrome and use it like a visitor. Run after
  * `python build.py`:   node tests/browser-tests.js          (every page, about 2 minutes)
  *                      node tests/browser-tests.js mileage  (only pages whose address has "mileage")
+ *                      node tests/browser-tests.js 1/4      (part 1 of 4: run all four parts at the same
+ *                                                            time to test every page much faster)
  *
  * Needs Playwright (already in Claude Code cloud sessions). Without it, says so and stops.
  * Serves public/ itself with the headers from public/_headers, the way Cloudflare does, so
@@ -161,8 +163,14 @@ async function main() {
   const HOST = `http://127.0.0.1:${host.address().port}`;
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["clipboard-read", "clipboard-write"] });
-  const only = process.argv[2] || "";
-  const pages = allPages().filter((p) => p.includes(only));
+  const arg = process.argv[2] || "";
+  // "2/4" = every 4th page starting from the 2nd. Together the parts cover every page exactly once.
+  const split = /^(\d+)\/(\d+)$/.exec(arg);
+  const part = split ? Number(split[1]) : 1;
+  const parts = split ? Number(split[2]) : 1;
+  if (part < 1 || part > parts) throw new Error(`There is no part ${arg}`);
+  const only = split ? "" : arg;
+  const pages = allPages().filter((p) => p.includes(only)).filter((p, i) => i % parts === part - 1);
   const embeds = pages.filter((p) => p.startsWith("/embed/"));
   const normal = pages.filter((p) => !p.startsWith("/embed/"));
   let calculators = 0;
@@ -247,7 +255,7 @@ async function main() {
   }
 
   // Normal pages must not load inside another website's frame (X-Frame-Options: DENY).
-  for (const url of only ? [] : ["/", "/uk/self-employed-tax-calculator/", "/privacy-policy/"]) {
+  for (const url of only || part > 1 ? [] : ["/", "/uk/self-employed-tax-calculator/", "/privacy-policy/"]) {
     const page = await context.newPage();
     await page.goto(`${HOST}/?src=${encodeURIComponent(url)}`);
     await page.waitForTimeout(150);

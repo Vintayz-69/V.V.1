@@ -1,14 +1,16 @@
-/* US Quarterly Estimated Tax Calculator (Form 1040-ES). */
+/* US Quarterly Estimated Tax Calculator (Form 1040-ES), tax year 2026 or 2027.
+ * All figures and due dates come from tax-us.js through us-tax.js; nothing is typed here (LEGAL.md §2). */
 (function () {
   "use strict";
 
   var T = window.ToolNest;
   var US = window.ToolNestUS;
-  var E = US.data.estimatedTax;
 
-  // v.priorTax / v.priorAgi may be null when not entered.
+  // v.priorTax / v.priorAgi may be null when not entered. v.year is optional (the main year if left out).
   function calculate(v) {
-    var est = US.estimate(v.profit, v.status);
+    var F = US.figures(v.year);
+    var E = F.estimatedTax;
+    var est = US.estimate(v.profit, v.status, v.year);
     var owed = est.total;
     var afterWithholding = owed - v.withholding;
     var required = afterWithholding >= E.minimumOwed;
@@ -24,6 +26,8 @@
     var safePay = required ? Math.max(0, safeTarget - v.withholding) : 0;
     var fullPay = Math.max(0, afterWithholding);
     return {
+      year: F.year,
+      dueDates: E.dueDates,
       estimate: est,
       owed: owed,
       required: required,
@@ -41,6 +45,14 @@
   if (!document.getElementById("calc-form")) return;
 
   var status = document.getElementById("status");
+  var year = document.getElementById("tax-year");
+
+  // Labels such as "Expected 2026 net profit" follow the chosen tax year.
+  function showYear(y) {
+    [["[data-tax-year]", y], ["[data-prior-year]", y - 1]].forEach(function (pair) {
+      Array.prototype.forEach.call(document.querySelectorAll(pair[0]), function (el) { el.textContent = String(pair[1]); });
+    });
+  }
 
   function longDate(iso) {
     var p = iso.split("-");
@@ -55,13 +67,17 @@
       priorTax: { min: 0, max: 100000000, optional: true },
       priorAgi: { min: 0, max: 1000000000, optional: true }
     },
-    defaults: { profit: "80000", status: "single", withholding: "0", priorTax: "", priorAgi: "" },
+    defaults: { profit: "80000", status: "single", "tax-year": String(US.data.year), withholding: "0", priorTax: "", priorAgi: "" },
     outputs: ["out-quarter", "out-full", "out-owed", "out-safe", "out-basis"],
     onInvalid: function () {
+      showYear(Number(year.value));
       document.getElementById("whatif-body").innerHTML = '<tr><td colspan="3">Fix the highlighted fields above to see this table.</td></tr>';
     },
     render: function (v) {
       v.status = status.value;
+      v.year = Number(year.value);
+      showYear(v.year);
+      var E = US.figures(v.year).estimatedTax;
       var money = function (n) { return T.formatMoney(n, "USD"); };
       var r = calculate(v);
       T.setText("out-quarter", r.required ? money(r.safeQuarterly) : "$0.00");
@@ -71,7 +87,7 @@
       T.setText("out-basis", !r.required ? "You'll owe under " + T.formatMoney(E.minimumOwed, "USD", 0) :
         (r.usesPriorYear ? r.priorPct + "% of last year's tax" : E.currentYearPct + "% of this year's tax"));
 
-      var rows = E.dueDates.map(function (d, i) {
+      var rows = r.dueDates.map(function (d, i) {
         return ["Payment " + (i + 1) + ": " + longDate(d), r.required ? money(r.safeQuarterly) : "—", money(r.fullQuarterly)];
       });
       document.getElementById("whatif-body").innerHTML = T.tableRows(rows, -1);

@@ -23,8 +23,14 @@
  *   92.35% and $400 rules (set in law; the 6.2% and 1.45% rates confirmed for 2027 in Publication 926), and the
  *   Additional Medicare Tax thresholds ("not indexed for inflation", Form 8959 instructions —
  *   https://www.irs.gov/pub/irs-pdf/i8959.pdf). The engine (us-tax.js) takes those from the main block.
- *   Not yet published, so nothing for 2027 here: estimated tax due dates (2027 Form 1040-ES) and mileage.
- *   Used by the tax bracket, self-employment tax, freelancer take-home pay and S corp calculators. Every other tool stays on 2026 until the
+ * Added 2026-12-22:
+ *   Estimated tax due dates for 2027: IRS payment options page ("Current Year 2027 (Quarters due April 15, 2027,
+ *     June 15, 2027, September 15, 2027 and January 18, 2028)", reviewed 15 December 2026) —
+ *     https://www.irs.gov/payments/electronic-funds-withdrawal-and-credit-or-debit-card-payment-options-for-individuals
+ *     and the same rule (15th of months 4, 6, 9 and 1) in 2027 Publication 509 — https://www.irs.gov/publications/p509
+ *   The $1,000, 90%, 100% and 110% rules come from the main block. Check them against the 2027 Form 1040-ES once it's out.
+ *   Not yet published, so nothing for 2027 here: mileage.
+ *   Used by the tax bracket, self-employment tax, quarterly estimated tax, freelancer take-home pay and S corp calculators. Every other tool stays on 2026 until the
  *   January update, when nextYear's figures move up and the rest of 2027 is added.
  *
  * TO UPDATE (every January, and when the IRS announces mid-year changes): replace the figures below,
@@ -90,6 +96,7 @@ window.ToolNestTaxUS = {
     },
     standardDeduction: { single: 16600, mfj: 33200, mfs: 16600, hoh: 24925 },
     selfEmployment: { socialSecurityWageBase: 192300 },
-    qbi: { threshold: { single: 208300, mfj: 416600, mfs: 208325, hoh: 208300 } }
+    qbi: { threshold: { single: 208300, mfj: 416600, mfs: 208325, hoh: 208300 } },
+    estimatedTax: { dueDates: ["2027-04-15", "2027-06-15", "2027-09-15", "2028-01-18"] }
   }
 };

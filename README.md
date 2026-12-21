@@ -136,7 +136,7 @@ toolnest/
 2. Run `python build.py` to regenerate every page, the sitemap and robots.txt.
 3. If you added a page or changed a page title, run `node og-images.js` and then `python build.py` again. It makes the page's social share picture in `public/assets/og/` (needs Playwright; without it, the page uses the general picture).
 4. Run `node tests/run-tests.js`. All tests must pass before publishing.
-5. If you changed pages, layout or scripts, run `node tests/browser-tests.js` too (about 2 minutes; needs Playwright).
+5. If you changed pages, layout or scripts, run `node tests/browser-tests.js` too (about 2 minutes; needs Playwright; to go faster, run parts `1/4`, `2/4`, `3/4` and `4/4` at the same time).
 
 **Embedded calculators:** `build.py` also makes `public/embed/<tool path>/` for every calculator, so other websites can show it in a frame (the "Add this calculator to your website" box on each calculator page). They are hidden from search engines and are the only pages other sites may frame (`HEADERS` in `build.py`). Don't edit them by hand.
 
