@@ -3676,7 +3676,9 @@ async function resumePdfTests() {
   // Raised to 4% on 5 November 2026 (Bank of England, MPC meeting ending 4 November)
   check("Bank Rate on 4 Nov 2026", rateOn("2026-11-04"), 3.75);
   check("Bank Rate on 5 Nov 2026", rateOn("2026-11-05"), 4);
-  check("Bank Rate checked up to", R.checkedUpTo, "2026-11-17");
+  // Maintained at 4% on 17 December 2026 (MPC meeting ending 16 December); next decision 4 February 2027.
+  check("Bank Rate on 22 Dec 2026 (held)", rateOn("2026-12-22"), 4);
+  check("Bank Rate checked up to", R.checkedUpTo, "2026-12-22");
   // Page: if still 4% on 31 December 2026, the statutory rate from 1 January 2027 is 8% + 4% = 12%
   check("statutory rate at 4%", R.statutoryAddOn + 4, 12);
   // Invoices late in 2026 still use the 30 June 2026 rate (11.75%), even when worked out after 5 November

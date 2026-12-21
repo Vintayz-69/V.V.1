@@ -19,7 +19,12 @@
 window.ToolNestRatesUK = {
   // 2026-11-17: Bank Rate raised from 3.75% to 4% (MPC meeting ending 4 November, published 5 November 2026:
   // https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/november-2026). Next decision 17 December 2026.
-  checkedUpTo: "2026-11-17",
+  // 2026-12-22: Bank Rate maintained at 4% (MPC meeting ending 16 December, published 17 December 2026, vote 5-4:
+  // https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes/2026/december-2026; bankofengland.co.uk blocks
+  // automated reading, so confirmed via official search results). No change to add. Next decision 4 February 2027.
+  // checkedUpTo stays before 31 December 2026, so the tool still asks for the rate for 2027 reference dates
+  // until the rate on 31 December is confirmed (LEGAL.md section 11).
+  checkedUpTo: "2026-12-22",
   statutoryAddOn: 8,
   // Bank Rate changes, newest first: { from: date the new rate took effect, rate: % }
   bankRate: [
