@@ -14,6 +14,39 @@ Rules for every message (LEGAL.md section 2):
 
 ---
 
+<a id="sa-penalties"></a>
+## Self Assessment late penalties · Drafts for January 2027 (written 22 December 2026)
+
+For the [Self Assessment late penalty calculator](https://vintayz.com/uk/self-assessment-penalty-calculator/). From mid-January, many UK freelancers ask "what happens if I miss 31 January?" or "I can't pay, should I still file?". Use these only once the page is live, and only to answer a real question. Never tell someone what *they* should do; say what the rules are. No messages have been sent.
+
+### Someone asks what happens if they miss the deadline
+
+> For the 2025 to 2026 return (due 31 January 2027), the late filing penalties on GOV.UK are £100 straight away (even if you owe nothing), then £10 a day from 1 May for up to 90 days, then 5% of the tax or £300, whichever is more, at 6 months and again at 12 months.
+>
+> Paying late is separate: 5% of the tax still unpaid at 30 days, 6 months and 12 months, plus interest, which is 8% a year at the moment (HMRC's rate is Bank Rate plus 4%).
+>
+> So if you owe £2,000 and file and pay on 15 March, that's about £218.85 in total. Leave it until 16 June and it's about £729.62. I made a free calculator that shows the dates and adds it up for you: [link]. HMRC's penalty notice is what you actually owe.
+
+### Someone says they can't pay yet and asks whether to file
+
+> Filing and paying are separate. If you file by 31 January you avoid all the late filing penalties, even if you pay later. For example, £10,000 owed, filed on time and paid on 30 April 2027: one 5% late payment penalty (£500) plus about £195 interest, so about £695. File late as well and the £100 is added, then £10 a day from 1 May.
+>
+> GOV.UK also explains how to ask HMRC for a payment plan if you can't pay in full. There's a free calculator for the dates here if it helps: [link]
+
+### LinkedIn (once, about 20 January)
+
+> 11 days to the UK Self Assessment deadline (31 January 2027).
+>
+> If you're self-employed, two things are worth knowing:
+> • Filing late costs £100 straight away, even if you owe no tax.
+> • If you can't pay yet, filing on time still avoids every late filing penalty. Late payment penalties start only if the tax is still unpaid at the end of 2 March.
+>
+> I built a free calculator that shows each penalty date and what it would cost you. It runs in your browser, no sign-up: [link]
+>
+> It's an estimate from GOV.UK and HMRC's rules, not tax advice.
+
+Before posting, check each figure against the live page. If HMRC's interest rate changes (the next Bank Rate decision is 4 February 2027), update these drafts first.
+
 <a id="figures-2027"></a>
 ## 2027 tax figures · Drafts for after publication (written 21 December 2026)
 
