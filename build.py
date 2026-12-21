@@ -1482,9 +1482,9 @@ PAGES = [
          intro="Free multi-currency tools for international freelancers, remote contractors, and digital businesses. Calculate anywhere in USD, GBP, CAD, or AUD.",
          chips=[CURRENCY_CHIP, "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
-    dict(path="us/", src="us.html", kind="section", nav="us", region="us", updated="2026-12-17",
+    dict(path="us/", src="us.html", kind="section", nav="us", region="us", updated="2026-12-21",
          title="US Freelancer Calculators for 1099 Workers | ToolNest by Vintayz",
-         description="Free 2026 tax calculators for US freelancers and 1099 contractors: self-employment tax, quarterly estimates, take-home pay and more.",
+         description="Free 2026 and 2027 tax calculators for US freelancers and 1099 contractors: self-employment tax, quarterly estimates, take-home pay and more.",
          h1="Freelancer Calculators for the United States",
          intro="Free tools for 1099 contractors and self-employed people in the US, plus what's different about freelancing in America.",
          chips=["{{flag:us}} Built for the US", "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
