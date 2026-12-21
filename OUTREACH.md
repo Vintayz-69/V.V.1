@@ -14,6 +14,42 @@ Rules for every message (LEGAL.md section 2):
 
 ---
 
+<a id="figures-2027"></a>
+## 2027 tax figures · Drafts for after publication (written 21 December 2026)
+
+Three calculators now offer 2027: [CPP and EI](https://vintayz.com/ca/cpp-ei-calculator/), [US self-employment tax](https://vintayz.com/us/self-employment-tax-calculator/) and [US freelancer take-home pay](https://vintayz.com/us/freelancer-take-home-pay-calculator/). People search for new-year figures in late December and January, and big sites are often slow to update. Use these only once the pages are live, and only to answer a real question. No messages have been sent.
+
+### Canada: someone asks "is CPP going down in 2027?" or why their January paycheque changed
+
+> Yes. From January 2027 the base CPP rate goes from 4.95% to 4.75% each for employees and employers, so the total employee rate is 5.75% instead of 5.95%. The limits also went up: CPP now applies up to $76,700 and CPP2 up to $87,400. EI goes to 1.64% on up to $70,800.
+>
+> On a $60,000 salary that's $3,248.75 CPP and $984.00 EI for the year, about $107 less than in 2026. At high salaries the total actually goes up a little ($28.60), because the higher limits outweigh the lower rate.
+>
+> The CRA's 2027 payroll tables already use these figures. The cut was passed in Bill C-30, though it formally needs the provinces' consent too. I run a free calculator that shows 2026 and 2027 side by side: [link with their salary]
+
+### US: someone asks about the 2027 Social Security limit or self-employment tax
+
+> The Social Security wage base for 2027 is $192,300 (it was $184,500 for 2026), per the IRS's 2027 Publication 926. For self-employed people, the 12.4% Social Security part stops once wages plus net earnings reach that. The 2.9% Medicare part has no limit. The 92.35% rule and the Additional Medicare thresholds ($200,000 single, $250,000 joint) don't change.
+>
+> So unless your profit is over about $199,800, your SE tax on the same profit is the same in 2027. Above that, the most extra you'd pay is $967.20.
+>
+> I made a free calculator with both years if you want to try your numbers: [link]. It's federal only and doesn't include income tax.
+
+### LinkedIn (once, early January)
+
+> 2027 tax numbers for US freelancers, from the IRS:
+> • Social Security wage base: $192,300 (was $184,500)
+> • Standard deduction: $16,600 single, $33,200 married filing jointly
+> • 10% bracket now ends at $12,800 single
+>
+> Example: $80,000 net profit, single, no other income. Federal tax (self-employment + income tax) is about $16,591, so you keep about $63,409, roughly $56 more than on the same profit in 2026.
+>
+> I built a free calculator that does 2026 and 2027 side by side. It runs in your browser, with no sign-up: [link]
+>
+> It's an estimate, not tax advice. State tax and credits aren't included.
+
+Before posting, check each figure against the live page. If the IRS or CRA changes anything in January, update these drafts first.
+
 <a id="calendar-2027"></a>
 ## 2027 working days calendar · Drafts for after publication
 
