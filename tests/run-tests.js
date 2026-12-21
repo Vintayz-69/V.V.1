@@ -2564,6 +2564,31 @@ async function hashTests() {
   expectAll("ca cpp ei maximums", calc({ salary: 100000, periods: 12 }),
     { cpp: 4230.45, cpp2: 416, ei: 1123.07, employee: 5769.52, cppMax: 4230.45, cpp2Max: 416, eiMax: 1123.07 });
   expectAll("ca cpp ei low income", calc({ salary: 3000, periods: 52 }), { cpp: 0, ei: 48.9, employee: 48.9 });
+
+  // 2027 (tax-ca.js nextYear; CRA "New 2027" rows and T4127 Jan 2027): CPP 5.75% to $76,700, CPP2 4% to $87,400,
+  // EI 1.64% to $70,800. Ravi, $60,000: (60,000 − 3,500) × 5.75% = 3,248.75; 60,000 × 1.64% = 984.00.
+  const r27 = calc({ salary: 60000, periods: 26, year: 2027 });
+  expectAll("ca cpp ei 2027 Ravi", r27, { cpp: 3248.75, cpp2: 0, ei: 984, employee: 4232.75, perPeriod: 162.8, employer: 4626.35, year: 2027 });
+  check("ca cpp ei 2027 Ravi pays $107 less", calc({ salary: 60000, periods: 26 }).employee - r27.employee, 107);
+  check("ca cpp ei 2027 Ravi CPP $113 lower", calc({ salary: 60000, periods: 26 }).cpp - r27.cpp, 113);
+  // Finance Canada's example: about $133 a year less CPP at $70,000 (66,500 × 0.2%).
+  check("ca cpp ei 2027 $70k CPP $133 lower", calc({ salary: 70000, periods: 26 }).cpp - calc({ salary: 70000, periods: 26, year: 2027 }).cpp, 133);
+  // Maximums: 73,200 × 5.75% = 4,209; 10,700 × 4% = 428; 70,800 × 1.64% = 1,161.12.
+  expectAll("ca cpp ei 2027 maximums", calc({ salary: 100000, periods: 12, year: 2027 }),
+    { cpp: 4209, cpp2: 428, ei: 1161.12, employee: 5798.12, cppMax: 4209, cpp2Max: 428, eiMax: 1161.12 });
+  check("ca cpp ei most in total rises $28.60", calc({ salary: 100000, periods: 12, year: 2027 }).employee - calc({ salary: 100000, periods: 12 }).employee, 28.6);
+  check("ca cpp ei 2027 all maximums from $87,400", calc({ salary: 87400, periods: 12, year: 2027 }).employee, 5798.12);
+  check("ca cpp ei 2026 all maximums from $85,000", calc({ salary: 85000, periods: 12 }).employee, 5769.52);
+  // $80,000 in 2027: CPP2 = (80,000 − 76,700) × 4% = 132.
+  expectAll("ca cpp ei 2027 $80k", calc({ salary: 80000, periods: 26, year: 2027 }), { cpp: 4209, cpp2: 132, ei: 1161.12, employee: 5502.12, perPeriod: 211.62 });
+  // Employer EI 2027 maximum: 1,161.12 × 1.4 = 1,625.57 (CRA table).
+  check("ca cpp ei 2027 employer EI max", calc({ salary: 100000, periods: 12, year: 2027 }).employerEi, 1625.57);
+  check("ca cpp ei defaults to 2026", calc({ salary: 60000, periods: 26 }).year, 2026);
+  // Page table, 2027.
+  for (const [sal, cpp, ei, tot, per] of [[40000, 2098.75, 656, 2754.75, 105.95], [50000, 2673.75, 820, 3493.75, 134.38], [70000, 3823.75, 1148, 4971.75, 191.22]]) {
+    expectAll("ca cpp ei 2027 table " + sal, calc({ salary: sal, periods: 26, year: 2027 }), { cpp, ei, employee: tot, perPeriod: per });
+  }
+  check("ca cpp ei 2027 table 90k", calc({ salary: 90000, periods: 26, year: 2027 }).perPeriod, 223);
 }
 
 // ---------------- Australia take-home pay (2026–27)

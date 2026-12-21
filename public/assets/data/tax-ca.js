@@ -17,6 +17,18 @@
  *   GST/HST small supplier threshold ($30,000 in one calendar quarter or over four in a row; most businesses),
  *     checked 2026-10-16: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html
  *
+ * nextYear (2027 CPP, CPP2 and EI only), checked 2026-12-21 against the "New 2027" rows on the CRA CPP, CPP2
+ *   and EI pages above (CPP and CPP2 pages dated 2026-11-09), and CRA T4127 Payroll Deductions Formulas,
+ *   124th edition, effective January 1, 2027 (page dated 2026-11-30), which gives the split: base 4.75%,
+ *   first additional 1% — https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html
+ *   The base rate cut (4.95% to 4.75% each) is in Bill C-30 (45-1), Royal Assent 18 June 2026 —
+ *   https://www.parl.ca/DocumentViewer/en/45-1/bill/C-30/royal-assent — and Finance Canada's release
+ *   https://www.canada.ca/en/department-finance/news/2026/06/legislation-passes-to-implement-measures-from-the-spring-economic-update-2026.html
+ *   (found via official search results). It also needs provincial consent and a federal order to come into force;
+ *   the CRA's 2027 tables already use it. Recheck the CRA CPP page in January.
+ *   2027 federal brackets and the basic personal amount are on the CRA indexation page but aren't stored yet:
+ *   no Canada tool uses 2027 income tax yet.
+ *
  * TO UPDATE: every January (CRA publishes new brackets, CPP and EI in November/December).
  */
 window.ToolNestTaxCA = {
@@ -41,6 +53,17 @@ window.ToolNestTaxCA = {
   // GST/HST registration: most businesses must register above this much in taxable sales (charities and
   // public service bodies use other thresholds). Quoted on the GST/HST calculator page.
   gstSmallSupplierThreshold: 30000,
+
+  // Tax year 2027: CPP, CPP2 and EI only (see the note at the top). Used by the CPP and EI calculator.
+  nextYear: {
+    year: 2027,
+    checked: "2026-12-21",
+    cpp: {
+      ympe: 76700, basicExemption: 3500, rate: 0.0575, baseRate: 0.0475, // each of employee / employer
+      yampe: 87400, cpp2Rate: 0.04
+    },
+    ei: { maxInsurable: 70800, employeeRate: 0.0164, employerMultiplier: 1.4 } // outside Quebec
+  },
 
   // GST/HST rate and provincial sales tax (null = enter it yourself).
   salesTax: {

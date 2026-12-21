@@ -1,12 +1,22 @@
   <section class="calculator" aria-label="CPP and EI calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field span-2">
-        <label for="salary">Yearly employment income for 2026<span class="hint">Salary or wages before deductions</span></label>
+        <label for="salary">Yearly employment income<span class="hint">Salary or wages before deductions</span></label>
         <div class="input-wrap"><span class="affix">C$</span><input id="salary" type="text" inputmode="decimal" value="60000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
       </div>
 
-      <div class="field span-2">
+      <div class="field">
+        <label for="tax-year">Year</label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026</option>
+            <option value="2027">2027 (lower CPP rate)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="periods">How often you're paid</label>
         <div class="select-wrap">
           <select id="periods">
@@ -25,7 +35,7 @@
     </form>
 
     <div class="calc-results" aria-live="polite">
-      <h2>Your CPP and EI for 2026</h2>
+      <h2>Your CPP and EI for <span id="out-year">2026</span></h2>
       <div class="result-main"><span id="out-employee">—</span> <small>/ year</small></div>
       <ul class="result-list">
         <li class="key"><span>About the same each pay</span><span id="out-period">—</span></li>
@@ -42,7 +52,8 @@
   <div class="content">
     <h2>How to use this calculator</h2>
     <ol class="steps">
-      <li><strong>Enter your yearly salary or wages</strong> for 2026, before any deductions.</li>
+      <li><strong>Choose the year</strong>: 2026, or 2027 to see the lower CPP rate.</li>
+      <li><strong>Enter your yearly salary or wages</strong> for that year, before any deductions.</li>
       <li><strong>Choose how often you're paid</strong> to see roughly what comes off each paycheque.</li>
       <li><strong>Read your CPP, CPP2 and EI</strong>, and what your employer pays for you on top.</li>
     </ol>
@@ -81,6 +92,39 @@ Employer: 3,361.75 + 978.00 × 1.4 = 3,361.75 + 1,369.20 = $4,730.95</div>
     </div>
     <p>EI stops growing at $68,900 of earnings, CPP at $74,600, and CPP2 at $85,000. Above $85,000, every 2026 maximum has been reached, so no more CPP, CPP2 or EI comes off extra pay that year.</p>
 
+    <h2>What changes in 2027</h2>
+    <p>From January 2027 the base CPP rate falls from 4.95% to 4.75% each for employees and employers, so the total CPP rate goes from 5.95% to <strong>5.75%</strong>. The first and second additional (CPP2) rates don't change. The earnings limits rise with wages as usual, and EI changes a little.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Figure</th><th class="num">2026</th><th class="num">2027</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Figure">CPP rate (each of employee and employer)</td><td class="num" data-label="2026">5.95%</td><td class="num" data-label="2027">5.75%</td></tr>
+          <tr><td data-label="Figure">Maximum pensionable earnings</td><td class="num" data-label="2026">$74,600</td><td class="num" data-label="2027">$76,700</td></tr>
+          <tr><td data-label="Figure">Most CPP you pay</td><td class="num" data-label="2026">$4,230.45</td><td class="num" data-label="2027">$4,209.00</td></tr>
+          <tr><td data-label="Figure">CPP2 ceiling</td><td class="num" data-label="2026">$85,000</td><td class="num" data-label="2027">$87,400</td></tr>
+          <tr><td data-label="Figure">Most CPP2 you pay (4%)</td><td class="num" data-label="2026">$416.00</td><td class="num" data-label="2027">$428.00</td></tr>
+          <tr><td data-label="Figure">EI rate</td><td class="num" data-label="2026">1.63%</td><td class="num" data-label="2027">1.64%</td></tr>
+          <tr><td data-label="Figure">Maximum insurable earnings</td><td class="num" data-label="2026">$68,900</td><td class="num" data-label="2027">$70,800</td></tr>
+          <tr><td data-label="Figure">Most EI you pay</td><td class="num" data-label="2026">$1,123.07</td><td class="num" data-label="2027">$1,161.12</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>For Ravi on $60,000, CPP falls by $113.00 (from $3,361.75 to $3,248.75) and EI rises by $6.00 (to $984.00), so he pays <strong>$107.00 less</strong> in 2027: $4,232.75, about $162.80 each pay. On $70,000, CPP alone is $133.00 lower. From $87,400 of earnings you reach every maximum in both years, and because the limits went up, the most you can pay in total rises by $28.60, from $5,769.52 to $5,798.12.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Salary</th><th class="num">CPP</th><th class="num">CPP2</th><th class="num">EI</th><th class="num">Total a year</th><th class="num">Per pay (26 pays)</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Salary">$40,000</td><td class="num" data-label="CPP">$2,098.75</td><td class="num" data-label="CPP2">$0</td><td class="num" data-label="EI">$656.00</td><td class="num" data-label="Total a year">$2,754.75</td><td class="num" data-label="Per pay (26 pays)">$105.95</td></tr>
+          <tr><td data-label="Salary">$50,000</td><td class="num" data-label="CPP">$2,673.75</td><td class="num" data-label="CPP2">$0</td><td class="num" data-label="EI">$820.00</td><td class="num" data-label="Total a year">$3,493.75</td><td class="num" data-label="Per pay (26 pays)">$134.38</td></tr>
+          <tr><td data-label="Salary">$60,000</td><td class="num" data-label="CPP">$3,248.75</td><td class="num" data-label="CPP2">$0</td><td class="num" data-label="EI">$984.00</td><td class="num" data-label="Total a year">$4,232.75</td><td class="num" data-label="Per pay (26 pays)">$162.80</td></tr>
+          <tr><td data-label="Salary">$70,000</td><td class="num" data-label="CPP">$3,823.75</td><td class="num" data-label="CPP2">$0</td><td class="num" data-label="EI">$1,148.00</td><td class="num" data-label="Total a year">$4,971.75</td><td class="num" data-label="Per pay (26 pays)">$191.22</td></tr>
+          <tr><td data-label="Salary">$80,000</td><td class="num" data-label="CPP">$4,209.00</td><td class="num" data-label="CPP2">$132.00</td><td class="num" data-label="EI">$1,161.12</td><td class="num" data-label="Total a year">$5,502.12</td><td class="num" data-label="Per pay (26 pays)">$211.62</td></tr>
+          <tr><td data-label="Salary">$90,000</td><td class="num" data-label="CPP">$4,209.00</td><td class="num" data-label="CPP2">$428.00</td><td class="num" data-label="EI">$1,161.12</td><td class="num" data-label="Total a year">$5,798.12</td><td class="num" data-label="Per pay (26 pays)">$223.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Employee share in 2027, outside Quebec. The lower base rate was passed in Bill C-30 (Royal Assent 18 June 2026). It still needs the provinces' formal consent and a federal order to come into force, but the CRA's own payroll tables for January 2027 already use it. We'll recheck the CRA's figures in January.</p>
+
     <h2>What your employer pays on top</h2>
     <p>Your employer pays the same CPP and CPP2 as you, and 1.4 times your EI. On a $60,000 salary that's $4,730.95 a year that never shows on your paycheque. It's one reason a contract rate has to be higher than the same salary per hour. Our <a href="{{root}}ca/employee-vs-contractor-calculator/">employee vs contractor calculator</a> builds it in.</p>
 
@@ -108,5 +152,5 @@ Employer: 3,361.75 + 978.00 × 1.4 = 3,361.75 + 1,369.20 = $4,730.95</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (2026):</strong> <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html" rel="noopener">CRA: CPP contribution rates, maximums and exemptions</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html" rel="noopener">CRA: CPP2 rates and maximums</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html" rel="noopener">CRA: EI premium rates and maximums</a>. Figures checked 28 September 2026.</p>
+    <p class="sources"><strong>Sources (2026 and 2027):</strong> <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html" rel="noopener">CRA: CPP contribution rates, maximums and exemptions</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html" rel="noopener">CRA: CPP2 rates and maximums</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html" rel="noopener">CRA: EI premium rates and maximums</a>. <strong>2027:</strong> <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html" rel="noopener">CRA: Payroll Deductions Formulas effective January 1, 2027 (T4127)</a>, <a href="https://www.parl.ca/DocumentViewer/en/45-1/bill/C-30/royal-assent" rel="noopener">Bill C-30, Royal Assent</a>, <a href="https://www.canada.ca/en/department-finance/news/2026/06/legislation-passes-to-implement-measures-from-the-spring-economic-update-2026.html" rel="noopener">Finance Canada: legislation passes</a>. 2026 figures checked 28 September 2026; 2027 figures checked 21 December 2026.</p>
   </div>
