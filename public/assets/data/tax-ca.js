@@ -17,7 +17,7 @@
  *   GST/HST small supplier threshold ($30,000 in one calendar quarter or over four in a row; most businesses),
  *     checked 2026-10-16: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/when-register-charge.html
  *
- * nextYear (2027 CPP, CPP2 and EI only), checked 2026-12-21 against the "New 2027" rows on the CRA CPP, CPP2
+ * nextYear (2027 CPP, CPP2, EI and federal income tax), checked 2026-12-21 against the "New 2027" rows on the CRA CPP, CPP2
  *   and EI pages above (CPP and CPP2 pages dated 2026-11-09), and CRA T4127 Payroll Deductions Formulas,
  *   124th edition, effective January 1, 2027 (page dated 2026-11-30), which gives the split: base 4.75%,
  *   first additional 1% — https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html
@@ -26,8 +26,12 @@
  *   https://www.canada.ca/en/department-finance/news/2026/06/legislation-passes-to-implement-measures-from-the-spring-economic-update-2026.html
  *   (found via official search results). It also needs provincial consent and a federal order to come into force;
  *   the CRA's 2027 tables already use it. Recheck the CRA CPP page in January.
- *   2027 federal brackets and the basic personal amount are on the CRA indexation page but aren't stored yet:
- *   no Canada tool uses 2027 income tax yet.
+ *   2027 federal brackets, rates and basic personal amount (added 2026-12-21): CRA T4127 (Jan 2027), Table 8.1
+ *   (thresholds 60,044 / 120,088 / 186,157 / 265,203; rates 0.14 / 0.205 / 0.26 / 0.29 / 0.33), the BPAF
+ *   formula in chapter 2 ($16,879, reduced to $15,214 between $186,157 and $265,203) and "K1 = 0.14 × TC"
+ *   (credit rate); thresholds and BPA also on the CRA indexation page (dated 2026-12-14) —
+ *   https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+ *   T4127 notes some income tax changes in it are "announced" and apply "if enacted as proposed".
  *
  * TO UPDATE: every January (CRA publishes new brackets, CPP and EI in November/December).
  */
@@ -54,10 +58,13 @@ window.ToolNestTaxCA = {
   // public service bodies use other thresholds). Quoted on the GST/HST calculator page.
   gstSmallSupplierThreshold: 30000,
 
-  // Tax year 2027: CPP, CPP2 and EI only (see the note at the top). Used by the CPP and EI calculator.
+  // Tax year 2027 (see the note at the top). Used by the CPP and EI and self-employed tax calculators.
   nextYear: {
     year: 2027,
     checked: "2026-12-21",
+    federalBrackets: [[60044, 0.14], [120088, 0.205], [186157, 0.26], [265203, 0.29], [Infinity, 0.33]],
+    creditRate: 0.14,
+    basicPersonalAmount: { max: 16879, min: 15214, phaseOutStart: 186157, phaseOutEnd: 265203 },
     cpp: {
       ympe: 76700, basicExemption: 3500, rate: 0.0575, baseRate: 0.0475, // each of employee / employer
       yampe: 87400, cpp2Rate: 0.04

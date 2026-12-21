@@ -233,9 +233,9 @@ TOOLS = {
     ),
     "ca-self-employed-tax": dict(
         path="ca/self-employed-tax-calculator/",
-        name="Self-Employed Tax Calculator Canada (2026)",
+        name="Self-Employed Tax Calculator Canada (2026 and 2027)",
         card="Self-employed tax calculator",
-        short="Work out 2026 federal tax and both halves of CPP on your self-employment income.",
+        short="Work out 2026 or 2027 federal tax and both halves of CPP on your self-employment income.",
         icon="receipt", group="ca-tax", parent="canada",
     ),
     "ca-instalments": dict(
@@ -1757,11 +1757,11 @@ PAGES = [
          intro="Free tools for freelancers and sole traders in Australia, built on 2026–27 ATO figures.",
          chips=["{{icon:globe}} Built for Australia", "{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
-    dict(tool="ca-self-employed-tax", src="ca-self-employed-tax.html", updated=MONEY_DAY, script="ca-self-employed-tax.js", libs=["data/tax-ca.js", "js/ca-tax.js"],
-         title="Self-Employed Tax Calculator Canada 2026 | ToolNest by Vintayz",
-         description="Estimate 2026 federal income tax and CPP (including CPP2) on self-employment income in Canada, with your own provincial tax estimate.",
-         intro="Work out federal income tax and both halves of CPP on your 2026 self-employment income, and estimate what you'll take home.",
-         chips=["{{icon:globe}} Canada, tax year 2026"] + TOOL_CHIPS,
+    dict(tool="ca-self-employed-tax", src="ca-self-employed-tax.html", updated="2026-12-22", script="ca-self-employed-tax.js", libs=["data/tax-ca.js", "js/ca-tax.js"],
+         title="Self-Employed Tax Calculator Canada 2026 & 2027 | Vintayz",
+         description="Estimate 2026 or 2027 federal income tax and CPP (including CPP2) on self-employment income in Canada, with your own provincial tax estimate.",
+         intro="Work out federal income tax and both halves of CPP on your 2026 or 2027 self-employment income, and estimate what you'll take home.",
+         chips=["{{icon:globe}} Canada, tax years 2026 and 2027"] + TOOL_CHIPS,
          related=["ca-instalments", "ca-cpp-ei", "ca-employee-vs-contractor"]),
     dict(tool="ca-instalments", src="ca-instalments.html", updated=MONEY_DAY, script="ca-instalments.js", libs=["data/tax-ca.js", "js/ca-tax.js"],
          title="Tax Instalments Calculator Canada 2026 | ToolNest by Vintayz",

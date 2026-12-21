@@ -7,25 +7,32 @@
 
   var D = window.ToolNestTaxCA;
 
-  function bracketTax(taxable) {
+  // The figures for a year: the main year's, or the nextYear block (2027) when it holds a full set.
+  // No year, or any other year, means the main year, so every tool behaves as before.
+  function figures(year) {
+    var N = D.nextYear;
+    return N && N.federalBrackets && N.cpp && Number(year) === N.year ? N : D;
+  }
+
+  function bracketTax(taxable, year) {
     var tax = 0;
     var lower = 0;
-    D.federalBrackets.forEach(function (b) {
+    figures(year).federalBrackets.forEach(function (b) {
       if (taxable > lower) tax += (Math.min(taxable, b[0]) - lower) * b[1];
       lower = b[0];
     });
     return tax;
   }
 
-  function basicPersonalAmount(netIncome) {
-    var b = D.basicPersonalAmount;
+  function basicPersonalAmount(netIncome, year) {
+    var b = figures(year).basicPersonalAmount;
     var share = Math.min(1, Math.max(0, (b.phaseOutEnd - netIncome) / (b.phaseOutEnd - b.phaseOutStart)));
     return b.min + (b.max - b.min) * share;
   }
 
   // CPP on self-employment earnings (both halves).
-  function selfEmployedCpp(earnings) {
-    var c = D.cpp;
+  function selfEmployedCpp(earnings, year) {
+    var c = figures(year).cpp;
     var cpp1 = Math.max(0, Math.min(earnings, c.ympe) - c.basicExemption) * c.rate * 2;
     var cpp2 = Math.max(0, Math.min(earnings, c.yampe) - c.ympe) * c.cpp2Rate * 2;
     var employeeHalf = cpp1 / 2;
@@ -41,17 +48,18 @@
   }
 
   // Employer's CPP for an employee's salary.
-  function employerCpp(salary) {
-    var c = D.cpp;
+  function employerCpp(salary, year) {
+    var c = figures(year).cpp;
     return Math.max(0, Math.min(salary, c.ympe) - c.basicExemption) * c.rate +
       Math.max(0, Math.min(salary, c.yampe) - c.ympe) * c.cpp2Rate;
   }
 
-  function selfEmployed(earnings, provincialPct) {
-    var cpp = selfEmployedCpp(earnings);
+  function selfEmployed(earnings, provincialPct, year) {
+    var F = figures(year);
+    var cpp = selfEmployedCpp(earnings, year);
     var netIncome = Math.max(0, earnings - cpp.deduction);
-    var bpa = basicPersonalAmount(netIncome);
-    var federal = Math.max(0, bracketTax(netIncome) - D.creditRate * (bpa + cpp.creditAmount));
+    var bpa = basicPersonalAmount(netIncome, year);
+    var federal = Math.max(0, bracketTax(netIncome, year) - F.creditRate * (bpa + cpp.creditAmount));
     var provincial = netIncome * (provincialPct / 100);
     var total = federal + provincial + cpp.total;
     return {
@@ -62,12 +70,14 @@
       provincial: provincial,
       total: total,
       takeHome: earnings - total,
-      effectiveRate: earnings > 0 ? total / earnings : 0
+      effectiveRate: earnings > 0 ? total / earnings : 0,
+      year: F.year
     };
   }
 
   window.ToolNestCA = {
     data: D,
+    figures: figures,
     bracketTax: bracketTax,
     basicPersonalAmount: basicPersonalAmount,
     selfEmployedCpp: selfEmployedCpp,

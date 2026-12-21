@@ -3170,6 +3170,31 @@ async function resumePdfTests() {
     check(`CA SE $${e} federal`, r.federal, fed);
     check(`CA SE $${e} left`, r.takeHome, left);
   }
+  // 2027 (tax-ca.js nextYear; CRA T4127 Jan 2027): CPP 11.5% self-employed, brackets from $60,044, BPA $16,879.
+  // Left = income - CPP - federal tax rounded to the cent, so each row adds up (federal at $90,000 is 10,508.915).
+  const r26 = { 40000: 32967.87, 60000: 48121.07, 90000: 70040.66 };
+  for (const [e, cpp, fed, left, change] of [[40000, 4197.5, 2649.29, 33153.21, 185.34], [60000, 6497.5, 5127.29, 48375.21, 254.14], [90000, 9274, 10508.92, 70217.08, 176.42]]) {
+    const r = ca({ earnings: e, provincial: 0, year: 2027 });
+    check(`CA SE 2027 $${e} CPP`, r.cpp.total, cpp);
+    check(`CA SE 2027 $${e} federal`, r.federal, fed);
+    check(`CA SE 2027 $${e} left`, e - r.cpp.total - Math.round(r.federal * 100) / 100, left);
+    check(`CA SE 2027 $${e} change from 2026`, left - r26[e], change);
+  }
+  // Jordan in 2027 with 5% provincial: by hand, CPP 56,500 x 11.5% = 6,497.50; deduction 3,248.75 + 565.00;
+  // net 56,186.25; federal 7,866.075 - 0.14 x 19,562.75 = 5,127.29; provincial 2,809.31; take-home 45,565.90.
+  const j27 = ca({ earnings: 60000, provincial: 5, year: 2027 });
+  expectAll("CA SE 2027 Jordan", j27, { netIncome: 56186.25, federal: 5127.29, provincial: 2809.31, takeHome: 45565.9, bpa: 16879, year: 2027 });
+  check("CA SE 2027 Jordan CPP deduction", j27.cpp.deduction, 3813.75);
+  check("CA SE 2027 Jordan base CPP credit", j27.cpp.creditAmount, 2683.75);
+  check("CA SE 2027 Jordan keeps $248.49 more", j27.takeHome - ca({ earnings: 60000, provincial: 5 }).takeHome, 248.49);
+  check("CA SE 2027 Jordan CPP $226 lower", ca({ earnings: 60000, provincial: 5 }).cpp.total - j27.cpp.total, 226);
+  // 2027 self-employed maximums: CRA table $8,418.00 CPP and $856 CPP2.
+  const max27 = ca({ earnings: 200000, provincial: 0, year: 2027 });
+  check("CA SE 2027 max CPP", max27.cpp.cpp1, 8418);
+  check("CA SE 2027 max CPP2", max27.cpp.cpp2, 856);
+  // 2027 BPA: full $16,879 up to $186,157 net income, $15,214 from $265,203 (CRA BPAF formula).
+  check("CA SE 2027 BPA minimum at high income", ca({ earnings: 300000, provincial: 0, year: 2027 }).bpa, 15214);
+  check("CA SE defaults to 2026", ca({ earnings: 60000, provincial: 0 }).year, 2026);
 }
 
 // ---------------- Thin page deepening, batch 1 (2026-10-17): numbers quoted in the new sections

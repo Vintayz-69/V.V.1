@@ -1,13 +1,23 @@
   <section class="calculator" aria-label="Canada self-employed tax calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field span-2">
-        <label for="earnings">Net self-employment income for 2026<span class="hint">Business income minus expenses (line 13500 and similar)</span></label>
+        <label for="earnings">Net self-employment income for the year<span class="hint">Business income minus expenses (line 13500 and similar)</span></label>
         <div class="input-wrap"><span class="affix">C$</span><input id="earnings" type="text" inputmode="decimal" value="60000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
       </div>
 
-      <div class="field span-2">
-        <label for="provincial">Provincial or territorial tax (your estimate)<span class="hint">As a % of taxable income. Around 4–8% is common on middle incomes; check your province's rates.</span></label>
+      <div class="field">
+        <label for="tax-year">Tax year<span class="hint">2026 for the return you file in 2027</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026 (the return you file in 2027)</option>
+            <option value="2027">2027 (lower CPP rate)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="provincial">Provincial or territorial tax (your estimate)<span class="hint">As a % of taxable income. Check your province's rates on the CRA page linked below.</span></label>
         <div class="input-wrap"><input id="provincial" type="text" inputmode="decimal" value="5" autocomplete="off"><span class="affix">%</span></div>
         <span class="error-msg">Enter a rate from 0 to 30.</span>
       </div>
@@ -19,7 +29,7 @@
     </form>
 
     <div class="calc-results" aria-live="polite">
-      <h2>Your take-home pay</h2>
+      <h2>Your take-home pay for <span id="out-year">2026</span></h2>
       <div class="result-main"><span id="out-take">—</span> <small>/ year</small></div>
       <ul class="result-list">
         <li class="key"><span>Per month</span><span id="out-monthly">—</span></li>
@@ -29,7 +39,7 @@
         <li><span>Provincial tax (estimate)</span><span id="out-prov">—</span></li>
         <li><span>Effective rate</span><span id="out-rate">—</span></li>
       </ul>
-      <p class="result-note">Federal tax and CPP are calculated exactly from 2026 CRA figures. Provincial tax is your own estimate.</p>
+      <p class="result-note">Federal tax and CPP are calculated exactly from <span id="note-year">2026</span> CRA figures. Provincial tax is your own estimate.</p>
     </div>
   </section>
 
@@ -42,28 +52,29 @@
       </table>
     </div>
 
-    <h2>2026 figures used</h2>
+    <h2>Figures used for 2026 and 2027</h2>
     <div class="table-wrap">
       <table class="stack">
-        <thead><tr><th>Item</th><th>2026</th></tr></thead>
+        <thead><tr><th>Item</th><th>2026</th><th>2027</th></tr></thead>
         <tbody>
-          <tr><td data-label="Item">Federal rates</td><td data-label="2026">14% to $58,523; 20.5% to $117,045; 26% to $181,440; 29% to $258,482; 33% above</td></tr>
-          <tr><td data-label="Item">Basic personal amount</td><td data-label="2026">$16,452 (falls to $14,829 between $181,440 and $258,482)</td></tr>
-          <tr><td data-label="Item">CPP (self-employed)</td><td data-label="2026">11.9% on earnings from $3,500 to $74,600 (max $8,460.90)</td></tr>
-          <tr><td data-label="Item">CPP2 (self-employed)</td><td data-label="2026">8% on earnings from $74,600 to $85,000 (max $832)</td></tr>
+          <tr><td data-label="Item">Federal rates</td><td data-label="2026">14% to $58,523; 20.5% to $117,045; 26% to $181,440; 29% to $258,482; 33% above</td><td data-label="2027">14% to $60,044; 20.5% to $120,088; 26% to $186,157; 29% to $265,203; 33% above</td></tr>
+          <tr><td data-label="Item">Basic personal amount</td><td data-label="2026">$16,452 (falls to $14,829 between $181,440 and $258,482)</td><td data-label="2027">$16,879 (falls to $15,214 between $186,157 and $265,203)</td></tr>
+          <tr><td data-label="Item">CPP (self-employed)</td><td data-label="2026">11.9% on earnings from $3,500 to $74,600 (max $8,460.90)</td><td data-label="2027">11.5% on earnings from $3,500 to $76,700 (max $8,418.00)</td></tr>
+          <tr><td data-label="Item">CPP2 (self-employed)</td><td data-label="2026">8% on earnings from $74,600 to $85,000 (max $832)</td><td data-label="2027">8% on earnings from $76,700 to $87,400 (max $856)</td></tr>
         </tbody>
       </table>
     </div>
+    <p>The 2027 CPP rate is lower because the base CPP rate falls from 4.95% to 4.75% each for employees and employers (9.5% instead of 9.9% when you pay both halves). The base part of your own share still gives a tax credit, and the rest is still a deduction.</p>
 
     <h2>How it's calculated</h2>
     <div class="formula">CPP             = 11.9% × (income up to $74,600 − $3,500)
                 + 8% × (income between $74,600 and $85,000)
 CPP deduction   = employer half + enhanced part of your half + all CPP2
 Net income      = income − CPP deduction
-Federal tax     = 2026 brackets on net income
+Federal tax     = that year's brackets on net income
                 − 14% × (basic personal amount + base CPP on your half)
 Take-home       = income − CPP − federal tax − provincial estimate</div>
-    <p>As a self-employed person you pay both the employee and employer shares of CPP. The "base" part of your own share gives a tax credit; the rest is a deduction.</p>
+    <p>The formula shows 2026 figures; for 2027 use the 2027 column above (11.5% CPP, limits $76,700 and $87,400). As a self-employed person you pay both the employee and employer shares of CPP. The "base" part of your own share gives a tax credit; the rest is a deduction.</p>
 
     <h2>Worked example</h2>
     <p>Jordan is a self-employed web designer outside Quebec with $60,000 net income in 2026, and estimates provincial tax at 5% of taxable income.</p>
@@ -89,6 +100,27 @@ Take-home      = 60,000 − 6,723.50 − 5,155.43 − 2,803.66 = $45,317.41</div
     </div>
     <p>At $90,000, CPP reaches its 2026 maximums: $8,460.90 of CPP plus $832 of CPP2. Above $85,000 no more CPP is due, so every extra dollar only pays income tax. To finish the picture, enter your province's rate in the calculator above; the CRA lists 2026 <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" rel="noopener">provincial and territorial rates</a> on its tax rates page.</p>
 
+    <h2>The same income in 2027</h2>
+    <p>In 2027 Jordan earns the same $60,000. CPP is lower, and the bigger basic personal amount and brackets lower the federal tax a little too.</p>
+    <div class="formula">CPP            = (60,000 − 3,500) × 11.5%          = 6,497.50
+CPP deduction  = 3,248.75 + 565.00                 = 3,813.75
+Net income     = 60,000 − 3,813.75                 = 56,186.25
+Federal tax    = 56,186.25 × 14% − 14% × (16,879 + 2,683.75) = 5,127.29
+Provincial     = 56,186.25 × 5%                    = 2,809.31
+Take-home      = 60,000 − 6,497.50 − 5,127.29 − 2,809.31 = $45,565.90</div>
+    <p>Jordan keeps <strong>$248.49 more</strong> than in 2026. Most of that is the $226.00 drop in CPP.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Net self-employment income</th><th class="num">CPP and CPP2 (2027)</th><th class="num">Federal tax (2027)</th><th class="num">Left before provincial tax</th><th class="num">Change from 2026</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Net self-employment income">$40,000</td><td class="num" data-label="CPP and CPP2 (2027)">$4,197.50</td><td class="num" data-label="Federal tax (2027)">$2,649.29</td><td class="num" data-label="Left before provincial tax">$33,153.21</td><td class="num" data-label="Change from 2026">+$185.34</td></tr>
+          <tr><td data-label="Net self-employment income">$60,000</td><td class="num" data-label="CPP and CPP2 (2027)">$6,497.50</td><td class="num" data-label="Federal tax (2027)">$5,127.29</td><td class="num" data-label="Left before provincial tax">$48,375.21</td><td class="num" data-label="Change from 2026">+$254.14</td></tr>
+          <tr><td data-label="Net self-employment income">$90,000</td><td class="num" data-label="CPP and CPP2 (2027)">$9,274.00</td><td class="num" data-label="Federal tax (2027)">$10,508.92</td><td class="num" data-label="Left before provincial tax">$70,217.08</td><td class="num" data-label="Change from 2026">+$176.42</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Before provincial or territorial tax, outside Quebec, no other income. The lower CPP rate was passed in Bill C-30 (Royal Assent 18 June 2026) and still needs the provinces' formal consent and a federal order to come into force; the CRA's payroll tables for January 2027 already use it. The CRA also notes that some announced income tax changes in those tables apply "if enacted as proposed". We'll recheck in January.</p>
+
     <h2>Key dates for your 2026 tax</h2>
     <div class="table-wrap">
       <table>
@@ -105,6 +137,7 @@ Take-home      = 60,000 − 6,723.50 − 5,155.43 − 2,803.66 = $45,317.41</div
     <h2>What this calculator doesn't cover</h2>
     <ul>
       <li>Exact provincial or territorial tax, surtaxes and health premiums. Enter your own estimate.</li>
+      <li>Tax years other than 2026 and 2027.</li>
       <li>Quebec residents, who pay QPP instead of CPP and file a separate Quebec return.</li>
       <li>Employment income, RRSP deductions, other credits, and optional EI for self-employed people.</li>
       <li>Working out your expenses. If you work from home, our <a href="{{root}}ca/home-office-expenses-calculator/">business-use-of-home calculator</a> works out that part using the CRA's method.</li>
@@ -114,7 +147,7 @@ Take-home      = 60,000 − 6,723.50 − 5,155.43 − 2,803.66 = $45,317.41</div
     <div class="faq">
       <details>
         <summary>Why is CPP so high when I'm self-employed?</summary>
-        <p>Employees and employers each pay 5.95%. When you're self-employed you're both, so you pay 11.9% (plus 8% CPP2 on earnings between $74,600 and $85,000 in 2026).</p>
+        <p>Employees and employers each pay 5.95% in 2026. When you're self-employed you're both, so you pay 11.9% (plus 8% CPP2 on earnings between $74,600 and $85,000). In 2027 it's 11.5%, plus 8% CPP2 between $76,700 and $87,400.</p>
       </details>
       <details>
         <summary>Do I have to pay tax in instalments?</summary>
@@ -134,5 +167,5 @@ Take-home      = 60,000 − 6,723.50 − 5,155.43 − 2,803.66 = $45,317.41</div
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (2026):</strong> <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" rel="noopener">CRA tax rates and brackets</a>, <a href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/basic-personal-amount.html" rel="noopener">basic personal amount</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html" rel="noopener">CPP rates</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html" rel="noopener">CPP2 rates</a>, <a href="https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html" rel="noopener">tax deadlines for the self-employed</a>.</p>
+    <p class="sources"><strong>Sources (2026):</strong> <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" rel="noopener">CRA tax rates and brackets</a>, <a href="https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/basic-personal-amount.html" rel="noopener">basic personal amount</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html" rel="noopener">CPP rates</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html" rel="noopener">CPP2 rates</a>, <a href="https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html" rel="noopener">tax deadlines for the self-employed</a>. <strong>2027:</strong> <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html" rel="noopener">CRA payroll deductions formulas effective January 1, 2027 (T4127)</a>, <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html" rel="noopener">CRA indexation of 2027 amounts</a>, <a href="https://www.parl.ca/DocumentViewer/en/45-1/bill/C-30/royal-assent" rel="noopener">Bill C-30, Royal Assent</a>.</p>
   </div>
