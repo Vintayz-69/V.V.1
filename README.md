@@ -274,7 +274,6 @@ AI assistants get the rules automatically: Claude Code reads [CLAUDE.md](CLAUDE.
 - [x] **Cloudflare Web Analytics:** Cloudflare dashboard → your Pages project → Metrics → enable Web Analytics (cookie-free, already allowed by the security headers and named in the privacy policy)
 - [x] **Google Search Console:** add a "Domain" property and verify with the DNS record in Cloudflare (no code needed). Or use a "URL prefix" property and paste the HTML-tag code into `GOOGLE_SITE_VERIFICATION` in `build.py`, then rebuild and deploy
 - [ ] In Search Console, submit `https://<your-domain>/sitemap.xml`
-- [ ] **Bing Webmaster Tools:** sign in and choose "Import from Google Search Console" (or paste the code into `BING_SITE_VERIFICATION`). Bing also feeds ChatGPT search.
 - [ ] After 2–4 weeks: Search Console → Performance → filter **Country = United States / United Kingdom** to see which searches bring each audience, then adjust page titles
 - [x] No Google Analytics unless you first add a cookie consent banner (LEGAL.md section 4)
 - [ ] Share tools genuinely where freelancers ask pricing and tax questions (answer the question first, link only when it truly helps)
@@ -284,7 +283,7 @@ AI assistants get the rules automatically: Claude Code reads [CLAUDE.md](CLAUDE.
 ### Telling search engines (after every deploy that adds pages)
 
 1. **Google:** Search Console → Sitemaps → submit `https://vintayz.com/sitemap.xml` (once; Google re-reads it). For an important new page, use URL Inspection → Request indexing.
-2. **Bing (also feeds ChatGPT search and DuckDuckGo):** set up Bing Webmaster Tools by importing from Search Console (still to do). After each deploy, run `python indexnow.py 2026-10-11` (the date of your oldest change) to tell Bing and other IndexNow search engines about new and changed pages straight away. It sends only page addresses.
+2. **IndexNow:** after each deploy, run `python indexnow.py 2026-10-11` (the date of your oldest change) to tell Bing and other IndexNow search engines about new and changed pages straight away. It sends only page addresses.
 3. **AI search:** `public/llms.txt` lists every section and tool in plain text. `build.py` makes it, so it stays up to date.
 
 **Growing the site:** see [GROWTH.md](GROWTH.md) for why traffic is slow, the 8-week plan and what to measure every Monday.
@@ -372,3 +371,4 @@ AI assistants get the rules automatically: Claude Code reads [CLAUDE.md](CLAUDE.
 | 2026-12-22 | **Canada self-employed tax calculator: 2027** (brackets, basic personal amount and 11.5% self-employed CPP from CRA T4127 Jan 2027), with Jordan's worked 2027 example and a 2027 table. `ca-tax.js` now takes an optional year (`ToolNestCA.figures(year)`); with no year every tool gives 2026 results. Removed the unsourced "4–8% provincial" hint. |
 | 2026-12-22 | **S corp vs sole proprietor calculator: 2027** (same 2027 IRS figures; first example: $2,791.75 more as an S corp, $22 more than 2026). |
 | 2026-12-22 | Late payment page: Bank Rate held at 4% on 17 December 2026, next decision 4 February 2027, so 12% from 1 January 2027 unless it changes before 31 December. **After 31 December:** confirm the rate, add nothing if unchanged, move `checkedUpTo` past 2026-12-31 so the tool fills in 12% for 2027. |
+| 2026-12-22 | **New tool: Self Assessment late penalty calculator** (`/uk/self-assessment-penalty-calculator/`), for the 31 January 2027 deadline: £100, £10 a day from 1 May, 6 and 12-month penalties, 5% late payment penalties (unpaid after 2 March, 2 August 2027 and 2 February 2028) and HMRC interest (8% from 24 November 2026), with a dated timeline for the visitor's own dates. Rules and the interest table only in the new `penalties-uk.js`, from GOV.UK and HMRC manuals SAM61220–61250 and SALF308A; HMRC's worked examples (2013 payment dates, 1 May daily start, £470) are in the tests. Linked from the UK hub, self-employed tax, tax deadlines and payments on account pages. Payments on account FAQ corrected: the 5% late payment penalties don't apply to payments on account (SAM61250). 4,470 tests passing. **Update by January 2028:** the 2026 to 2027 return moves people in Making Tax Digital to the new points-based penalties; after each Bank Rate change, add HMRC's new interest rate. |

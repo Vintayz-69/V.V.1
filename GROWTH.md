@@ -71,8 +71,7 @@ Ready-made posts, emails and listings for the steps below are in [OUTREACH.md](O
 ### This week (about 1 hour, once)
 
 - [ ] **Publish today's changes** (merge this branch so Cloudflare deploys it).
-- [ ] **Bing Webmaster Tools:** sign in → "Import from Google Search Console" → submit `https://vintayz.com/sitemap.xml`. Bing is quicker to trust new sites, and it also feeds DuckDuckGo, Yahoo and ChatGPT search.
-- [ ] Then run `python indexnow.py` (no date) to tell Bing about every page. It sends page addresses only.
+- [ ] Run `python indexnow.py` (no date) to tell IndexNow search engines about every page. It sends page addresses only.
 - [ ] **Search Console → Sitemaps:** check `sitemap.xml` is submitted and read without errors (the README launch checklist still shows this unticked).
 - [ ] **Search Console → Indexing → Pages:** write down how many pages are *Indexed*, *Crawled – currently not indexed* and *Discovered – currently not indexed*. If most are "not indexed", it confirms reasons 1 to 3 above: Google has found the pages but doesn't trust the site enough yet.
 - [ ] **Send the data to Claude:** Search Console → Performance → last 3 months → Export (Queries and Pages). With that, the next session can improve the exact pages people already see in Google, instead of guessing.

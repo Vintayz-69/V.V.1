@@ -1124,6 +1124,61 @@ function loadResume(country) {
   check("VAT tracker parse bad", vt.parseAmounts("Nov"), null);
 }
 
+// ---------------- UK Self Assessment late penalties (HMRC manual examples + page examples)
+{
+  const sp = load("uk-sa-penalty", ["data/penalties-uk.js"]);
+  const D = sp.data;
+  check("SA penalty deadline", D.deadline, "2027-01-31");
+  check("SA penalty interest checked", D.interest.checkedUpTo, "2026-12-22");
+  // HMRC interest table: 8% from 24 November 2026, 7.75% from 9 January 2026
+  check("HMRC rate 24 Nov 2026", sp.rateOn("2026-11-24"), 8);
+  check("HMRC rate 23 Nov 2026", sp.rateOn("2026-11-23"), 7.75);
+  check("HMRC rate 2027 (assumed unchanged)", sp.rateOn("2027-06-01"), 8);
+  // The 2027 dates on the page
+  const s27 = sp.schedule("2027-01-31");
+  check("SA daily start", s27.dailyStart, "2027-05-01");
+  check("SA daily end (90th day)", s27.dailyEnd, "2027-07-29");
+  check("SA 6-month last day", s27.gearedLast[0], "2027-07-31");
+  check("SA 12-month last day", s27.gearedLast[1], "2028-01-31");
+  check("SA payment 30 days", s27.paymentLast[0], "2027-03-02");
+  check("SA payment 6 months", s27.paymentLast[1], "2027-08-02");
+  check("SA payment 12 months", s27.paymentLast[2], "2028-02-02");
+  // SALF308A: due 31 January 2013, penalties if unpaid on 2 March 2013, 2 August 2013, 2 February 2014
+  const s13 = sp.schedule("2013-01-31");
+  check("SALF308A 30 days", s13.paymentLast[0], "2013-03-02");
+  check("SALF308A 6 months", s13.paymentLast[1], "2013-08-02");
+  check("SALF308A 12 months", s13.paymentLast[2], "2014-02-02");
+  // SAM61230: online due 31/01/2012 → daily from 01/05/2012; filed 16/06/2012 → £470. Paper due 29/02/2012 → from 30/05/2012
+  check("SAM61230 start", sp.schedule("2012-01-31").dailyStart, "2012-05-01");
+  check("SAM61230 leap start", sp.schedule("2012-02-29").dailyStart, "2012-05-30");
+  expectAll("SAM61230 example", sp.calculate({ deadline: "2012-01-31", tax: 0, filed: "2012-06-16", paid: "2012-01-31" }), { dailyDays: 47, daily: 470 });
+  // SAM61240: 6-month penalty on £10,000 of tax is £500 (5%), never below £300
+  expectAll("SAM61240 example", sp.calculate({ tax: 10000, filed: "2027-09-15", paid: "2027-01-31" }), { geared6: 500, geared12: 0 });
+  // Page: Sam owes £2,000
+  expectAll("SA Sam on time", sp.calculate({ tax: 2000, filed: "2027-01-31", paid: "2027-01-31" }), { total: 0, filing: 0, payment: 0, interest: 0 });
+  expectAll("SA Sam 15 March", sp.calculate({ tax: 2000, filed: "2027-03-15", paid: "2027-03-15" }),
+    { daysLate: 43, filing: 100, payment: 100, interest: 18.85, penalties: 200, total: 218.85, rate: 8 });
+  expectAll("SA Sam 16 June", sp.calculate({ tax: 2000, filed: "2027-06-16", paid: "2027-06-16" }),
+    { daysLate: 136, dailyDays: 47, daily: 470, filing: 570, payment: 100, interest: 59.62, total: 729.62 });
+  expectAll("SA Sam 15 August", sp.calculate({ tax: 2000, filed: "2027-08-15", paid: "2027-08-15" }),
+    { daysLate: 196, dailyDays: 90, daily: 900, geared6: 300, filing: 1300, paymentCount: 2, payment: 200, interest: 85.92, total: 1585.92 });
+  // Owe nothing, 10 days late: £100
+  expectAll("SA nothing owed", sp.calculate({ tax: 0, filed: "2027-02-10", paid: "2027-02-10" }), { total: 100, payment: 0, interest: 0 });
+  // Alex owes £10,000, files 20 January, pays 30 April: £500 + 89 days' interest £195.07
+  expectAll("SA Alex filed on time", sp.calculate({ tax: 10000, filed: "2027-01-20", paid: "2027-04-30" }),
+    { filing: 0, payment: 500, daysLate: 89, interest: 195.07, total: 695.07 });
+  check("SA Alex filed 30 April", sp.calculate({ tax: 10000, filed: "2027-04-30", paid: "2027-04-30" }).total, 795.07);
+  check("SA Alex filed 1 May (first daily)", sp.calculate({ tax: 10000, filed: "2027-05-01", paid: "2027-04-30" }).daily, 10);
+  // Edges: paying on 2 March avoids the first 5%, 3 March doesn't; 31 July filing avoids the 6-month penalty
+  check("SA paid 2 March", sp.calculate({ tax: 2000, filed: "2027-01-31", paid: "2027-03-02" }).paymentCount, 0);
+  check("SA paid 3 March", sp.calculate({ tax: 2000, filed: "2027-01-31", paid: "2027-03-03" }).paymentCount, 1);
+  check("SA filed 31 July", sp.calculate({ tax: 2000, filed: "2027-07-31", paid: "2027-01-31" }).geared6, 0);
+  check("SA filed 1 August", sp.calculate({ tax: 2000, filed: "2027-08-01", paid: "2027-01-31" }).geared6, 300);
+  // A year late: everything (£10,000)
+  expectAll("SA a year late", sp.calculate({ tax: 10000, filed: "2028-03-01", paid: "2028-03-01" }),
+    { filing: 2000, paymentCount: 3, payment: 1500, penalties: 3500 });
+}
+
 // ---------------- UK VAT Flat Rate Scheme (GOV.UK example + page examples by hand)
 {
   const frs = load("uk-vat-flat-rate", ["data/tax-uk.js", "data/vat-flat-rate-uk.js"]);

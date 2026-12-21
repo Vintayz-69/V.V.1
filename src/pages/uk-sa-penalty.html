@@ -1,0 +1,131 @@
+  <section class="calculator" aria-label="Self Assessment late penalty calculator">
+    <form class="calc-form" id="calc-form" novalidate>
+      <div class="field span-2">
+        <label for="tax">Tax you owe for 2025 to 2026<span class="hint">The balancing payment due on 31 January 2027. Enter 0 if you owe nothing</span></label>
+        <div class="input-wrap"><span class="affix">£</span><input id="tax" type="text" inputmode="decimal" value="2000" autocomplete="off"></div>
+        <span class="error-msg">Enter an amount of 0 or more.</span>
+      </div>
+
+      <div class="field">
+        <label for="filed">You file your online return on<span class="hint">Or the date you expect to</span></label>
+        <div class="input-wrap"><input id="filed" type="date" value="2027-03-15" required></div>
+        <span class="error-msg">Enter a date from 6 April 2026 to 2029.</span>
+      </div>
+
+      <div class="field">
+        <label for="paid">You pay the tax in full on<span class="hint">Or the date you expect to</span></label>
+        <div class="input-wrap"><input id="paid" type="date" value="2027-03-15" required></div>
+        <span class="error-msg">Enter a date from 6 April 2026 to 2029.</span>
+      </div>
+
+      <div class="form-actions span-2">
+        <button type="button" class="btn btn-sm" id="reset">{{icon:refresh}} Reset to example</button>
+        <span class="privacy-note">{{icon:lock}} Your numbers stay on your device</span>
+      </div>
+    </form>
+
+    <div class="calc-results" aria-live="polite">
+      <h2>Estimated penalties and interest</h2>
+      <div class="result-main"><span id="out-total">—</span></div>
+      <ul class="result-list">
+        <li class="key"><span>Penalties</span><span id="out-penalties">—</span></li>
+        <li><span>Late filing penalties</span><span id="out-filing">—</span></li>
+        <li><span>· First penalty</span><span id="out-initial">—</span></li>
+        <li><span>· Daily penalties</span><span id="out-daily">—</span></li>
+        <li><span>· 6 and 12-month penalties</span><span id="out-geared">—</span></li>
+        <li><span>Late payment penalties</span><span id="out-payment">—</span></li>
+        <li><span>Interest</span><span id="out-interest">—</span></li>
+        <li><span>Days the tax is late</span><span id="out-days">—</span></li>
+      </ul>
+      <p class="result-note" id="out-note">Interest uses HMRC's late payment rate of 8% a year.</p>
+    </div>
+  </section>
+
+  <div class="content">
+    <p>The deadline for your 2025 to 2026 online return, and for paying the tax, is <strong>11:59pm on 31 January 2027</strong>. Miss it and penalties start the next day. This calculator adds them up for the dates you enter, so you can see what waiting costs.</p>
+
+    <h2>Your penalty dates</h2>
+    <p>What happens on each date for the return and tax above, and which penalties apply to you:</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>From</th><th>What happens</th><th class="num">Your penalty</th></tr></thead>
+        <tbody id="timeline-body"><tr><td colspan="3">Enter your details above to see your dates.</td></tr></tbody>
+      </table>
+    </div>
+    <p>Late filing and late payment penalties are separate. Filing on time doesn't stop the late payment penalties, and paying on time doesn't stop the late filing ones.</p>
+
+    <h2>The penalties, in plain words</h2>
+    <p><strong>For a late return</strong> (GOV.UK):</p>
+    <ul>
+      <li><strong>£100</strong> as soon as it's late, even if you owe no tax.</li>
+      <li><strong>After 3 months, £10 a day</strong>, up to 90 days (£900). For the 31 January 2027 deadline, HMRC's manual says daily penalties run from 1 May 2027, so the 90th day is 29 July 2027.</li>
+      <li><strong>After 6 months, 5% of the tax due or £300</strong>, whichever is more. If your return still isn't in by 31 July 2027, this applies from 1 August 2027.</li>
+      <li><strong>After 12 months, another 5% or £300</strong>, whichever is more: from 1 February 2028. HMRC can make this one bigger if it thinks information was held back on purpose.</li>
+    </ul>
+    <p><strong>For tax paid late:</strong> 5% of the tax still unpaid at 30 days, 6 months and 12 months. HMRC's manual gives the exact days: the first 5% is due if the tax is still unpaid at the end of 2 March 2027, the second on 2 August 2027 and the third on 2 February 2028. Pay on or before those days and that penalty doesn't apply.</p>
+    <p><strong>Interest</strong> is charged on tax paid late, from the first day it's late until you pay. HMRC's late payment rate is Bank Rate plus 4%: <strong>8% a year from 24 November 2026</strong>. It changes when Bank Rate changes; the calculator assumes it stays at 8%.</p>
+
+    <h2>Worked examples</h2>
+    <p>Sam owes £2,000 for 2025 to 2026 and files and pays on the same day.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Sam files and pays on</th><th class="num">Filing penalties</th><th class="num">Payment penalties</th><th class="num">Interest</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          <tr><td>31 January 2027</td><td class="num">£0</td><td class="num">£0</td><td class="num">£0</td><td class="num">£0</td></tr>
+          <tr><td>15 March 2027 (43 days late)</td><td class="num">£100</td><td class="num">£100</td><td class="num">£18.85</td><td class="num">£218.85</td></tr>
+          <tr><td>16 June 2027 (136 days late)</td><td class="num">£570</td><td class="num">£100</td><td class="num">£59.62</td><td class="num">£729.62</td></tr>
+          <tr><td>15 August 2027 (196 days late)</td><td class="num">£1,300</td><td class="num">£200</td><td class="num">£85.92</td><td class="num">£1,585.92</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On 16 June, the filing penalties are £100 plus 47 days at £10 (31 days in May and 16 in June), the same way HMRC's manual counts them. By 15 August, all 90 daily penalties (£900) apply, and the 6-month penalty is £300 because 5% of £2,000 is only £100.</p>
+    <p><strong>Owe nothing?</strong> If your return is 10 days late and there's no tax to pay, the penalty is still <strong>£100</strong>.</p>
+
+    <h2>Can't pay yet? File on time anyway</h2>
+    <p>Filing and paying are separate, so filing by 31 January 2027 avoids every late filing penalty even if you pay later. Alex owes £10,000, files on 20 January and pays on 30 April 2027. That's one 5% late payment penalty (£500) and 89 days of interest (£195.07): <strong>£695.07</strong>. If Alex had also filed on 30 April, the £100 late filing penalty would make it £795.07. Filing in May or later would add £10 a day as well.</p>
+    <p>If you can't pay in full, GOV.UK explains how to <a href="https://www.gov.uk/difficulties-paying-hmrc" rel="noopener">ask HMRC for a payment plan</a>. HMRC's manual says that once you ask for time to pay and HMRC agrees, the late payment penalty doesn't apply to that amount from the date you asked until the end of the agreed period. GOV.UK also says paying the debt quicker means you pay less interest. The calculator doesn't include a payment plan.</p>
+
+    <h2>Already using Making Tax Digital?</h2>
+    <p>Making Tax Digital for Income Tax has new, points-based penalties. GOV.UK says they start from the tax year you join, and the current penalties still apply to earlier years. So if you joined on 6 April 2026, the <strong>current penalties on this page still apply to your 2025 to 2026 return</strong> due 31 January 2027. The new ones apply from your 2026 to 2027 return, due 31 January 2028. Our <a href="{{root}}uk/making-tax-digital-checker/">Making Tax Digital checker</a> shows whether and when you join.</p>
+
+    <h2>Think the penalty is unfair? Appeal</h2>
+    <p>GOV.UK says you can appeal against a penalty if you have a <a href="https://www.gov.uk/tax-appeals/reasonable-excuses" rel="noopener">reasonable excuse</a>, and that you usually have 30 days from the date the penalty was issued. HMRC's manual says not having enough money isn't a reasonable excuse, unless it was caused by events outside your control. See <a href="https://www.gov.uk/tax-appeals/penalty" rel="noopener">appeal a penalty</a> on GOV.UK.</p>
+
+    <h2>What this calculator doesn't cover</h2>
+    <ul>
+      <li><strong>Paper returns.</strong> Their deadline was 31 October 2026, so the penalty dates are earlier.</li>
+      <li><strong>A later deadline from HMRC.</strong> If you registered after 5 October 2026, HMRC gives you 3 months from the date of its letter to file. You still pay by 31 January 2027.</li>
+      <li><strong>Payments on account.</strong> HMRC's manual says late payment penalties don't apply to them. Enter only the balancing payment; the calculator doesn't work out interest on payments on account.</li>
+      <li><strong>Part payments.</strong> If you pay some of the tax, the 5% penalties and interest are on the part still unpaid.</li>
+      <li><strong>Interest on penalties</strong> not paid within 30 days, and changes to HMRC's interest rate after 22 December 2026.</li>
+      <li><strong>A bigger 12-month penalty</strong> for information held back on purpose, and penalties for not telling HMRC you needed to file.</li>
+      <li><strong>Partnership, trust and estate returns.</strong></li>
+    </ul>
+    <p>HMRC has its own <a href="https://www.gov.uk/estimate-self-assessment-penalties" rel="noopener">penalty estimator</a>. Your penalty notice from HMRC is what you actually owe.</p>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Do I get a £100 penalty if I don't owe any tax?</summary>
+        <p>Yes. GOV.UK says the first penalty is £100 when your return is late, and HMRC's manual says it isn't reduced if your tax bill is smaller than the penalty.</p>
+      </details>
+      <details>
+        <summary>When do the £10 daily penalties start?</summary>
+        <p>For an online return due 31 January 2027, from 1 May 2027, for up to 90 days (until 29 July 2027). The most you can get in daily penalties is £900.</p>
+      </details>
+      <details>
+        <summary>If I pay my tax on time but file late, do I still get a penalty?</summary>
+        <p>Yes, the late filing penalties still apply. But with the tax paid, there are no late payment penalties or interest, and the 6 and 12-month filing penalties are at least £300 each.</p>
+      </details>
+      <details>
+        <summary>Is there a penalty for paying my first payment on account late?</summary>
+        <p>Not a late payment penalty: HMRC's manual says those don't apply to payments on account. This calculator doesn't cover them. See the <a href="{{root}}uk/payments-on-account-calculator/">payments on account calculator</a> to work out yours.</p>
+      </details>
+      <details>
+        <summary>What's HMRC's late payment interest rate?</summary>
+        <p>8% a year from 24 November 2026: Bank Rate (4%) plus 4%. It was 7.75% from 9 January 2026. Bank Rate rose to 4% on 5 November 2026, and HMRC's rate followed on 24 November.</p>
+      </details>
+    </div>
+
+    <p class="sources"><strong>Sources:</strong> <a href="https://www.gov.uk/self-assessment-tax-returns/penalties" rel="noopener">GOV.UK: Self Assessment penalties</a>, <a href="https://www.gov.uk/self-assessment-tax-returns/deadlines" rel="noopener">deadlines</a>, <a href="https://www.gov.uk/government/publications/rates-and-allowances-hmrc-interest-rates-for-late-and-early-payments/rates-and-allowances-hmrc-interest-rates" rel="noopener">HMRC interest rates</a>, <a href="https://www.gov.uk/guidance/penalties-for-making-tax-digital-for-income-tax" rel="noopener">Making Tax Digital penalties</a>; HMRC manuals <a href="https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam61220" rel="noopener">SAM61220</a>, <a href="https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam61230" rel="noopener">SAM61230</a>, <a href="https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam61240" rel="noopener">SAM61240</a>, <a href="https://www.gov.uk/hmrc-internal-manuals/self-assessment-manual/sam61250" rel="noopener">SAM61250</a> and <a href="https://www.gov.uk/hmrc-internal-manuals/self-assessment-legal-framework/salf308a" rel="noopener">SALF308A</a>. Checked 22 December 2026.</p>
+  </div>
