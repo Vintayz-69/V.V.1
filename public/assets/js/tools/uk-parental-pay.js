@@ -9,9 +9,11 @@
 
   // v.type: "maternity" | "paternity"; v.awe: average weekly earnings; v.weeks: paternity weeks (1 or 2).
   function calculate(v) {
-    var share = v.awe * P.earningsShare;
+    // Under the Lower Earnings Limit there's no statutory pay at all, so every amount is 0.
+    var eligible = v.awe >= P.lowerEarningsLimit;
+    var share = eligible ? v.awe * P.earningsShare : 0;
     var capped = Math.min(P.flatRate, share);
-    var r = { eligibleEarnings: v.awe >= P.lowerEarningsLimit, share: round2(share), capped: round2(capped) };
+    var r = { eligibleEarnings: eligible, share: round2(share), capped: round2(capped) };
     if (v.type === "paternity") {
       r.weeks = v.weeks;
       r.weekly = r.capped;
@@ -73,7 +75,7 @@
         T.setText("out-lower", money(r.lowerTotal));
       }
       T.setText("out-eligible", r.eligibleEarnings ? "Yes" : "No, under £" + P.lowerEarningsLimit + " a week");
-      el("not-eligible-note").hidden = r.eligibleEarnings;
+      el("not-eligible-note").hidden = r.eligibleEarnings || typeOf() === "paternity";
     }
   });
 })();

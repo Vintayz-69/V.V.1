@@ -1817,6 +1817,10 @@ function loadResume(country) {
   expectAll("smp £180", calc({ type: "maternity", awe: 180 }), { higherWeekly: 162, lowerWeekly: 162, total: 6318 });
   // £120 is under the £129 Lower Earnings Limit; exactly £129 qualifies
   check("smp £120 not eligible", calc({ type: "maternity", awe: 120 }).eligibleEarnings, false);
+  // Not eligible means no statutory pay, not 90% of earnings (the page showed £4,212 for £120 a week before 2026-12-22).
+  expectAll("smp £120 pays nothing", calc({ type: "maternity", awe: 120 }), { total: 0, higherTotal: 0, lowerTotal: 0 });
+  check("spp £128.99 pays nothing", calc({ type: "paternity", awe: 128.99, weeks: 2 }).total, 0);
+  check("smp £129 total (116.10 x 39)", calc({ type: "maternity", awe: 129 }).total, 4527.9);
   check("smp £129 eligible", calc({ type: "maternity", awe: 129 }).eligibleEarnings, true);
   // About £215.91 a week is where 90% reaches £194.32
   check("smp cap point", calc({ type: "maternity", awe: 215.91 }).lowerWeekly, 194.32);

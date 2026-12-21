@@ -2069,7 +2069,7 @@ PAGES = [
          intro="Work out how much Statutory Sick Pay you'll get for the days you're off sick, under the rules from 6 April 2026.",
          chips=["{{flag:uk}} UK, tax year 2026 to 2027"] + TOOL_CHIPS,
          related=["uk-parental-pay", "uk-take-home", "uk-holiday"]),
-    dict(tool="uk-parental-pay", src="uk-parental-pay.html", script="uk-parental-pay.js", libs=["data/statutory-pay-uk.js"], updated=NEW_TOOLS_DAY,
+    dict(tool="uk-parental-pay", src="uk-parental-pay.html", script="uk-parental-pay.js", libs=["data/statutory-pay-uk.js"], updated="2026-12-22",
          title="Maternity & Paternity Pay Calculator 2026/27 | ToolNest by Vintayz",
          h1="Maternity and Paternity Pay Calculator (UK)",
          description="Work out Statutory Maternity Pay for 2026 to 2027 (90% for 6 weeks, then £194.32 a week) or Statutory Paternity Pay. See weekly amounts and the total.",
