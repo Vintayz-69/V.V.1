@@ -50,7 +50,7 @@ Before posting, check each figure against the live page. If HMRC's interest rate
 <a id="figures-2027"></a>
 ## 2027 tax figures · Drafts for after publication (written 21 December 2026)
 
-Three calculators now offer 2027: [CPP and EI](https://vintayz.com/ca/cpp-ei-calculator/), [US self-employment tax](https://vintayz.com/us/self-employment-tax-calculator/) and [US freelancer take-home pay](https://vintayz.com/us/freelancer-take-home-pay-calculator/). People search for new-year figures in late December and January, and big sites are often slow to update. Use these only once the pages are live, and only to answer a real question. No messages have been sent.
+These calculators now offer 2027: [CPP and EI](https://vintayz.com/ca/cpp-ei-calculator/), [US self-employment tax](https://vintayz.com/us/self-employment-tax-calculator/) and [US freelancer take-home pay](https://vintayz.com/us/freelancer-take-home-pay-calculator/), and since 22 December also [US quarterly estimated tax](https://vintayz.com/us/quarterly-estimated-tax-calculator/), [US W-2 take-home pay](https://vintayz.com/career/us-take-home-pay-calculator/) and [tax set-aside](https://vintayz.com/freelance/tax-set-aside-calculator/). People search for new-year figures in late December and January, and big sites are often slow to update. Use these only once the pages are live, and only to answer a real question. No messages have been sent.
 
 ### Canada: someone asks "is CPP going down in 2027?" or why their January paycheque changed
 
@@ -67,6 +67,20 @@ Three calculators now offer 2027: [CPP and EI](https://vintayz.com/ca/cpp-ei-cal
 > So unless your profit is over about $199,800, your SE tax on the same profit is the same in 2027. Above that, the most extra you'd pay is $967.20.
 >
 > I made a free calculator with both years if you want to try your numbers: [link]. It's federal only and doesn't include income tax.
+
+### US: someone asks when 2027 estimated tax payments are due, or how much to pay
+
+> For 2027 the IRS lists April 15, June 15 and September 15, 2027, then January 18, 2028 (January 15 is a Saturday and the 17th is a federal holiday). The last payment for 2026 is still due January 15, 2027.
+>
+> To avoid the underpayment penalty you generally need to pay the smaller of 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000, or $75,000 married filing separately). Example: if your total 2026 tax was $16,647 and you make more in 2027, paying about $4,162 a quarter covers it, and you pay the rest when you file.
+>
+> I made a free calculator that works out both options: [link with their numbers]. The IRS hasn't published the 2027 Form 1040-ES yet, so check the form when it's out.
+
+### US: someone asks how a salary changes in 2027
+
+> For a single person with the standard deduction and no state tax, $75,000 takes home about $61,873 in 2027, against $61,592.50 in 2026. The difference comes from the higher standard deduction and bracket limits. Around $200,000 it goes the other way, because Social Security now applies up to $192,300 of wages.
+>
+> I built a free calculator with both years and all four filing statuses: [link with their numbers]. It's an estimate: your paycheck also depends on your W-4 and other deductions.
 
 ### LinkedIn (once, early January)
 
@@ -222,7 +236,7 @@ Post from your own profile. Add the link in the post; the share picture appears 
 > Dates are from GOV.UK. Check the official page if your situation is unusual.
 
 **Week of 5 January: US quarterly tax**
-> US freelancers: the 4th quarterly estimated tax payment for 2026 is due January 15, 2027.
+> US freelancers: the 4th quarterly estimated tax payment for 2026 is due January 15, 2027. The first one for 2027 is due April 15.
 >
 > I made a free calculator that estimates the payment, including self-employment tax, from IRS figures: https://vintayz.com/us/quarterly-estimated-tax-calculator/
 >
