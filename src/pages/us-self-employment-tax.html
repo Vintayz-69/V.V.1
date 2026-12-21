@@ -1,9 +1,19 @@
   <section class="calculator" aria-label="Self-employment tax calculator">
     <form class="calc-form" id="calc-form" novalidate>
       <div class="field span-2">
-        <label for="profit">Net profit from self-employment<span class="hint">Your 1099 / Schedule C income minus business expenses, for 2026</span></label>
+        <label for="profit">Net profit from self-employment<span class="hint">Your 1099 / Schedule C income minus business expenses, for the tax year</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="profit" type="text" inputmode="decimal" value="80000" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
+      </div>
+
+      <div class="field">
+        <label for="tax-year">Tax year<span class="hint">2026 for the return you file in 2027</span></label>
+        <div class="select-wrap">
+          <select id="tax-year">
+            <option value="2026">2026 (the return you file in 2027)</option>
+            <option value="2027">2027 (this year's income)</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -18,7 +28,7 @@
         </div>
       </div>
 
-      <div class="field">
+      <div class="field span-2">
         <label for="wages">W-2 wages from a job<span class="hint">Enter 0 if you have none</span></label>
         <div class="input-wrap"><span class="affix">$</span><input id="wages" type="text" inputmode="decimal" value="0" autocomplete="off"></div>
         <span class="error-msg">Enter an amount of 0 or more.</span>
@@ -31,7 +41,7 @@
     </form>
 
     <div class="calc-results" aria-live="polite">
-      <h2>Self-employment tax for 2026</h2>
+      <h2>Self-employment tax for <span id="out-year">2026</span></h2>
       <div class="result-main"><span id="out-total">—</span></div>
       <ul class="result-list">
         <li class="key"><span>You can deduct (half)</span><span id="out-half">—</span></li>
@@ -41,7 +51,7 @@
         <li><span>Net earnings (92.35% of profit)</span><span id="out-net">—</span></li>
         <li><span>As a share of your profit</span><span id="out-rate">—</span></li>
       </ul>
-      <p class="result-note">This is on top of federal income tax. Our <a href="{{root}}us/freelancer-take-home-pay-calculator/">take-home pay calculator</a> adds both together.</p>
+      <p class="result-note">Social Security limit for this year: <span id="out-limit">$184,500</span> of combined wages and net earnings. This is on top of federal income tax. Our <a href="{{root}}us/freelancer-take-home-pay-calculator/">take-home pay calculator</a> adds both together.</p>
     </div>
   </section>
 
@@ -58,13 +68,15 @@
     <h2>How to use this calculator</h2>
     <ol class="steps">
       <li><strong>Enter your net profit</strong>: what clients paid you minus your business expenses.</li>
+      <li><strong>Choose the tax year.</strong> Pick 2026 for the return you file in 2027, or 2027 to plan for this year's income.</li>
       <li><strong>Choose your filing status.</strong> It only affects the Additional Medicare Tax threshold.</li>
       <li><strong>Add any W-2 wages.</strong> Wages use up part of the Social Security limit first, so you may pay less Social Security tax on your freelance income.</li>
     </ol>
 
     <h2>How it's calculated</h2>
     <div class="formula">Net earnings           = net profit × 92.35%
-Social Security part   = 12.4% × net earnings, up to $184,500 minus any W-2 wages
+Social Security part   = 12.4% × net earnings, up to the limit minus any W-2 wages
+                         (limit: $184,500 for 2026, $192,300 for 2027)
 Medicare part          = 2.9% × net earnings (no limit)
 Self-employment tax    = Social Security part + Medicare part
 Deductible half        = self-employment tax ÷ 2
@@ -80,6 +92,20 @@ Medicare part        = 73,880 × 2.9%         = 2,142.52
 Self-employment tax  = 9,161.12 + 2,142.52   = $11,303.64
 Deductible half      = 11,303.64 ÷ 2         = $5,651.82</div>
     <p>Jamie owes <strong>$11,303.64</strong> in self-employment tax, and can deduct $5,651.82 when working out income tax. If Jamie earned $250,000, Social Security would stop at the $184,500 limit ($22,878), and $277.88 of Additional Medicare Tax would apply on the earnings above $200,000.</p>
+
+    <h2>2026 or 2027: what changes?</h2>
+    <p>Only the Social Security limit. The rates (12.4% and 2.9%), the 92.35% step, the $400 rule and the Additional Medicare Tax thresholds are the same in both years. The IRS says those thresholds aren't adjusted for inflation.</p>
+    <div class="table-wrap">
+      <table class="stack">
+        <thead><tr><th>Tax year</th><th class="num">Social Security limit</th><th class="num">Most Social Security tax</th><th class="num">Profit where it stops (no W-2 job)</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Tax year">2026</td><td class="num" data-label="Social Security limit">$184,500</td><td class="num" data-label="Most Social Security tax">$22,878.00</td><td class="num" data-label="Profit where it stops (no W-2 job)">$199,783.43</td></tr>
+          <tr><td data-label="Tax year">2027</td><td class="num" data-label="Social Security limit">$192,300</td><td class="num" data-label="Most Social Security tax">$23,845.20</td><td class="num" data-label="Profit where it stops (no W-2 job)">$208,229.56</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>So if your profit is under about $199,800 in both years, your self-employment tax on the same profit is the same. Above that, you pay up to <strong>$967.20</strong> more Social Security tax in 2027 (12.4% of the $7,800 rise in the limit). With $250,000 profit in 2027, Jamie would pay $23,845.20 Social Security tax, $6,695.38 Medicare tax and $277.88 Additional Medicare Tax.</p>
+    <p>Your 2026 return is what you file in 2027. For 2027 income, the estimated tax payment dates come from the IRS's 2027 Form 1040-ES. It isn't published yet, so our <a href="{{root}}us/quarterly-estimated-tax-calculator/">quarterly tax calculator</a> still works on 2026.</p>
 
     <h2>Three more examples: $40,000, $75,000 and $120,000</h2>
     <p>Each person is single, has no W-2 job and has the net profit shown for 2026. None of them reaches the $184,500 Social Security limit or the $200,000 Additional Medicare threshold, so the rate is the same 14.13% of profit each time.</p>
@@ -108,7 +134,7 @@ Deductible half      = 11,303.64 ÷ 2         = $5,651.82</div>
     <ul>
       <li>Federal and state income tax. Use our <a href="{{root}}us/freelancer-take-home-pay-calculator/">take-home pay calculator</a> for the full picture.</li>
       <li>Church employee income, farm optional methods and other special cases on Schedule SE.</li>
-      <li>Tax years other than 2026.</li>
+      <li>Tax years other than 2026 and 2027.</li>
       <li>Running your business as an S corporation, where you pay payroll taxes on a salary instead. Our <a href="{{root}}us/s-corp-tax-savings-calculator/">S corp calculator</a> compares the two.</li>
     </ul>
 
@@ -120,7 +146,7 @@ Deductible half      = 11,303.64 ÷ 2         = $5,651.82</div>
       </details>
       <details>
         <summary>Do I pay self-employment tax on all my income?</summary>
-        <p>On 92.35% of your net profit. The Social Security part stops once your combined wages and net earnings reach $184,500 for 2026. The Medicare part has no limit.</p>
+        <p>On 92.35% of your net profit. The Social Security part stops once your combined wages and net earnings reach $184,500 for 2026, or $192,300 for 2027. The Medicare part has no limit.</p>
       </details>
       <details>
         <summary>Can I deduct self-employment tax?</summary>
@@ -140,7 +166,7 @@ Deductible half      = 11,303.64 ÷ 2         = $5,651.82</div>
       </details>
       <details>
         <summary>I also have a W-2 job. Do I still pay it?</summary>
-        <p>Yes, on your freelance profit. But your W-2 wages count towards the $184,500 Social Security limit first, so if your wages are high you may pay little or no Social Security tax on the freelance part. Enter your wages above to see the effect.</p>
+        <p>Yes, on your freelance profit. But your W-2 wages count towards the Social Security limit first ($184,500 for 2026, $192,300 for 2027), so if your wages are high you may pay little or no Social Security tax on the freelance part. Enter your wages above to see the effect.</p>
       </details>
       <details>
         <summary>Does this include state tax?</summary>
@@ -148,5 +174,5 @@ Deductible half      = 11,303.64 ÷ 2         = $5,651.82</div>
       </details>
     </div>
 
-    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener">IRS self-employment tax</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751 (wage base)</a>, <a href="https://www.irs.gov/pub/irs-pdf/f1040es.pdf" rel="noopener">2026 Form 1040-ES</a>, <a href="https://www.irs.gov/publications/p334" rel="noopener">IRS Publication 334 (business income and expenses)</a>.</p>
+    <p class="sources"><strong>Sources (tax year 2026):</strong> <a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener">IRS self-employment tax</a>, <a href="https://www.irs.gov/taxtopics/tc751" rel="noopener">IRS Topic 751 (wage base)</a>, <a href="https://www.irs.gov/pub/irs-pdf/f1040es.pdf" rel="noopener">2026 Form 1040-ES</a>, <a href="https://www.irs.gov/publications/p334" rel="noopener">IRS Publication 334 (business income and expenses)</a>. <strong>2027:</strong> <a href="https://www.irs.gov/pub/irs-pdf/p926.pdf" rel="noopener">2027 Publication 926 (Social Security wage base $192,300)</a>, <a href="https://www.ssa.gov/oact/cola/cbb.html" rel="noopener">SSA contribution and benefit base</a>, <a href="https://www.irs.gov/pub/irs-pdf/i8959.pdf" rel="noopener">Form 8959 instructions (Additional Medicare thresholds not indexed)</a>.</p>
   </div>

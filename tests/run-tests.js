@@ -200,6 +200,45 @@ const US_LIBS = ["data/tax-us.js", "js/us-tax.js"];
   check("US SE with W-2: total", w.total, 6956.15);
   check("US SE with W-2: Additional Medicare", w.additionalMedicare, 381.15);
   check("US SE under $400 net earnings", U.selfEmploymentTax(400, "single").total, 0);
+
+  // Tax year 2027 (tax-us.js nextYear): wage base $192,300 (2027 Pub 926), QBI thresholds (Rev. Proc. 2026-35 §3.28).
+  check("US 2027 wage base", U.figures(2027).selfEmployment.socialSecurityWageBase, 192300);
+  check("US 2027 QBI threshold single", U.figures(2027).qbi.threshold.single, 208300);
+  check("US 2027 QBI threshold MFJ", U.figures(2027).qbi.threshold.mfj, 416600);
+  check("US 2027 QBI threshold MFS", U.figures(2027).qbi.threshold.mfs, 208325);
+  check("US 2027 keeps 12.4% (set in law)", U.figures(2027).selfEmployment.socialSecurityRate * 1000, 124);
+  check("US 2027 keeps 2.9% (set in law)", U.figures(2027).selfEmployment.medicareRate * 1000, 29);
+  check("US 2027 keeps 92.35% (set in law)", U.figures(2027).selfEmployment.netEarningsFactor * 10000, 9235);
+  check("US 2027 Additional Medicare threshold unchanged", U.figures(2027).additionalMedicare.threshold.mfj, 250000);
+  check("US 2027 has no estimated tax dates yet", U.figures(2027).estimatedTax, undefined);
+  check("US no year or other year means 2026", U.figures().year + U.figures(2025).year, 4052);
+  check("US years offered", U.years.join(","), "2026,2027");
+  // $250,000 single in 2027: net 230,875; SS 12.4% × 192,300; Medicare 2.9% × 230,875; Additional 0.9% × 30,875.
+  const h27 = U.selfEmploymentTax(250000, "single", 0, 2027);
+  check("US 2027 250k SS part", h27.socialSecurity, 23845.2);
+  check("US 2027 250k Medicare part", h27.medicare, 6695.38);
+  check("US 2027 250k Additional Medicare", h27.additionalMedicare, 277.88);
+  check("US 2027 250k SE tax", h27.total, 30540.58);
+  check("US 2027 vs 2026 most extra SS (12.4% × 7,800)", h27.socialSecurity - h.se.socialSecurity, 967.2);
+  // W-2 wages $150,000 + $100,000 profit in 2027: SS on 192,300 − 150,000 = 42,300.
+  const w27 = U.selfEmploymentTax(100000, "single", 150000, 2027);
+  check("US 2027 SE with W-2: SS part", w27.socialSecurity, 5245.2);
+  check("US 2027 SE with W-2: total", w27.total, 7923.35);
+  check("US 2027 SE with W-2: Additional Medicare", w27.additionalMedicare, 381.15);
+  // Below both limits the two years give the same SE tax ($80,000: $11,303.64).
+  check("US 2027 80k SE tax same as 2026", U.selfEmploymentTax(80000, "single", 0, 2027).total, 11303.64);
+  // Profit where Social Security stops (wage base ÷ 92.35%), as in the page's table.
+  check("US 2026 profit where SS stops", Math.round(U.figures(2026).selfEmployment.socialSecurityWageBase / 0.9235 * 100) / 100, 199783.43);
+  check("US 2027 profit where SS stops", Math.round(U.figures(2027).selfEmployment.socialSecurityWageBase / 0.9235 * 100) / 100, 208229.56);
+  check("US 2027 most SS tax", U.figures(2027).selfEmployment.socialSecurityWageBase * 0.124, 23845.2);
+  // 2027 full estimate uses 2027 brackets, standard deduction and QBI threshold.
+  const e27 = U.estimate(80000, "single", 2027);
+  check("US 2027 estimate year", e27.year, 2027);
+  check("US 2027 estimate standard deduction", e27.standardDeduction, 16600);
+  check("US 2027 estimate QBI applies", e27.qbiApplies, true);
+  // 80,000 − 5,651.82 = 74,348.18 AGI; − 16,600 = 57,748.18; QBI 20% × 57,748.18 (the smaller) = 11,549.636;
+  // taxable 46,198.544: 10% × 12,800 + 12% × 33,398.544 = 1,280 + 4,007.8253 = 5,287.8253.
+  check("US 2027 estimate income tax 80k", e27.incomeTax, 5287.83);
 }
 {
   const calc = load("us-quarterly-tax", US_LIBS);
@@ -3029,6 +3068,8 @@ async function resumePdfTests() {
   expectAll("US SE $75k", se({ profit: 75000, status: "single", wages: 0 }), { netEarnings: 69262.5, socialSecurity: 8588.55, medicare: 2008.61, total: 10597.16, deductibleHalf: 5298.58 });
   expectAll("US SE $120k", se({ profit: 120000, status: "single", wages: 0 }), { netEarnings: 110820, socialSecurity: 13741.68, medicare: 3213.78, total: 16955.46, deductibleHalf: 8477.73 });
   check("US SE 14.13% of profit", Math.round(se({ profit: 75000, status: "single", wages: 0 }).effective * 10000) / 100, 14.13);
+  expectAll("US SE 2027 Jamie $250k", se({ profit: 250000, status: "single", wages: 0, year: 2027 }), { socialSecurity: 23845.2, medicare: 6695.38, additionalMedicare: 277.88, year: 2027, wageBase: 192300 });
+  check("US SE tool defaults to 2026", se({ profit: 80000, status: "single", wages: 0 }).year, 2026);
 
   // UK self-employed at £25k, £50k, £100k
   const ukse = load("uk-self-employed-tax", UK_LIBS);

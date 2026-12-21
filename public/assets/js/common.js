@@ -365,6 +365,8 @@
       // Only the main figure (the first <span>), not the small words after it, so it fits on a phone.
       var text = (mainResult.firstElementChild || mainResult).textContent.replace(/\s+/g, " ").trim();
       bar.value.textContent = text;
+      // Some headings change with the form (e.g. "for 2027" when the tax year changes), so copy it each time.
+      if (bar.heading) bar.label.textContent = bar.heading.textContent.replace(/\s+/g, " ").trim();
       bar.link.classList.toggle("result-bar-long", text.length > 16); // long values, such as dates, may wrap
     };
 
@@ -415,7 +417,8 @@
     link.href = "#" + panel.id;
     var label = document.createElement("span");
     label.className = "result-bar-label";
-    label.textContent = (panel.querySelector("h2") || {}).textContent || "Result";
+    var heading = panel.querySelector("h2");
+    label.textContent = heading ? heading.textContent : "Result";
     var value = document.createElement("strong");
     link.appendChild(label);
     link.appendChild(value);
@@ -432,7 +435,7 @@
     }, { threshold: 0 });
     observer.observe(form);
     observer.observe(panel);
-    return { link: link, value: value };
+    return { link: link, value: value, label: label, heading: heading };
   }
 
   // Builds table rows from arrays of cells; the row matching `highlight` is marked "yours".

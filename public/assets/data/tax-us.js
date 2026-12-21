@@ -11,11 +11,21 @@
  *   Home office simplified method: https://www.irs.gov/businesses/small-businesses-self-employed/simplified-option-for-home-office-deduction
  *
  *
- * nextYear (tax year 2027 brackets and standard deduction only), checked 2026-11-17 against:
+ * nextYear (tax year 2027), brackets and standard deduction checked 2026-11-17 against:
  *   IRS Rev. Proc. 2026-35, section 3.01 (tables 1 to 4) and 3.15(1) — https://www.irs.gov/pub/irs-drop/rp-26-35.pdf
  *     and https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts
- *   Used only by the tax bracket calculator, so people can look ahead. Every other tool stays on 2026
- *   until the January update, when nextYear's figures move up and the rest of 2027 is added.
+ * Added 2026-12-21:
+ *   Social Security wage base $192,300: 2027 Publication 926 ("For use in 2027", What's New) —
+ *     https://www.irs.gov/pub/irs-pdf/p926.pdf; same figure on SSA's contribution and benefit base page
+ *     (https://www.ssa.gov/oact/cola/cbb.html, blocks automated reading, so confirmed via official search results).
+ *   QBI threshold amounts: Rev. Proc. 2026-35, section 3.28(1).
+ *   Not repeated here because they don't change with the year: the 12.4% and 2.9% self-employment rates and the
+ *   92.35% and $400 rules (set in law; the 6.2% and 1.45% rates confirmed for 2027 in Publication 926), and the
+ *   Additional Medicare Tax thresholds ("not indexed for inflation", Form 8959 instructions —
+ *   https://www.irs.gov/pub/irs-pdf/i8959.pdf). The engine (us-tax.js) takes those from the main block.
+ *   Not yet published, so nothing for 2027 here: estimated tax due dates (2027 Form 1040-ES) and mileage.
+ *   Used by the tax bracket and self-employment tax calculators. Every other tool stays on 2026 until the
+ *   January update, when nextYear's figures move up and the rest of 2027 is added.
  *
  * TO UPDATE (every January, and when the IRS announces mid-year changes): replace the figures below,
  * change `year` and `checked`, then run `node tests/run-tests.js` and fix the examples.
@@ -67,8 +77,8 @@ window.ToolNestTaxUS = {
 
   homeOffice: { simplifiedRatePerSqFt: 5, simplifiedMaxSqFt: 300 },
 
-  // Tax year 2027, from IRS Rev. Proc. 2026-35 (published 5 November 2026). Brackets and standard
-  // deduction only; see the note at the top of this file.
+  // Tax year 2027, from IRS Rev. Proc. 2026-35 (published 5 November 2026) and 2027 Publication 926.
+  // See the note at the top of this file for what is and isn't here.
   nextYear: {
     year: 2027,
     checked: "2026-11-17",
@@ -78,6 +88,8 @@ window.ToolNestTaxUS = {
       mfs: [[12800, 0.10], [52025, 0.12], [109125, 0.22], [208325, 0.24], [264550, 0.32], [396825, 0.35], [Infinity, 0.37]],
       hoh: [[18250, 0.10], [69650, 0.12], [109100, 0.22], [208300, 0.24], [264550, 0.32], [661350, 0.35], [Infinity, 0.37]]
     },
-    standardDeduction: { single: 16600, mfj: 33200, mfs: 16600, hoh: 24925 }
+    standardDeduction: { single: 16600, mfj: 33200, mfs: 16600, hoh: 24925 },
+    selfEmployment: { socialSecurityWageBase: 192300 },
+    qbi: { threshold: { single: 208300, mfj: 416600, mfs: 208325, hoh: 208300 } }
   }
 };
