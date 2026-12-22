@@ -13,6 +13,7 @@
  *      this from 30 September to 5 November 2026 without anyone noticing)
  *      ...and every drop-down changes something (until 22 December 2026 the US take-home calculator
  *      ignored filing status and compound interest ignored how often interest is added)
+ *      ...and formula boxes and tables that scroll sideways can be reached with the keyboard
  *   3. "Copy link to these numbers" opens the same results
  *   4. every embedded calculator works inside another website's page, and normal pages
  *      can't be put in a frame
@@ -276,6 +277,9 @@ async function main() {
       const dead = await deadDropdowns(page, url);
       check(`${url} every drop-down changes something`, dead.length === 0, dead.join(", "));
     }
+    const stuck = await page.evaluate(() => [...document.querySelectorAll(".formula, .table-wrap")]
+      .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.tabIndex !== 0).length);
+    check(`${url} sideways-scrolling boxes work with the keyboard`, stuck === 0, `${stuck} can't be reached`);
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     check(`${url} fits a 390px phone`, width <= 390, `${width}px wide`);
     check(`${url} has no script errors`, errors.length === 0, errors.join(" | "));

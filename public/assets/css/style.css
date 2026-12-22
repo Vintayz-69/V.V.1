@@ -1552,7 +1552,7 @@ a.country .status {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #dbe5ff;
+    color: #fff; /* 4.5:1 on the lighter dark-mode button blue too */
   }
 
   .result-bar strong {
@@ -2933,7 +2933,7 @@ tr.is-yours td {
 
 /* Until the visitor types, the preview shows the example, faded and labelled. */
 .rp-panel.is-example .rp-page {
-  opacity: 0.55;
+  opacity: 0.8; /* the lightest text still has 4.5:1 contrast */
 }
 
 .rp-panel.is-example .rp-sheet:first-child::after {

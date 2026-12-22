@@ -680,8 +680,36 @@
     queue();
   }
 
+  // Formula boxes and tables that are wider than the screen scroll sideways. Keyboard users can
+  // only scroll them if they can reach them with Tab, so they become reachable, but only while
+  // there is something to scroll (LEGAL.md section 3: the page works with the keyboard only).
+  function initScrollFocus() {
+    if (!("ResizeObserver" in window)) return;
+    function headingBefore(el) {
+      for (var e = el; e; e = e.previousElementSibling) if (/^H[1-4]$/.test(e.tagName)) return e.textContent.trim();
+      return "";
+    }
+    function update(el) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        if (el.tabIndex === 0) return;
+        el.tabIndex = 0;
+        el.setAttribute("role", "group");
+        el.setAttribute("aria-label", (headingBefore(el) || (el.classList.contains("formula") ? "Formula" : "Table")) + " (scrolls sideways)");
+      } else if (el.hasAttribute("tabindex")) {
+        ["tabindex", "role", "aria-label"].forEach(function (name) { el.removeAttribute(name); });
+      }
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".formula, .table-wrap"), function (el) {
+      if (el.hasAttribute("tabindex") || el.hasAttribute("role") || el.hasAttribute("aria-label")) return;
+      var watch = new ResizeObserver(function () { update(el); });
+      watch.observe(el);
+      if (el.firstElementChild) watch.observe(el.firstElementChild); // the table inside can grow by itself
+    });
+  }
+
   function onReady() {
     initThemeSwitch();
+    initScrollFocus();
     var yearEl = document.getElementById("footer-year");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
     initNavMenus();
