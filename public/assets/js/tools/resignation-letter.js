@@ -124,8 +124,7 @@
   }
 
   function fileName(name) {
-    var base = trim(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 -]+/g, "").trim().replace(/[\s-]+/g, "-");
-    return (base ? base + "-" : "") + "Resignation-Letter";
+    return R.fileBase(name, "Resignation-Letter");
   }
 
   window.ToolNestCalc = {

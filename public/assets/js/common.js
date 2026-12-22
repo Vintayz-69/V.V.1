@@ -49,9 +49,14 @@
     return "USD";
   }
 
+  // What people type or paste around a number: "1,500", "$1,500", "£1 500", "20%".
+  function cleanNumber(text) {
+    return String(text).replace(/[,\s$£€%]/g, "");
+  }
+
   // Reads a number from an input; returns NaN for blank or non-numeric text.
   function readNumber(input) {
-    var raw = String(input.value).replace(/[,\s]/g, "").trim();
+    var raw = cleanNumber(input.value);
     if (raw === "") return NaN;
     return Number(raw);
   }
@@ -142,7 +147,7 @@
         pairs.push([el.id, el.checked ? "1" : "0"]);
       } else {
         var value = String(el.value);
-        if (isNumberBox(el)) value = value.replace(/[,\s]/g, "");
+        if (isNumberBox(el)) value = cleanNumber(value);
         if (value.length <= SHARE_MAX_VALUE) pairs.push([el.id, value]);
       }
     });

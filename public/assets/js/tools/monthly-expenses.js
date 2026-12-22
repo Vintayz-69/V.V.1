@@ -116,7 +116,7 @@
 
   function convert() {
     if (!convAmount || !convFreq || !convOut) return;
-    var raw = String(convAmount.value).replace(/[,\s]/g, "").trim();
+    var raw = String(convAmount.value).replace(/[,\s$£€]/g, "");
     var n = Number(raw);
     var field = convAmount.closest(".field");
     var ok = raw !== "" && isFinite(n) && n >= 0 && n <= 100000000;

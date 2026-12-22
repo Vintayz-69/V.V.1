@@ -115,6 +115,17 @@
   calculate.lineAmount = lineAmount;
   calculate.readHandover = readHandover;
   calculate.handoverDoc = handoverDoc;
+  // The nearest text the PDF fonts can draw for a letter they don't have: "\u0141ukasz" prints as
+  // "Lukasz", like in our letter makers. null if there's nothing close (emoji, other scripts).
+  var NEAR = { "\u0141": "L", "\u0142": "l", "\u0110": "D", "\u0111": "d", "\u0131": "i", "\u0126": "H", "\u0127": "h", "\u20b9": "Rs ",
+    "\u2212": "-", "\u2010": "-", "\u2011": "-", "\u202f": " ", "\u2009": " ", "\u200b": "", "\u200d": "", "\ufe0f": "" };
+  function nearestLatin(ch) {
+    if (Object.prototype.hasOwnProperty.call(NEAR, ch)) return NEAR[ch];
+    var base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return /^[ -~]+$/.test(base) ? base : null;
+  }
+  calculate.nearestLatin = nearestLatin;
+
   window.ToolNestCalc = calculate;
 
   // If running in Node test sandbox without full DOM, exit early.
@@ -214,6 +225,15 @@
     return moneyIn(state.currency, amount);
   }
 
+  // Reads a typed number the way every calculator does ("1,500" and "$1,500" are both 1500). Text that
+  // isn't a number counts as 0, and the box is marked so the visitor can see why.
+  function numberIn(input) {
+    var n = window.ToolNest.readNumber(input);
+    var ok = isFinite(n);
+    input.setAttribute("aria-invalid", ok || input.value.trim() === "" ? "false" : "true");
+    return ok ? n : 0;
+  }
+
   function readFromForm() {
     state.currency = document.getElementById("inv-currency").value;
     var titleBox = document.getElementById("inv-title");
@@ -227,16 +247,16 @@
     state.invoiceNumber = document.getElementById("inv-number").value;
     state.invoiceDate = document.getElementById("inv-date").value;
     state.dueDate = document.getElementById("inv-due").value;
-    state.discountPct = Number(document.getElementById("inv-discount").value) || 0;
-    state.taxPct = Number(document.getElementById("inv-tax").value) || 0;
+    state.discountPct = numberIn(document.getElementById("inv-discount"));
+    state.taxPct = numberIn(document.getElementById("inv-tax"));
     state.notes = document.getElementById("inv-notes").value;
 
     var rows = document.querySelectorAll(".inv-item-row");
     var items = [];
     rows.forEach(function (row) {
       var desc = row.querySelector(".item-desc").value;
-      var qty = Number(row.querySelector(".item-qty").value) || 0;
-      var rate = Number(row.querySelector(".item-rate").value) || 0;
+      var qty = numberIn(row.querySelector(".item-qty"));
+      var rate = numberIn(row.querySelector(".item-rate"));
       items.push({ desc: desc, qty: qty, rate: rate });
     });
     state.items = items;
@@ -286,8 +306,8 @@
 
     tr.querySelectorAll("input").forEach(function (inp) {
       inp.addEventListener("input", function () {
-        var q = Number(tr.querySelector(".item-qty").value) || 0;
-        var r = Number(tr.querySelector(".item-rate").value) || 0;
+        var q = numberIn(tr.querySelector(".item-qty"));
+        var r = numberIn(tr.querySelector(".item-rate"));
         tr.querySelector(".item-total").textContent = formatMoney(lineAmount(q, r));
         update();
       });
@@ -389,7 +409,7 @@
     var toInvoice = document.getElementById("quote-to-invoice");
     if (toInvoice) {
       var depBox = document.getElementById("quote-deposit");
-      var dep = Number(depBox.value);
+      var dep = window.ToolNest.readNumber(depBox);
       var depOk = depBox.value.trim() !== "" && isFinite(dep) && dep >= 0 && dep <= 100;
       depBox.setAttribute("aria-invalid", depOk ? "false" : "true");
       var base = toInvoice.getAttribute("data-invoice-url");
@@ -422,6 +442,9 @@
     lines.push((KIND === "quote" ? "Total: " : "Total due: ") + formatMoney(r.total));
     var left = exampleLeftovers(state, EXAMPLE);
     if (left.length) lines.push("", "Example details still here: " + left.join(", ") + ".");
+    if (document.querySelector('#inv-discount[aria-invalid="true"], #inv-tax[aria-invalid="true"], .inv-item-row [aria-invalid="true"]')) {
+      lines.push("", "A box marked in red isn't a number, so it counts as 0.");
+    }
     lines.push("", "Press OK to download the PDF, or Cancel to go back and change it.");
     return window.confirm(lines.join("\n"));
   }
@@ -477,6 +500,8 @@
             try { font.encodeText(ch); fontBold.encodeText(ch); okChar[ch] = true; } catch (e) { okChar[ch] = false; }
           }
           if (okChar[ch]) return ch;
+          var near = nearestLatin(ch);
+          if (near !== null) return near;
           replaced = true;
           return "?";
         }).join("");

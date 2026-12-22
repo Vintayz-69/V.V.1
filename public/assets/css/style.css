@@ -5641,6 +5641,9 @@ main .section[hidden],
 }
 
 .pct-card input[aria-invalid="true"],
+.inv-item-row input[aria-invalid="true"],
+#inv-discount[aria-invalid="true"],
+#inv-tax[aria-invalid="true"],
 .wg-row input[aria-invalid="true"] {
   border-color: var(--red-600);
 }

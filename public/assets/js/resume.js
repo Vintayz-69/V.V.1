@@ -467,7 +467,7 @@
 
   // "Jordan Rivera" → "Jordan-Rivera-Resume"
   function fileBase(name, word) {
-    var base = one(name).normalize("NFD").replace(/[̀-ͯ]/g, "")
+    var base = one(clean(one(name))).normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/[^A-Za-z0-9 -]+/g, "").trim().replace(/[\s-]+/g, "-");
     return (base ? base + "-" : "") + word;
   }
@@ -1242,6 +1242,7 @@
     makePdf: makePdf,
     privacyWarnings: privacyWarnings,
     sanitize: sanitize,
+    fileBase: fileBase,
     forCountry: forCountry,
     start: start
   };

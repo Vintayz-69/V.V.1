@@ -146,7 +146,7 @@
   function update() {
     var res = calculate({
       category: catSelect.value,
-      value: valInput.value,
+      value: window.ToolNest.readNumber(valInput), // so "1,500" isn't read as 0
       from: fromSelect.value,
       to: toSelect.value
     });

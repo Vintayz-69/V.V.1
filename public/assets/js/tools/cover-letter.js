@@ -134,8 +134,7 @@
   }
 
   function fileName(name) {
-    var base = trim(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 -]+/g, "").trim().replace(/[\s-]+/g, "-");
-    return (base ? base + "-" : "") + "Cover-Letter";
+    return R.fileBase(name, "Cover-Letter");
   }
 
   window.ToolNestCalc = {

@@ -591,6 +591,10 @@ function loadResume(country) {
 // ---------------- Freelance Invoice Generator (Stage 1 Phase D)
 {
   const calc = load("invoice-generator");
+  // Letters the PDF fonts don't have print as the nearest one, not "?".
+  check("invoice PDF Polish name", Array.from("\u0141ukasz \u017b\u00f3\u0142\u0107").map((c) => calc.nearestLatin(c)).join(""), "Lukasz Zolc");
+  check("invoice PDF rupee sign", calc.nearestLatin("\u20b9"), "Rs ");
+  check("invoice PDF emoji has no near letter", calc.nearestLatin("\u2705"), null);
   // Worked example: Sarah Chen
   expectAll("invoice-generator Sarah Chen", calc({
     items: [

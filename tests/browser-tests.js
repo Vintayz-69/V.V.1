@@ -191,6 +191,20 @@ async function deadDropdowns(page, url) {
   });
 }
 
+// "$1,500" must mean the same as "1500" in a calculator's first number box. The invoice and quote
+// generators read "1,500" as 0 until 22 December 2026.
+async function readsCommas(page, selector) {
+  const box = page.locator(selector).first();
+  if (!(await page.locator(selector).count())) return true;
+  const seen = async (text) => {
+    await box.fill(text);
+    await page.waitForTimeout(60);
+    return page.evaluate(() => document.querySelector("main").innerText);
+  };
+  const plain = await seen("1500");
+  return (await seen("1,500")) === plain && (await seen("$1,500")) === plain;
+}
+
 async function main() {
   let chromium;
   try {
@@ -276,6 +290,13 @@ async function main() {
       await page.waitForTimeout(80);
       const dead = await deadDropdowns(page, url);
       check(`${url} every drop-down changes something`, dead.length === 0, dead.join(", "));
+    }
+    if (await page.$("#calc-form")) {
+      check(`${url} reads "$1,500" as 1500`, await readsCommas(page, '#calc-form input[inputmode="decimal"]:visible'));
+    } else if (await page.$(".item-rate")) {
+      await page.fill(".item-qty", "1");
+      check(`${url} reads "$1,500" as 1500`, await readsCommas(page, ".item-rate"));
+      check(`${url} shows the $1,500 line`, (await page.innerText(".item-total")).includes("1,500.00"));
     }
     const stuck = await page.evaluate(() => [...document.querySelectorAll(".formula, .table-wrap")]
       .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.tabIndex !== 0).length);
