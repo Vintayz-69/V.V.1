@@ -22,5 +22,5 @@ Before making any change, check the matching section of LEGAL.md. In particular:
 - After changing pages, layout or scripts, also run `node tests/browser-tests.js` (opens every page and embedded calculator in Chrome under the real headers; about 2 minutes, or add a word such as `mileage` to test only matching pages).
 - Every tool follows the page template in README section 5 and the tax-tool checklist in LEGAL.md section 6.
 - The Content-Security-Policy in `build.py` blocks inline scripts, inline `style=""` attributes and outside domains. Put scripts in files and styles in `style.css`.
-- Check every page at phone width (390px) as well as desktop. Most visitors are on phones.
+- Check every page at phone widths (390px, 360px and 320px) as well as desktop. Most visitors are on phones.
 - The owner's English is simple and direct. Explain things in plain words.

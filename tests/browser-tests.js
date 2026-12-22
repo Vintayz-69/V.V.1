@@ -8,7 +8,7 @@
  * Needs Playwright (already in Claude Code cloud sessions). Without it, says so and stops.
  * Serves public/ itself with the headers from public/_headers, the way Cloudflare does, so
  * the real Content-Security-Policy and framing rules apply. Checks:
- *   1. every page loads with no script errors and nothing wider than a 390px phone
+ *   1. every page loads with no script errors and nothing wider than a 390px, 360px or 320px phone
  *   2. every calculator's results change when a number is changed (the mileage tools failed
  *      this from 30 September to 5 November 2026 without anyone noticing)
  *      ...and every drop-down changes something (until 22 December 2026 the US take-home calculator
@@ -313,8 +313,20 @@ async function main() {
     const stuck = await page.evaluate(() => [...document.querySelectorAll(".formula, .table-wrap")]
       .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.tabIndex !== 0).length);
     check(`${url} sideways-scrolling boxes work with the keyboard`, stuck === 0, `${stuck} can't be reached`);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    check(`${url} fits a 390px phone`, width <= 390, `${width}px wide`);
+    // Invoice and quote: the example, with a big but ordinary first line, must fit too.
+    if (await page.$("#btn-load-example")) {
+      await page.click("#btn-load-example");
+      await page.evaluate(() => {
+        const boxes = document.querySelector(".inv-items-table tbody tr").querySelectorAll("input");
+        [[1, "160"], [2, "1250"]].forEach(([i, v]) => { boxes[i].value = v; boxes[i].dispatchEvent(new Event("input", { bubbles: true })); });
+      });
+      check(`${url} shows the big line in the preview`, (await page.innerText(".inv-paper")).includes("$200,000.00"));
+    }
+    for (const phone of [390, 360, 320]) {
+      await page.setViewportSize({ width: phone, height: 844 });
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      check(`${url} fits a ${phone}px phone`, width <= phone, `${width}px wide`);
+    }
     check(`${url} has no script errors`, errors.length === 0, errors.join(" | "));
     await page.close();
   }

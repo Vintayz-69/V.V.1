@@ -3103,6 +3103,7 @@ tr.is-yours td {
 }
 
 .search-status {
+  overflow-wrap: anywhere;
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
@@ -4243,15 +4244,35 @@ main .section[hidden],
 }
 
 /* Long emails and addresses wrap instead of pushing the preview off the screen. */
+.inv-paper-header > div,
 .inv-paper-parties > div,
 .inv-paper-table td:first-child,
+.inv-paper-totals .row > span:first-child,
 .inv-paper-notes {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 580px) {
   .inv-paper {
     padding: 24px 16px;
+  }
+}
+
+/* Phones: tighter columns so quantity, rate and total all fit. */
+@media (max-width: 480px) {
+  .inv-paper {
+    padding: 20px 12px;
+  }
+
+  .inv-paper .inv-paper-table th,
+  .inv-paper .inv-paper-table td {
+    padding: 8px 4px;
+    font-size: 0.78rem;
+  }
+
+  .inv-paper-totals {
+    width: 100%;
   }
 }
 
@@ -4279,6 +4300,10 @@ main .section[hidden],
   padding: 8px 10px;
   border-bottom: 1px solid #cbd5e1;
   text-align: left;
+}
+
+.inv-paper-table th.num {
+  text-align: right;
 }
 
 [data-theme="dark"] .inv-paper-table th {
@@ -7869,6 +7894,7 @@ button.sol-slot {
 }
 
 .up-best-line {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 1.1rem;
 }
@@ -8012,7 +8038,8 @@ button.sol-slot {
 }
 
 /* The narrowest phones (320px): PDF tools are in the Tools menu too. */
-@media (max-width: 359px) {
+/* The header needs 372px with the Salary link in it. */
+@media (max-width: 374px) {
   .site-nav .hide-xxs {
     display: none;
   }
