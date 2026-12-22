@@ -234,6 +234,84 @@ module.exports = async function pdfTests(check, expectAll) {
     check("merge two files", (await load(await merge([invoice, invoice]))).getPageCount(), 6);
   }
 
+  // ---------------- Copying pages from files made by real apps (merge, split, delete, extract)
+  {
+    const del = tool("pdf-delete-pages");
+    const split = tool("pdf-split");
+    const merge = tool("pdf-merge");
+    const picture = (doc, name) => doc.context.register(L.PDFRawStream.of(doc.context.obj({ Type: "XObject", Subtype: "Image", Width: 1, Height: 1, ColorSpace: "DeviceGray", BitsPerComponent: 8 }), new TextEncoder().encode(name)));
+    const draw = (doc, page, code) => page.node.set(N.of("Contents"), doc.context.register(doc.context.flateStream(code)));
+
+    // One list of pictures for every page, as FPDF, TCPDF and jsPDF write it. Page 1 draws /P1 and so on.
+    // Page 3 draws its picture through a reusable form that uses the same shared list.
+    const shared = await makePdf(3, {
+      edit(doc) {
+        const ctx = doc.context;
+        const list = ctx.obj({ XObject: { P1: picture(doc, "photo-one"), P2: picture(doc, "photo-two"), P3: picture(doc, "photo-three") } });
+        const listRef = ctx.register(list);
+        const form = ctx.register(ctx.flateStream("q /P#33 Do Q", { Type: "XObject", Subtype: "Form", BBox: [0, 0, 9, 9], Resources: listRef }));
+        list.lookup(N.of("XObject")).set(N.of("Tpl"), form);
+        doc.getPages().forEach((page, i) => {
+          page.node.set(N.of("Resources"), listRef);
+          draw(doc, page, i === 2 ? "q /Tpl Do Q" : `q /P${i + 1} Do Q`);
+        });
+      }
+    });
+    const photos = (doc) => ["one", "two", "three"].filter((n) => streamText(doc).includes("photo-" + n)).join(",");
+    check("shared pictures: deleted page's picture is gone", photos(await load(await del(shared, [2]))), "one,three");
+    check("shared pictures: a drawing keeps only its own picture", photos(await load(await del(shared, [1, 2]))), "three");
+    const parts = await split.splitPdf(shared, [[1, 1], [2, 2], [3, 3]]);
+    check("shared pictures: split files hold their own picture only", (await Promise.all(parts.map((p) => load(p.bytes)))).map(photos).join(" | "), "one | two | three");
+    check("shared pictures: merge keeps them all", photos(await load(await merge([shared, await makePdf(1)]))), "one,two,three");
+    // The list can also sit on the page tree, inherited by every page.
+    const inherited = await makePdf(2, {
+      edit(doc) {
+        doc.catalog.Pages().set(N.of("Resources"), doc.context.obj({ XObject: { P1: picture(doc, "photo-one"), P2: picture(doc, "photo-two") } }));
+        doc.getPages().forEach((page, i) => { page.node.delete(N.of("Resources")); draw(doc, page, `/P${i + 1} Do`); });
+      }
+    });
+    check("shared pictures: inherited list", photos(await load(await del(inherited, [1]))), "two");
+
+    // Form answers saved without being drawn, which readers do themselves when NeedAppearances is set.
+    const undrawn = async (value) => {
+      const doc = await load(await makePdf(2));
+      const field = doc.getForm().createTextField("name");
+      field.addToPage(doc.getPages()[0], { x: 20, y: 50, width: 150, height: 20 });
+      field.acroField.dict.set(N.of("V"), L.PDFHexString.fromText(value));
+      field.acroField.getWidgets().forEach((w) => w.dict.delete(N.of("AP")));
+      return doc.save({ updateFieldAppearances: false });
+    };
+    const answer = (doc) => {
+      const ap = doc.getPages()[0].node.lookup(N.of("Annots")).lookup(0).lookup(N.of("AP"));
+      return ap ? Buffer.from(L.decodePDFRawStream(ap.lookup(N.of("N"))).decode()).toString("latin1").toLowerCase() : "";
+    };
+    check("form answers are drawn when a page is deleted", answer(await load(await del(await undrawn("Maria"), [2]))).includes(hex("Maria")), true);
+    check("form answers are drawn when merging", answer(await load(await merge([await undrawn("Maria"), await makePdf(1)]))).includes(hex("Maria")), true);
+    check("form answers are drawn when splitting", answer(await load((await split.splitPdf(await undrawn("Maria"), [[1, 1], [2, 2]]))[0].bytes)).includes(hex("Maria")), true);
+    check("form answers the fonts can't write don't stop the copy", (await load(await del(await undrawn("\u0915\u0941\u0923\u093e\u0932"), [2]))).getPageCount(), 1);
+
+    // Layers: page 1 uses one that's on and one that's off; page 2 uses another.
+    const layered = await makePdf(2, {
+      edit(doc) {
+        const ctx = doc.context;
+        const layer = (name) => ctx.register(ctx.obj({ Type: "OCG", Name: L.PDFString.of(name) }));
+        const [shown, hidden, other] = ["Shown", "Hidden", "Other"].map(layer);
+        doc.getPages()[0].node.set(N.of("Resources"), ctx.obj({ Properties: { L0: shown, L1: hidden } }));
+        draw(doc, doc.getPages()[0], "/OC /L0 BDC EMC /OC /L1 BDC EMC");
+        doc.getPages()[1].node.set(N.of("Resources"), ctx.obj({ Properties: { L2: other } }));
+        doc.catalog.set(N.of("OCProperties"), ctx.obj({ OCGs: [shown, hidden, other], D: { OFF: [hidden] } }));
+      }
+    });
+    const layers = (doc) => {
+      const oc = doc.catalog.lookup(N.of("OCProperties"));
+      const names = (a) => a.asArray().map((r) => doc.context.lookup(r).lookup(N.of("Name")).asString()).join(",");
+      return oc ? names(oc.lookup(N.of("OCGs"))) + " / off: " + names(oc.lookup(N.of("D")).lookup(N.of("OFF"))) : "none";
+    };
+    check("hidden layers stay hidden, and only used layers are kept", layers(await load(await del(layered, [2]))), "Shown,Hidden / off: Hidden");
+    check("hidden layers stay hidden when merging", layers(await load(await merge([layered, layered]))).split("off: ")[1], "Hidden,Hidden");
+    check("no layers added to a PDF without any", layers(await load(await merge([shared, shared]))), "none");
+  }
+
   // ---------------- Split (page example: 10 pages)
   {
     const S = tool("pdf-split");
@@ -519,6 +597,9 @@ module.exports = async function pdfTests(check, expectAll) {
     // A very tall signature is limited to the page height.
     expectAll("sign placement tall picture", S.placement(200, 100, 0.5, 0.5, 1, 0.5), { width: 50, height: 100, x: 75, y: 0 });
     expectAll("sign date under the signature", S.dateSpot({ x: 10, y: 100, width: 60, height: 20 }, 300), { size: 8, y: 88.8 });
+    // "23 December 2026" at size 8 is about 65 wide: next to the right edge it starts at 200 - 65 - 4 = 131.
+    check("sign date kept on the page", S.dateLeft(170, 65, 200), 131);
+    check("sign date normally lines up with the signature", S.dateLeft(20, 65, 200), 20);
     check("sign date moves above near the bottom", S.dateSpot({ x: 10, y: 2, width: 60, height: 20 }, 300).y, 26.8);
 
     const src = await makePdf(3);
@@ -633,6 +714,18 @@ module.exports = async function pdfTests(check, expectAll) {
       item("Hel", 50, 636, 20), item("lo", 70, 636, 10)
     ]);
     check("pdf text: space, new line, paragraph, joined word", text, "Invoice total\nLine two\n\nNew para\nHello");
+    // A sideways page: the text runs up the page (transform turned 90°), lines are 14 points apart across it.
+    const up = (str, x, y, width) => ({ str, transform: [0, 12, -12, 0, x, y], width, height: 12 });
+    check("pdf text: sideways page reads normally", X.itemsToText([up("Logo", 100, 72, 24), up("2500", 100, 192, 24), up("Website", 114, 72, 40), up("85", 114, 192, 12)]), "Logo 2500\nWebsite 85");
+    check("pdf text: text in another direction starts a new line", X.itemsToText([item("Flat", 50, 700, 20), up("Side", 72, 700, 20)]), "Flat\nSide");
+    const box = (o) => ({ subtype: "Widget", fieldType: "Tx", fieldName: "f", ...o });
+    check("pdf text: form answers", X.formAnswers([
+      box({ alternativeText: "Full name", fieldValue: "Maria" }), box({ fieldName: "pin", fieldValue: "1234", password: true }), box({ fieldName: "empty", fieldValue: "" }),
+      box({ fieldType: "Btn", fieldName: "agree", checkBox: true, fieldValue: "Yes", exportValue: "Yes" }), box({ fieldType: "Btn", fieldName: "news", checkBox: true, fieldValue: "Off", exportValue: "Yes" }),
+      box({ fieldType: "Btn", fieldName: "size", radioButton: true, fieldValue: "L", buttonValue: "S" }), box({ fieldType: "Btn", fieldName: "size", radioButton: true, fieldValue: "L", buttonValue: "L" }),
+      box({ fieldType: "Ch", fieldName: "country", fieldValue: ["UK"] }), { subtype: "Link" }
+    ]), "Form answers:\nFull name: Maria\nagree: ticked\nsize: L\ncountry: UK");
+    check("pdf text: no form", X.formAnswers([]), "");
     check("pdf text: end-of-line marks", X.itemsToText([item("One", 50, 700, 20, { hasEOL: true }), item("Two", 50, 700, 20)]), "One\nTwo");
     check("pdf text: empty page", X.itemsToText([]), "");
     check("pdf text: page headings", X.joinPages([{ number: 1, text: "A" }, { number: 3, text: "B" }], true), "--- Page 1 ---\nA\n\n--- Page 3 ---\nB\n");
@@ -690,6 +783,20 @@ module.exports = async function pdfTests(check, expectAll) {
       o.dict.lookup(N.of("Filter")) === N.of("FlateDecode") && Buffer.from(L.decodePDFRawStream(o).decode()).toString("latin1").startsWith("0 0 m 10 10 l S")), true);
     check("compress removes leftovers", out.context.enumerateIndirectObjects().some(([, o]) => o instanceof L.PDFDict && o.get(N.of("Junk"))), false);
     check("compress smaller file", res.bytes.length < src.length / 3, true);
+    // A JPEG packed a second time (as text), a plain Decode list, and one see-through colour.
+    const odd = await makePdf(1, {
+      edit(doc) {
+        const ctx = doc.context;
+        const photo = fakeJpeg(1700, 2200, 0, false, 60000);
+        const asHex = new TextEncoder().encode(Buffer.from(photo).toString("hex") + ">");
+        const dict = (extra) => ctx.obj({ Type: "XObject", Subtype: "Image", Width: 1700, Height: 2200, ColorSpace: "DeviceRGB", BitsPerComponent: 8, ...extra });
+        [[{ Filter: ["ASCIIHexDecode", "DCTDecode"] }, asHex], [{ Filter: "DCTDecode", Decode: [0, 1, 0, 1, 0, 1] }, photo], [{ Filter: "DCTDecode", Decode: [1, 0, 1, 0, 1, 0] }, photo],
+          [{ Filter: "DCTDecode", Mask: [0, 5, 0, 5, 0, 5] }, photo]].forEach(([extra, bytes]) => doc.getPages()[0].node.newXObject("Im", ctx.register(L.PDFRawStream.of(dict(extra), bytes))));
+      }
+    });
+    const oddSeen = [];
+    const oddOut = await C.compressPdf(odd, "recommended", (job) => { oddSeen.push(job.original[0] === 0xff && job.original[1] === 0xd8 ? "jpeg" : "?"); return { bytes: new Uint8Array(500), width: 10, height: 10, components: 3 }; });
+    check("compress: double-packed and plain pictures shrink; inverted and see-through-colour ones are left", oddSeen.join(",") + " " + oddOut.images, "jpeg,jpeg 2");
     const light = await C.compressPdf(src, "light", (job) => { seen.push("light " + job.kind); return null; });
     check("compress light leaves lossless pictures alone", seen.filter((s) => s === "light raw").length, 0);
     check("compress light still opens", (await load(light.bytes)).getPageCount(), 1);

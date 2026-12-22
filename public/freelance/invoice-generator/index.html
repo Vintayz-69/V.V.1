@@ -22,7 +22,7 @@
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../../assets/js/theme.js?v=d0cb052c"></script>
-<link rel="stylesheet" href="../../assets/css/style.css?v=06776b09">
+<link rel="stylesheet" href="../../assets/css/style.css?v=c7d6e028">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,7 +58,7 @@
       "description": "Make a professional freelance invoice and download it as a PDF, free. No sign-up and no watermark. Your details never leave your device.",
       "inLanguage": "en",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-23",
       "publisher": {
         "@type": "Organization",
         "name": "Vintayz",
@@ -247,8 +247,20 @@
               <input type="text" inputmode="decimal" id="inv-discount" value="0" placeholder="0">
             </div>
             <div class="field">
-              <label for="inv-tax">Tax %<span class="hint">VAT, GST or sales tax</span></label>
+              <label for="inv-tax">Tax %<span class="hint">0 if you don't charge it</span></label>
               <input type="text" inputmode="decimal" id="inv-tax" value="0" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="inv-tax-name">Tax name<span class="hint">Printed on the invoice</span></label>
+              <div class="select-wrap">
+                <select id="inv-tax-name">
+                  <option value="Tax">Tax</option>
+                  <option value="VAT">VAT</option>
+                  <option value="GST">GST</option>
+                  <option value="HST">HST</option>
+                  <option value="Sales tax">Sales tax</option>
+                </select>
+              </div>
             </div>
           </div>
           <p class="inv-check" id="inv-check" role="status" hidden>A box marked in red isn't a number, or isn't a percentage from 0 to 100, so it counts as 0.</p>
@@ -402,7 +414,7 @@ Total Amount Due    = Taxable Amount + Tax</div>
       </details>
       <details>
         <summary>Can I add VAT, GST, or local sales tax?</summary>
-        <p>Yes. Enter the tax rate that applies to your invoice in the Tax % box. The generator applies it after any discount and shows it as a separate line on the PDF. Whether you must charge tax, and at what rate, depends on your country, your registration and your client, so check with your tax authority or an accountant. For Canada and Australia, our <a href="../../ca/gst-hst-calculator/">GST/HST calculator</a> and <a href="../../au/gst-calculator/">GST calculator</a> show the current rates and link to the official sources.</p>
+        <p>Yes. Enter the tax rate that applies to your invoice in the Tax % box and choose the name to print: Tax, VAT, GST, HST or Sales tax. The generator applies it after any discount and shows it as a separate line on the PDF, such as "VAT (20%)". There is one tax line, so it doesn't split two taxes such as GST and PST. Whether you must charge tax, and at what rate, depends on your country, your registration and your client, so check with your tax authority or an accountant. For Canada and Australia, our <a href="../../ca/gst-hst-calculator/">GST/HST calculator</a> and <a href="../../au/gst-calculator/">GST calculator</a> show the current rates and link to the official sources.</p>
       </details>
       <details>
         <summary>What payment terms should freelancers include?</summary>
@@ -444,7 +456,7 @@ Total Amount Due    = Taxable Amount + Tax</div>
     <div class="disclaimer">
       <p><strong>Disclaimer:</strong> results are estimates for planning only and are not tax, legal or financial advice. Rules and rates vary by country, state and personal situation. Check with a qualified accountant before making decisions. <a href="../../disclaimer/">Read the full disclaimer</a>.</p>
     </div>
-    <p class="updated">Last updated: <time datetime="2026-12-15">15 December 2026</time></p>
+    <p class="updated">Last updated: <time datetime="2026-12-23">23 December 2026</time></p>
   </div>
 </div>
 </main>
@@ -525,6 +537,6 @@ Total Amount Due    = Taxable Amount + Tax</div>
 
 <script src="../../assets/js/common.js?v=cb0ffdd1"></script>
 <script src="../../assets/vendor/pdf-lib/pdf-lib.min.js?v=2c328f3f"></script>
-<script src="../../assets/js/tools/invoice-generator.js?v=e1eefb0c"></script>
+<script src="../../assets/js/tools/invoice-generator.js?v=be98cbdd"></script>
 </body>
 </html>

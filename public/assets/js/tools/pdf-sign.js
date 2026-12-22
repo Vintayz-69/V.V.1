@@ -34,6 +34,11 @@
     return { x: spot.x, y: below >= 4 ? below : Math.min(spot.y + spot.height + size * 0.6, viewHeight - size), size: size };
   }
 
+  // Where the date starts, moved left if it would run off the right edge of the page.
+  function dateLeft(x, textWidth, viewWidth) {
+    return Math.max(4, Math.min(x, viewWidth - textWidth - 4));
+  }
+
   /*
    * opts: { png (bytes), aspect, page (1-based), cx, cy, widthShare, dateText (optional) } → bytes
    */
@@ -60,7 +65,7 @@
             text = text.replace(/[^\x20-\x7e]/g, "");
           }
           var d = dateSpot(spot, view.height);
-          var dp = view.toPdf(d.x, d.y);
+          var dp = view.toPdf(dateLeft(d.x, font.widthOfTextAtSize(text, d.size), view.width), d.y);
           page.drawText(text, { x: dp.x, y: dp.y, size: d.size, font: font, color: L.rgb(0.1, 0.1, 0.1), rotate: L.degrees(view.rotation) });
         }
         P.touch(doc);
@@ -69,7 +74,7 @@
     });
   }
 
-  window.ToolNestCalc = { placement: placement, dateSpot: dateSpot, signPdf: signPdf };
+  window.ToolNestCalc = { placement: placement, dateSpot: dateSpot, dateLeft: dateLeft, signPdf: signPdf };
   if (!document.getElementById("pdf-tool")) return;
 
   // ---------------------------------------------------------------- Page
@@ -87,6 +92,7 @@
   var inkColour = function () { return el("sign-colour").value === "blue" ? "#1a3fa6" : "#111111"; };
 
   var view = null; // the PDF opened with pdf.js, for the page preview
+  var pageSize = null; // the shown page's { width, height } in points
   var pos = { cx: 0.72, cy: 0.86 };
   var signature = null; // { png: Uint8Array, dataUrl, aspect }
   var drawing = { strokes: [], active: null };
@@ -268,6 +274,9 @@
     var n = currentPage();
     if (!view || !n) return Promise.resolve();
     return P.drawPage(view, n, pageCanvas, Math.min(stage.clientWidth || 360, 560), 4000000).then(function () {
+      return view.getPage(n);
+    }).then(function (page) {
+      pageSize = page.getViewport({ scale: 1 });
       stage.classList.remove("no-preview");
       placeMarker();
     });
@@ -288,7 +297,23 @@
     marker.style.width = (s.width / vw) * 100 + "%";
     marker.style.height = (s.height / vh) * 100 + "%";
     el("sign-date-preview").hidden = !addDate.checked;
-    el("sign-date-preview").textContent = dateText();
+    if (addDate.checked) placeDate();
+  }
+
+  // The date in the preview, in the same place and size as in the PDF.
+  function placeDate() {
+    var box = el("sign-date-preview");
+    var text = dateText();
+    box.textContent = text;
+    if (!pageSize || !window.PDFLib) return;
+    var L = window.PDFLib;
+    var s = placement(pageSize.width, pageSize.height, pos.cx, pos.cy, Number(sizeInput.value) / 100, signature.aspect);
+    var d = dateSpot(s, pageSize.height);
+    var width = L.StandardFontEmbedder.for(L.StandardFonts.Helvetica).widthOfTextAtSize(text, d.size);
+    var scale = pageCanvas.clientWidth / pageSize.width; // screen pixels in a point
+    box.style.fontSize = d.size * scale + "px";
+    box.style.left = (dateLeft(d.x, width, pageSize.width) - s.x) * scale + "px";
+    box.style.top = (s.y + s.height - d.y - d.size * 0.85) * scale + "px";
   }
 
   function moveTo(e) {
@@ -333,7 +358,10 @@
   }
   sizeInput.addEventListener("input", placeMarker);
   addDate.addEventListener("change", placeMarker);
-  window.addEventListener("resize", function () { if (mode() === "draw") redrawPad(); });
+  window.addEventListener("resize", function () {
+    if (mode() === "draw") redrawPad();
+    placeMarker();
+  });
 
   function dateText() {
     var locale = (navigator.language || "en-GB").toLowerCase().indexOf("en-us") === 0 ? "en-US" : "en-GB";

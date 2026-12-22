@@ -31,7 +31,7 @@
 
   // source: PDF bytes → [{ range, bytes }], one entry per range
   function splitPdf(source, ranges) {
-    return P.openPdf(source).then(function (doc) {
+    return P.openPdf(source).then(P.readyToCopy).then(function (doc) {
       return ranges.reduce(function (chain, range) {
         return chain.then(function (out) {
           var indices = [];

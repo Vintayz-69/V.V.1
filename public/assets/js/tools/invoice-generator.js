@@ -44,6 +44,12 @@
     AUD: "A$"
   };
 
+  // What the tax line is called. Pounds start on VAT and Australian dollars on GST, the names used
+  // there; the rest start on plain "Tax", because the right name depends on the state or province.
+  var TAX_NAMES = ["Tax", "VAT", "GST", "HST", "Sales tax"];
+  function taxNameFor(currency) { return currency === "GBP" ? "VAT" : currency === "AUD" ? "GST" : "Tax"; }
+  function cleanTaxName(name) { return TAX_NAMES.indexOf(name) !== -1 ? name : "Tax"; }
+
   function known(currency) { return Object.prototype.hasOwnProperty.call(CURRENCIES, currency); }
 
   // "$1,500.00", and "-$20.00" for a credit. Rates can show up to 4 decimals, because $0.125 a word
@@ -94,6 +100,8 @@
         next[k] = num(v) >= 0 && num(v) <= 100 ? num(v) : 0;
       } else if (k === "currency") {
         next[k] = known(v) ? v : "USD";
+      } else if (k === "taxName") {
+        next[k] = cleanTaxName(v); // drafts saved before the choice existed said "Tax"
       } else if (k === "invoiceDate" || k === "dueDate") {
         next[k] = !other && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : (other || !(k in parsed) ? blank[k] : "");
       } else if (k === "invoiceNumber" && other) {
@@ -108,7 +116,7 @@
   /*
    * Moving a price from one tool to the next (project pricing → quote → deposit and balance invoices).
    * Only numbers travel, after "#" in the link, which browsers never send to a server (LEGAL.md §2):
-   * #price=3680&deposit=50&part=deposit&currency=USD&tax=0. Names, addresses and notes never go in it.
+   * #price=3680&deposit=50&part=deposit&currency=USD&tax=0&taxname=VAT. Names, addresses and notes never go in it.
    * Returns null if the link doesn't hold a usable price.
    */
   function readHandover(hash) {
@@ -130,6 +138,7 @@
       deposit: deposit,
       part: p.part === "deposit" || p.part === "balance" ? p.part : "full",
       tax: tax,
+      taxName: TAX_NAMES.indexOf(p.taxname) !== -1 ? p.taxname : null,
       currency: known(p.currency) ? p.currency : null
     };
   }
@@ -172,6 +181,7 @@
 
   calculate.exampleLeftovers = exampleLeftovers;
   calculate.moneyIn = moneyIn;
+  calculate.taxNameFor = taxNameFor;
   calculate.qtyText = qtyText;
   calculate.dateWords = dateWords;
   calculate.filledItems = filledItems;
@@ -253,6 +263,7 @@
   var startCurrency = T && T.initialCurrency ? T.initialCurrency() : "USD";
   if (!CURRENCIES[startCurrency]) startCurrency = "USD";
   EXAMPLE.currency = startCurrency;
+  EXAMPLE.taxName = taxNameFor(startCurrency);
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function todayIso(plusDays) {
@@ -266,8 +277,10 @@
 
   // What the page opens with: nothing but today's date and the visitor's currency.
   function blankDoc() {
+    var currency = (state && state.currency) || startCurrency;
     return {
-      currency: (state && state.currency) || startCurrency,
+      currency: currency,
+      taxName: taxNameFor(currency),
       docTitle: "invoice",
       senderName: "", senderEmail: "", senderAddress: "",
       clientName: "", clientEmail: "", clientAddress: "",
@@ -286,9 +299,11 @@
 
   var typed = false; // something on the page came from the visitor, so ask before replacing it
   var dirty = false; // typed since the last draft or PDF, so warn before the page closes
+  var taxPicked = false; // the visitor (or their draft) chose the tax name, so the currency doesn't change it
   function touched() { typed = true; dirty = true; }
-  function replaceDoc(next) {
+  function replaceDoc(next, keepTaxName) {
     state = next;
+    taxPicked = !!keepTaxName;
     typed = false;
     dirty = false;
     populateForm();
@@ -340,6 +355,7 @@
     state.dueDate = document.getElementById("inv-due").value;
     state.discountPct = percentIn(document.getElementById("inv-discount"));
     state.taxPct = percentIn(document.getElementById("inv-tax"));
+    state.taxName = cleanTaxName(document.getElementById("inv-tax-name").value);
     state.notes = document.getElementById("inv-notes").value;
 
     var rows = document.querySelectorAll(".inv-item-row");
@@ -368,6 +384,7 @@
     document.getElementById("inv-due").value = state.dueDate || "";
     document.getElementById("inv-discount").value = state.discountPct || 0;
     document.getElementById("inv-tax").value = state.taxPct || 0;
+    document.getElementById("inv-tax-name").value = cleanTaxName(state.taxName);
     document.getElementById("inv-notes").value = state.notes || "";
 
     var tbody = document.getElementById("inv-items-body");
@@ -479,7 +496,7 @@
     if (r.tax !== 0) {
       taxRow.style.display = "";
       document.getElementById("prev-tax").textContent = formatMoney(r.tax);
-      document.getElementById("prev-tax-label").textContent = "Tax (" + state.taxPct + "%)";
+      document.getElementById("prev-tax-label").textContent = state.taxName + " (" + state.taxPct + "%)";
     } else {
       taxRow.style.display = "none";
     }
@@ -514,7 +531,8 @@
       var base = toInvoice.getAttribute("data-invoice-url");
       var link = function (part) {
         return base + "#price=" + r.taxable + "&deposit=" + (depOk ? dep : 0) + "&part=" + part +
-          "&currency=" + encodeURIComponent(state.currency) + "&tax=" + (Number(state.taxPct) || 0);
+          "&currency=" + encodeURIComponent(state.currency) + "&tax=" + (Number(state.taxPct) || 0) +
+          "&taxname=" + encodeURIComponent(state.taxName);
       };
       var depLink = document.getElementById("quote-deposit-invoice");
       var balLink = document.getElementById("quote-balance-invoice");
@@ -538,7 +556,7 @@
     lines.push((KIND === "quote" ? "Quote date: " : "Invoice date: ") + (dateWords(state.invoiceDate, state.currency) || "none"));
     lines.push((KIND === "quote" ? "Valid until: " : "Due date: ") + (dateWords(state.dueDate, state.currency) || "none set"));
     lines.push("Discount: " + (Number(state.discountPct) || 0) + "%" + (r.discount !== 0 ? " (" + formatMoney(-r.discount) + ")" : ""));
-    lines.push("Tax: " + (Number(state.taxPct) || 0) + "%" + (r.tax !== 0 ? " (" + formatMoney(r.tax) + ")" : ""));
+    lines.push(state.taxName + ": " + (Number(state.taxPct) || 0) + "%" + (r.tax !== 0 ? " (" + formatMoney(r.tax) + ")" : ""));
     lines.push((KIND === "quote" ? "Total: " : "Total due: ") + formatMoney(r.total));
     var left = exampleLeftovers(state, EXAMPLE);
     if (left.length) lines.push("", "Example details still here: " + left.join(", ") + ".");
@@ -742,7 +760,7 @@
         y -= 16;
       }
       if (calcRes.tax !== 0) {
-        text("Tax (" + state.taxPct + "%):", totX, 10, font, subtle);
+        text(state.taxName + " (" + state.taxPct + "%):", totX, 10, font, subtle);
         textRight(formatMoney(calcRes.tax), amountRight, 10, font, textDark);
         y -= 16;
       }
@@ -827,7 +845,7 @@
         return;
       }
       if (typed && !window.confirm("Open this draft? It replaces what's on the page now.")) return;
-      replaceDoc(opened.doc);
+      replaceDoc(opened.doc, true);
       var note = document.getElementById("handover-note");
       note.hidden = !opened.other;
       if (opened.other) {
@@ -855,7 +873,12 @@
   // Browsers can put typed text back after Back or Reload, so read the form again.
   window.addEventListener("pageshow", function () { setTimeout(update, 0); });
 
-  document.querySelectorAll("#inv-currency, #inv-title, #inv-from-name, #inv-from-email, #inv-from-address, #inv-to-name, #inv-to-email, #inv-to-address, #inv-number, #inv-date, #inv-due, #inv-discount, #inv-tax, #inv-notes").forEach(function (inp) {
+  // Runs before the update below, which reads the form.
+  document.getElementById("inv-tax-name").addEventListener("change", function () { taxPicked = true; });
+  document.getElementById("inv-currency").addEventListener("change", function () {
+    if (!taxPicked) document.getElementById("inv-tax-name").value = taxNameFor(this.value);
+  });
+  document.querySelectorAll("#inv-currency, #inv-title, #inv-from-name, #inv-from-email, #inv-from-address, #inv-to-name, #inv-to-email, #inv-to-address, #inv-number, #inv-date, #inv-due, #inv-discount, #inv-tax, #inv-tax-name, #inv-notes").forEach(function (inp) {
     inp.addEventListener("input", update);
     inp.addEventListener("change", update);
   });
@@ -866,6 +889,7 @@
     if (typed && !window.confirm("Load the example? It replaces what you've typed.")) return;
     var example = JSON.parse(JSON.stringify(EXAMPLE));
     example.currency = state.currency;
+    example.taxName = taxNameFor(state.currency);
     replaceDoc(example);
   });
   document.getElementById("btn-clear").addEventListener("click", function () {
@@ -887,6 +911,8 @@
   var handover = readHandover(window.location.hash);
   if (handover) {
     if (handover.currency) state.currency = handover.currency;
+    state.taxName = handover.taxName || taxNameFor(state.currency);
+    taxPicked = !!handover.taxName;
     var filled = handoverDoc(handover, state.currency);
     state.items = filled.items;
     state.notes = filled.notes;

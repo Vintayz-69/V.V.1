@@ -159,6 +159,7 @@
    * pages that are both copied keep working. Anything on a copied page that points at a page
    * that is NOT copied (internal links, form field groups, article threads) is removed first;
    * otherwise the copier would pull the left-out page, and its content, into the new file.
+   * Wait for readyToCopy(src) first, so answers typed into a form still show.
    */
   function copyPagesInto(src, dest, indices) {
     var L = window.PDFLib;
@@ -166,15 +167,20 @@
     var srcPages = src.getPages();
     var keep = new Set(indices.map(function (i) { return srcPages[i].ref; }));
 
-    indices.forEach(function (i) { detachPage(src.context, srcPages[i].node, keep); });
+    indices.forEach(function (i) {
+      detachPage(src.context, srcPages[i].node, keep);
+      if (keep.size < srcPages.length) dropUnusedResources(src.context, srcPages[i].node);
+    });
 
     var copier = L.PDFObjectCopier.for(src.context, dest.context);
-    return indices.map(function (i) {
+    var copied = indices.map(function (i) {
       var ref = copier.copy(srcPages[i].ref);
       var page = L.PDFPage.of(dest.context.lookup(ref), ref, dest);
       dest.addPage(page);
       return page;
     });
+    copyLayers(src, dest, copier);
+    return copied;
 
     function detachPage(ctx, node, keepRefs) {
       node.delete(N.of("B"));
@@ -208,9 +214,199 @@
     }
   }
 
+  // Every name ("/Im1", "/F2") written in a page's or form's drawing instructions, or null if the
+  // instructions can't be read.
+  function namesIn(stream) {
+    var L = window.PDFLib;
+    var bytes;
+    try {
+      bytes = stream instanceof L.PDFRawStream ? L.decodePDFRawStream(stream).decode() : stream.getUnencodedContents();
+    } catch (e) {
+      return null;
+    }
+    var names = new Set();
+    for (var i = 0; i < bytes.length; i++) {
+      if (bytes[i] !== 0x2f) continue;
+      var name = "";
+      // A name ends at a space, a control character or one of ( ) < > [ ] { } / %
+      while (i + 1 < bytes.length && bytes[i + 1] > 0x20 && "()<>[]{}/%".indexOf(String.fromCharCode(bytes[i + 1])) < 0) {
+        name += String.fromCharCode(bytes[++i]);
+      }
+      if (name) names.add(L.PDFName.of(name));
+    }
+    return names;
+  }
+
+  /*
+   * Many apps give every page the same list of pictures and fonts for the whole document. Copying one
+   * page would then copy the pictures of the pages that were left out too, hidden but still in the
+   * file. This gives the page its own list with only what it uses, and does the same for the forms
+   * (reusable drawings) on it. If something can't be read, its list is left as it was.
+   */
+  function dropUnusedResources(ctx, pageNode) {
+    var L = window.PDFLib;
+    var N = L.PDFName;
+    var RESOURCES = N.of("Resources");
+    var KINDS = ["XObject", "Font", "Pattern", "Shading", "Properties", "ExtGState"].map(function (k) { return N.of(k); });
+    var visited = new Set();
+
+    var contents = ctx.lookup(pageNode.get(N.of("Contents")));
+    var streams = contents instanceof L.PDFArray ? contents.asArray().map(function (r) { return ctx.lookup(r); }) : [contents];
+    trim(pageNode, pageNode.getInheritableAttribute(RESOURCES), streams, appearances());
+
+    // How each annotation (a form field or comment) looks.
+    function appearances() {
+      var out = [];
+      var annots = ctx.lookup(pageNode.get(N.of("Annots")));
+      if (!(annots instanceof L.PDFArray)) return out;
+      annots.asArray().forEach(function (a) {
+        var annot = ctx.lookup(a);
+        var ap = annot instanceof L.PDFDict ? ctx.lookup(annot.get(N.of("AP"))) : null;
+        if (ap instanceof L.PDFDict) ap.values().forEach(function (v) { add(ctx.lookup(v)); });
+      });
+      return out;
+      function add(v) {
+        if (v instanceof L.PDFStream) out.push({ dict: v.dict, streams: [v] });
+        else if (v instanceof L.PDFDict) v.values().forEach(function (x) { if (ctx.lookup(x) instanceof L.PDFStream) add(ctx.lookup(x)); });
+      }
+    }
+
+    // Things that draw with a list of their own, or with the page's list if they have none.
+    function drawings(v) {
+      if (v instanceof L.PDFStream) {
+        var isPicture = v.dict.lookup(N.of("Subtype")) === N.of("Image");
+        return isPicture ? [] : [{ dict: v.dict, streams: [v] }];
+      }
+      if (!(v instanceof L.PDFDict)) return [];
+      if (v.lookup(N.of("Subtype")) === N.of("Type3")) {
+        var glyphs = v.lookup(N.of("CharProcs"));
+        return glyphs instanceof L.PDFDict ? [{ dict: v, streams: glyphs.values().map(function (g) { return ctx.lookup(g); }) }] : [];
+      }
+      var mask = v.lookup(N.of("SMask"));
+      var group = mask instanceof L.PDFDict ? mask.lookup(N.of("G")) : null;
+      return group instanceof L.PDFStream ? [{ dict: group.dict, streams: [group] }] : [];
+    }
+
+    function trim(owner, resources, toRead, others) {
+      var list = ctx.lookup(resources);
+      if (!(list instanceof L.PDFDict)) return;
+      var used = new Set();
+      var read = new Set();
+      var own = []; // drawings with a list of their own
+      var queue = toRead.filter(function (s) { return s instanceof L.PDFStream; });
+      (others || []).forEach(meet);
+      while (queue.length) {
+        var stream = queue.pop();
+        if (read.has(stream)) continue;
+        read.add(stream);
+        var names = namesIn(stream);
+        if (!names) return;
+        names.forEach(use);
+      }
+      var mine = list.clone(ctx);
+      KINDS.forEach(function (kind) {
+        var all = list.lookup(kind);
+        if (!(all instanceof L.PDFDict)) return;
+        var kept = all.clone(ctx);
+        all.keys().forEach(function (name) { if (!used.has(name)) kept.delete(name); });
+        mine.set(kind, kept);
+      });
+      owner.set(RESOURCES, mine);
+      own.forEach(function (d) {
+        if (visited.has(d.dict)) return;
+        visited.add(d.dict);
+        trim(d.dict, d.dict.get(RESOURCES), d.streams);
+      });
+
+      function use(name) {
+        if (used.has(name)) return;
+        used.add(name);
+        KINDS.forEach(function (kind) {
+          var all = list.lookup(kind);
+          if (all instanceof L.PDFDict && all.has(name)) drawings(all.lookup(name)).forEach(meet);
+        });
+      }
+      function meet(d) {
+        if (d.dict.get(RESOURCES)) own.push(d);
+        else d.streams.forEach(function (s) { if (s instanceof L.PDFStream) queue.push(s); });
+      }
+    }
+  }
+
+  /*
+   * Layers (used in plans and designs) can be switched off, and the list of which ones are off is kept
+   * outside the pages. Without it, hidden layers would show in the new file, so it's copied for the
+   * layers the copied pages use.
+   */
+  function copyLayers(src, dest, copier) {
+    var L = window.PDFLib;
+    var N = L.PDFName;
+    var from = src.catalog.lookup(N.of("OCProperties"));
+    var layers = from instanceof L.PDFDict ? from.lookup(N.of("OCGs")) : null;
+    if (!(layers instanceof L.PDFArray)) return;
+    var setup = from.lookup(N.of("D"));
+    var listed = function (key) {
+      var a = setup instanceof L.PDFDict ? setup.lookup(N.of(key)) : null;
+      return a instanceof L.PDFArray ? a.asArray() : [];
+    };
+    var startOff = setup instanceof L.PDFDict && setup.lookup(N.of("BaseState")) === N.of("OFF");
+    var on = listed("ON");
+    var off = listed("OFF");
+    layers.asArray().forEach(function (layer) {
+      var copy = copier.traversedObjects.get(layer);
+      if (!copy) return; // not used on the copied pages
+      var to = dest.catalog.lookup(N.of("OCProperties"));
+      if (!to) {
+        to = dest.context.obj({ OCGs: [], D: { Order: [], OFF: [] } });
+        dest.catalog.set(N.of("OCProperties"), to);
+      }
+      to.lookup(N.of("OCGs")).push(copy);
+      to.lookup(N.of("D")).lookup(N.of("Order")).push(copy);
+      if (startOff ? on.indexOf(layer) < 0 : off.indexOf(layer) >= 0) to.lookup(N.of("D")).lookup(N.of("OFF")).push(copy);
+    });
+  }
+
+  /*
+   * Some apps save what was typed into a form without drawing it, and leave that to the PDF reader.
+   * Copied pages are no longer a form, so the answers would vanish; this draws them first. Answers the
+   * PDF's built-in fonts can't write are left as they were. → Promise of the same document
+   */
+  function readyToCopy(doc) {
+    var L = window.PDFLib;
+    var N = L.PDFName;
+    return Promise.resolve().then(function () {
+      if (!doc.catalog.get(N.of("AcroForm"))) return;
+      var form = doc.getForm();
+      var font = null;
+      form.getFields().forEach(function (field) {
+        try {
+          var value = field instanceof L.PDFTextField ? field.getText()
+            : field instanceof L.PDFDropdown || field instanceof L.PDFOptionList ? field.getSelected().join("") : "";
+          if (!value || field.acroField.getWidgets().every(isDrawn)) return;
+          font = font || form.getDefaultFont();
+          field.defaultUpdateAppearances(font);
+        } catch (e) { /* leave this field as it was */ }
+      });
+      if (font) return font.embed();
+    }).catch(function () { /* an unusual form: the pages can still be copied */ }).then(function () { return doc; });
+
+    function isDrawn(widget) {
+      var looks = widget.getAppearances();
+      var stream = looks && looks.normal;
+      if (!(stream instanceof L.PDFStream)) return false;
+      try {
+        var bytes = stream instanceof L.PDFRawStream ? L.decodePDFRawStream(stream).decode() : stream.getUnencodedContents();
+        for (var i = 0; i + 1 < bytes.length; i++) if (bytes[i] === 0x54 && (bytes[i + 1] === 0x6a || bytes[i + 1] === 0x4a)) return true; // Tj or TJ: draws text
+        return false;
+      } catch (e) {
+        return true;
+      }
+    }
+  }
+
   // Makes a new PDF from some pages of `source` (0-based indices, in the order given).
   function pagesToNewPdf(source, indices) {
-    return Promise.all([asDoc(source), createDoc()]).then(function (docs) {
+    return Promise.all([asDoc(source).then(readyToCopy), createDoc()]).then(function (docs) {
       copyPagesInto(docs[0], docs[1], indices);
       return saveDoc(docs[1]);
     });
@@ -1008,6 +1204,7 @@
     createDoc: createDoc,
     saveDoc: saveDoc,
     touch: touch,
+    readyToCopy: readyToCopy,
     copyPagesInto: copyPagesInto,
     pagesToNewPdf: pagesToNewPdf,
     setPageOrder: setPageOrder,

@@ -1465,6 +1465,8 @@ NOV_TOOLS_DAY = "2026-11-17"  # per-word rate and milestone payment calculators
 SEARCH_DAY = "2026-11-02"  # pages closest to page 1 in Search Console: tables and answers for the searches people made
 SHARE_DAY = "2026-11-05"  # "Copy link to these numbers" on calculators; privacy policy updated
 EMBED_DAY = "2026-11-10"  # calculators other websites can embed (/embed/); privacy policy and terms updated
+PDF_FIX_DAY = "2026-12-23"  # PDF tools: forms listed in PDF to text
+TAX_NAME_DAY = "2026-12-23"  # invoice and quote: choose the tax name; privacy policy updated
 REVIEW_DAY = "2026-12-15"  # owner review fixes: cents that add up, blank invoices, rate → quote → invoice links; privacy policy updated
 IMAGE_CHIPS = ["{{icon:lock}} Your pictures never leave your device", "{{icon:check}} Free, no sign-up"]
 IMAGE_LIBS = ["js/pdf-common.js", "js/image-common.js"]  # pdf-common.js gives the drop zone, results panel and ZIP
@@ -1882,7 +1884,7 @@ PAGES = [
          intro="Turn photos, scans and screenshots into a single PDF, one picture per page. JPG, PNG, WebP and GIF all work.",
          chips=PDF_CHIPS,
          related=["pdf-to-jpg", "pdf-merge", "pdf-compress", "image-convert"]),
-    dict(tool="pdf-to-text", src="pdf-to-text.html", script="pdf-to-text.js", libs=PDF_LIBS, updated=MONEY_DAY,
+    dict(tool="pdf-to-text", src="pdf-to-text.html", script="pdf-to-text.js", libs=PDF_LIBS, updated=PDF_FIX_DAY,
          title="PDF to Text Converter, Free and Private | ToolNest by Vintayz",
          description="Copy the text out of a PDF or save it as a .txt file. Free, no sign-up, and your PDF is read in your browser, never uploaded.",
          intro="Copy the words out of a PDF, or save them as a plain text file you can open anywhere.",
@@ -1977,7 +1979,7 @@ PAGES = [
          chips=["{{icon:check}} Free, no sign-up", "{{icon:lock}} Runs in your browser"]),
 
     # Invoice Generator
-    dict(tool="invoice-generator", src="invoice-generator.html", updated=REVIEW_DAY, script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"],
+    dict(tool="invoice-generator", src="invoice-generator.html", updated=TAX_NAME_DAY, script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"],
          title="Freelance Invoice Generator, Free PDF | ToolNest by Vintayz",
          description="Make a professional freelance invoice and download it as a PDF, free. No sign-up and no watermark. Your details never leave your device.",
          intro="Generate clean, professional invoices and download them as PDFs. Runs completely in your browser with zero server uploads.",
@@ -2025,7 +2027,7 @@ PAGES = [
          intro="Calculate payment gateway processing fees, see your net payout, and find the gross-up amount to charge to cover transaction fees.",
          chips=[CURRENCY_CHIP] + TOOL_CHIPS,
          related=["profit-margin", "invoice-generator", "project-pricing"]),
-    dict(tool="quote-generator", src="quote-generator.html", script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"], updated=REVIEW_DAY,
+    dict(tool="quote-generator", src="quote-generator.html", script="invoice-generator.js", libs=["vendor/pdf-lib/pdf-lib.min.js"], updated=TAX_NAME_DAY,
          title="Quote and Estimate Generator, Free PDF | ToolNest by Vintayz",
          description="Make a professional quote or estimate for a client and download it as a PDF, free. No sign-up, no watermark, and your details never leave your device.",
          intro="Make a clear quote or estimate for a client, with line items, tax and terms, and download it as a PDF.",
@@ -2681,7 +2683,7 @@ PAGES = [
     dict(path="contact/", src="contact.html", updated=CONTENT_DAY, kind="legal",
          title="Contact ToolNest by Vintayz", h1="Contact Us",
          description="Get in touch with ToolNest to report a mistake, suggest a new calculator or ask a question."),
-    dict(path="privacy-policy/", src="privacy-policy.html", kind="legal", updated=REVIEW_DAY,
+    dict(path="privacy-policy/", src="privacy-policy.html", kind="legal", updated=TAX_NAME_DAY,
          title="Privacy Policy | ToolNest by Vintayz", h1="Privacy Policy",
          description="How ToolNest handles personal information, cookies and analytics, and your privacy rights in the UK, the US and India."),
     dict(path="terms/", src="terms.html", kind="legal", updated=EMBED_DAY,

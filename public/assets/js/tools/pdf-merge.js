@@ -7,7 +7,7 @@
 
   // sources: PDF files as bytes, in order → bytes of one PDF with every page
   function mergePdfs(sources) {
-    return Promise.all(sources.map(P.openPdf)).then(function (docs) {
+    return Promise.all(sources.map(function (s) { return P.openPdf(s).then(P.readyToCopy); })).then(function (docs) {
       return P.createDoc().then(function (out) {
         docs.forEach(function (doc) { P.copyPagesInto(doc, out, doc.getPageIndices()); });
         return P.saveDoc(out);

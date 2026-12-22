@@ -11,20 +11,28 @@
    * where transform[4] and transform[5] are the item's x and y on the page. A new line starts when
    * the text moves up or down by more than half a line; a blank line when it jumps more than about
    * two lines (a new paragraph). A space is added where there's a visible gap between two pieces.
+   * All of this is measured along the direction the text runs in, so sideways pages read normally.
    */
   function itemsToText(items) {
     var out = "";
     var lastY = null;
     var lastEnd = null;
     var lastSize = 0;
+    var lastTurn = 0;
     items.forEach(function (it) {
       var str = it.str || "";
       var t = it.transform || [1, 0, 0, 1, 0, 0];
-      var x = t[4];
-      var y = t[5];
-      var size = Math.abs(it.height || t[3] || lastSize || 10) || 10;
+      var reach = Math.sqrt(t[0] * t[0] + t[1] * t[1]);
+      var ux = reach ? t[0] / reach : 1; // the direction of the text: (1, 0) is left to right
+      var uy = reach ? t[1] / reach : 0;
+      var x = t[4] * ux + t[5] * uy;
+      var y = t[5] * ux - t[4] * uy;
+      var turn = Math.round((Math.atan2(uy, ux) * 180) / Math.PI);
+      var size = Math.abs(it.height || Math.sqrt(t[2] * t[2] + t[3] * t[3]) || lastSize || 10) || 10;
       if (str) {
-        if (lastY !== null && Math.abs(y - lastY) > Math.max(size, lastSize) * 0.5) {
+        if (lastY !== null && turn !== lastTurn) {
+          if (!/\n$/.test(out)) out += "\n";
+        } else if (lastY !== null && Math.abs(y - lastY) > Math.max(size, lastSize) * 0.5) {
           if (!/\n$/.test(out)) out += "\n";
           if (Math.abs(y - lastY) > Math.max(size, lastSize) * 2.2 && !/\n\n$/.test(out)) out += "\n";
         } else if (lastEnd !== null && x - lastEnd > size * 0.15 && out && !/[\s]$/.test(out) && !/^\s/.test(str)) {
@@ -34,6 +42,7 @@
         lastY = y;
         lastEnd = x + (it.width || 0);
         lastSize = size;
+        lastTurn = turn;
       }
       if (it.hasEOL) {
         if (!/\n$/.test(out)) out += "\n";
@@ -41,6 +50,26 @@
       }
     });
     return out.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  /*
+   * What was typed or ticked in a fillable form, one per line ("Full name: Maria"). It's stored apart
+   * from the page's own text. boxes: pdf.js annotations. Hidden boxes and passwords are left out.
+   */
+  function formAnswers(boxes) {
+    var lines = [];
+    (boxes || []).forEach(function (b) {
+      if (b.subtype !== "Widget" || b.password || (b.annotationFlags & 2)) return;
+      var value = b.fieldValue;
+      if (Array.isArray(value)) value = value.join(", ");
+      if (b.checkBox) value = value && value !== "Off" && value === b.exportValue ? "ticked" : "";
+      else if (b.radioButton) value = value && value === b.buttonValue ? value : "";
+      else if (b.fieldType !== "Tx" && b.fieldType !== "Ch") return;
+      value = String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim();
+      var line = (b.alternativeText || b.fieldName || "Answer") + ": " + value;
+      if (value && lines.indexOf(line) < 0) lines.push(line);
+    });
+    return lines.length ? "Form answers:\n" + lines.join("\n") : "";
   }
 
   // pages: [{ number, text }] → one text file. withHeadings adds "--- Page 3 ---" lines.
@@ -60,8 +89,8 @@
         chain = chain.then(function () {
           if (onProgress) onProgress(i + 1, list.length);
           return pdf.getPage(n).then(function (page) {
-            return page.getTextContent().then(function (content) {
-              out.push({ number: n, text: itemsToText(content.items) });
+            return Promise.all([page.getTextContent(), page.getAnnotations()]).then(function (got) {
+              out.push({ number: n, text: [itemsToText(got[0].items), formAnswers(got[1])].filter(Boolean).join("\n\n") });
               page.cleanup();
             });
           });
@@ -77,7 +106,7 @@
     });
   }
 
-  window.ToolNestCalc = { itemsToText: itemsToText, joinPages: joinPages };
+  window.ToolNestCalc = { itemsToText: itemsToText, formAnswers: formAnswers, joinPages: joinPages };
   if (!document.getElementById("pdf-tool")) return;
 
   var runBtn = document.getElementById("pdf-run");

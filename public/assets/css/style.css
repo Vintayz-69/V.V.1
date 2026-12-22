@@ -2076,6 +2076,7 @@ tr.is-yours td {
 /* Lists of files (merge, pictures to PDF) */
 .file-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long file names never widen the page */
   gap: 10px;
   margin: 0;
   padding: 0;
@@ -2140,12 +2141,14 @@ tr.is-yours td {
 }
 
 .file-name {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: 0.95rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.35;
 }
 
 .file-meta {
@@ -2159,6 +2162,15 @@ tr.is-yours td {
   display: flex;
   gap: 4px;
 }
+
+/* Phones: the buttons go under the file name, so the name can be read. */
+@media (max-width: 480px) {
+  .file-item { flex-wrap: wrap; gap: 6px 14px; }
+  .file-info { flex-basis: calc(100% - 66px); }
+  .file-actions { flex-basis: 100%; justify-content: flex-end; }
+}
+
+.file-list + .work-note { margin-top: 10px; }
 
 .icon-btn {
   display: grid;
@@ -4170,8 +4182,15 @@ main .section[hidden],
 
 .inv-totals-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 14px;
+  align-items: end;
+}
+
+/* Phones: discount on its own line, then the tax rate next to its name. */
+@media (max-width: 580px) {
+  .inv-totals-grid { grid-template-columns: 1fr 1fr; }
+  .inv-totals-grid > .field:first-child { grid-column: 1 / -1; }
 }
 
 /* Side-by-side boxes start at the same height. */
@@ -4997,8 +5016,7 @@ main .section[hidden],
   position: absolute;
   left: 0;
   top: 100%;
-  margin-top: 2px;
-  font: 11px/1.2 Helvetica, Arial, sans-serif;
+  font: 11px/1 Helvetica, Arial, sans-serif;
   color: #1a1a1a;
   white-space: nowrap;
 }

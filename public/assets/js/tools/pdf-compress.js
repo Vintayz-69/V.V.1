@@ -68,7 +68,7 @@
       return jobs.reduce(function (chain, job) {
         return chain.then(function () {
           return new Promise(function (resolve) { resolve(encode(job)); }).then(function (out) {
-            var limit = job.kind === "jpeg" ? job.original.length * 0.9 : job.original.length * 0.5;
+            var limit = job.kind === "jpeg" ? job.stored * 0.9 : job.stored * 0.5;
             if (out && out.bytes && out.bytes.length < limit) {
               ctx.assign(job.ref, L.PDFRawStream.of(newImageDict(job, out), out.bytes));
               changed++;
@@ -93,33 +93,55 @@
       function imageJob(stream) {
         var d = stream.dict;
         if (d.lookup(N.of("Subtype")) !== N.of("Image")) return null;
-        if (d.lookup(N.of("ImageMask")) === L.PDFBool.True || d.get(N.of("Decode"))) return null;
+        if (d.lookup(N.of("ImageMask")) === L.PDFBool.True || !plainDecode(d.lookup(N.of("Decode")))) return null;
+        // One exact colour made see-through: re-saving as JPEG would change that colour.
+        if (d.lookup(N.of("Mask")) instanceof L.PDFArray) return null;
         var width = num(d.lookup(N.of("Width")));
         var height = num(d.lookup(N.of("Height")));
         if (!width || !height || stream.contents.length < MIN_IMAGE_BYTES) return null;
-        var comps = channels(d.lookup(N.of("ColorSpace")));
+        var space = d.lookup(N.of("ColorSpace"));
+        var comps = channels(space);
         if (!comps) return null;
-        var filter = d.lookup(N.of("Filter"));
-        if (filter instanceof L.PDFArray && filter.size() === 1) filter = filter.lookup(0);
+        // How the picture is packed. Some apps pack a JPEG a second time, as text or with Flate.
+        var filters = d.lookup(N.of("Filter"));
+        filters = filters instanceof L.PDFArray ? filters.asArray().map(function (f) { return ctx.lookup(f); }) : [filters];
+        var filter = filters[filters.length - 1];
         // Images with a transparency mask keep their size: the mask is matched to it.
         var hasMask = !!(d.get(N.of("SMask")) || d.get(N.of("Mask")));
         var size = hasMask ? { width: width, height: height } : targetSize(width, height, opts.maxSide);
         var job = {
-          width: width, height: height, components: comps, original: stream.contents,
+          width: width, height: height, components: comps, original: stream.contents, stored: stream.contents.length,
           targetWidth: size.width, targetHeight: size.height, quality: opts.quality, dict: d
         };
         if (filter === N.of("DCTDecode")) {
-          var info = P.jpegInfo(stream.contents);
+          if (filters.length > 1) job.original = unpack(stream, filters.slice(0, -1));
+          var info = job.original && P.jpegInfo(job.original);
           if (!info || info.components !== comps) return null;
           job.kind = "jpeg";
+          job.keepSpace = comps === 3 && space instanceof L.PDFArray && !hasProfile(job.original);
           return job;
         }
         if (filter === N.of("FlateDecode") && opts.rawToJpeg && num(d.lookup(N.of("BitsPerComponent"))) === 8) {
           job.kind = "raw";
+          job.keepSpace = comps === 3 && space instanceof L.PDFArray;
           job.pixels = function () { return rawPixels(stream, width, height, comps); };
           return job;
         }
         return null;
+      }
+
+      // Undoes the outer packing of a picture → the bytes inside, or null.
+      function unpack(stream, filters) {
+        try {
+          return L.decodePDFRawStream(L.PDFRawStream.of(ctx.obj({ Filter: filters }), stream.contents)).decode();
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // True if the colours are used as they are: no Decode list, or one that says "0 to 1" throughout.
+      function plainDecode(list) {
+        return !list || (list instanceof L.PDFArray && list.asArray().every(function (v, i) { return num(ctx.lookup(v)) === i % 2; }));
       }
 
       function channels(cs) {
@@ -135,9 +157,10 @@
 
       function newImageDict(job, out) {
         var d = job.dict.clone(ctx);
-        ["Filter", "DecodeParms", "Length", "ColorSpace", "BitsPerComponent", "Width", "Height"].forEach(function (k) { d.delete(N.of(k)); });
+        ["Filter", "DecodeParms", "Length", "Decode", "BitsPerComponent", "Width", "Height"].forEach(function (k) { d.delete(N.of(k)); });
         d.set(N.of("Filter"), N.of("DCTDecode"));
-        d.set(N.of("ColorSpace"), N.of(out.components === 1 ? "DeviceGray" : "DeviceRGB"));
+        // The colour profile stays, unless the browser already used the one inside the picture.
+        if (!job.keepSpace) d.set(N.of("ColorSpace"), N.of(out.components === 1 ? "DeviceGray" : "DeviceRGB"));
         d.set(N.of("BitsPerComponent"), ctx.obj(8));
         d.set(N.of("Width"), ctx.obj(out.width));
         d.set(N.of("Height"), ctx.obj(out.height));
@@ -154,7 +177,7 @@
     function rawPixels(stream, width, height, comps) {
       var data = L.decodePDFRawStream(stream).decode();
       var parms = stream.dict.lookup(N.of("DecodeParms"));
-      if (parms instanceof L.PDFArray) parms = parms.lookup(0);
+      if (parms instanceof L.PDFArray) parms = parms.lookup(parms.size() - 1);
       var predictor = parms instanceof L.PDFDict ? num(parms.lookup(N.of("Predictor"))) : 1;
       if (predictor >= 10) data = unfilterPng(data, width * comps, comps, height);
       else if (predictor > 1) return null;
@@ -241,6 +264,16 @@
       }
     }
     return out;
+  }
+
+  // Does a JPEG carry a colour profile of its own (an APP2 "ICC_PROFILE" block)?
+  function hasProfile(bytes) {
+    var pos = 2;
+    while (pos + 16 <= bytes.length && bytes[pos] === 0xff && bytes[pos + 1] !== 0xda) {
+      if (bytes[pos + 1] === 0xe2 && String.fromCharCode.apply(null, bytes.subarray(pos + 4, pos + 15)) === "ICC_PROFILE") return true;
+      pos += 2 + ((bytes[pos + 2] << 8) | bytes[pos + 3]);
+    }
+    return false;
   }
 
   function deflate(bytes) {

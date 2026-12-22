@@ -22,7 +22,7 @@
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../../assets/js/theme.js?v=d0cb052c"></script>
-<link rel="stylesheet" href="../../assets/css/style.css?v=06776b09">
+<link rel="stylesheet" href="../../assets/css/style.css?v=c7d6e028">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -58,7 +58,7 @@
       "description": "Make a professional quote or estimate for a client and download it as a PDF, free. No sign-up, no watermark, and your details never leave your device.",
       "inLanguage": "en",
       "isAccessibleForFree": true,
-      "dateModified": "2026-12-15",
+      "dateModified": "2026-12-23",
       "publisher": {
         "@type": "Organization",
         "name": "Vintayz",
@@ -237,8 +237,20 @@
               <input type="text" inputmode="decimal" id="inv-discount" value="0" placeholder="0">
             </div>
             <div class="field">
-              <label for="inv-tax">Tax %<span class="hint">VAT, GST or sales tax</span></label>
+              <label for="inv-tax">Tax %<span class="hint">0 if you don't charge it</span></label>
               <input type="text" inputmode="decimal" id="inv-tax" value="0" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="inv-tax-name">Tax name<span class="hint">Printed on the quote</span></label>
+              <div class="select-wrap">
+                <select id="inv-tax-name">
+                  <option value="Tax">Tax</option>
+                  <option value="VAT">VAT</option>
+                  <option value="GST">GST</option>
+                  <option value="HST">HST</option>
+                  <option value="Sales tax">Sales tax</option>
+                </select>
+              </div>
             </div>
           </div>
           <p class="inv-check" id="inv-check" role="status" hidden>A box marked in red isn't a number, or isn't a percentage from 0 to 100, so it counts as 0.</p>
@@ -255,7 +267,7 @@
             <a class="btn btn-sm" id="quote-balance-invoice" target="_blank" rel="noopener" href="../../freelance/invoice-generator/">Invoice the balance</a>
           </div>
           <p class="inv-help" id="quote-invoice-note" hidden>Add a price above, and a deposit from 0 to 100%, to make the invoices.</p>
-          <p class="inv-help">The deposit is rounded to the cent and the balance is the rest, so the two invoices add up to the quote (before tax). Each invoice opens in a new tab, so your quote stays here. Only the amounts, currency and tax rate go to the invoice page. To carry the names, line items and notes over as well, use <em>Save draft</em> here and <em>Open draft</em> on the invoice page.</p>
+          <p class="inv-help">The deposit is rounded to the cent and the balance is the rest, so the two invoices add up to the quote (before tax). Each invoice opens in a new tab, so your quote stays here. Only the amounts, currency, tax rate and tax name go to the invoice page. To carry the names, line items and notes over as well, use <em>Save draft</em> here and <em>Open draft</em> on the invoice page.</p>
         </div>
 
         <div class="inv-card">
@@ -388,7 +400,7 @@ Total        = subtotal − discount + tax</div>
       </details>
       <details>
         <summary>Should I add VAT, GST or sales tax?</summary>
-        <p>Only if you're registered for it, or the law says you must charge it. Our <a href="../../uk/vat-calculator/">UK VAT calculator</a>, <a href="../../ca/gst-hst-calculator/">Canadian GST/HST calculator</a> and <a href="../../au/gst-calculator/">Australian GST calculator</a> explain the rules and rates.</p>
+        <p>Only if you're registered for it, or the law says you must charge it. If you do, enter the rate and choose the name to print, such as "VAT (20%)". Our <a href="../../uk/vat-calculator/">UK VAT calculator</a>, <a href="../../ca/gst-hst-calculator/">Canadian GST/HST calculator</a> and <a href="../../au/gst-calculator/">Australian GST calculator</a> explain the rules and rates.</p>
       </details>
       <details>
         <summary>How do I work out what to charge?</summary>
@@ -432,7 +444,7 @@ Total        = subtotal − discount + tax</div>
     <div class="disclaimer">
       <p><strong>Disclaimer:</strong> results are estimates for planning only and are not tax, legal or financial advice. Rules and rates vary by country, state and personal situation. Check with a qualified accountant before making decisions. <a href="../../disclaimer/">Read the full disclaimer</a>.</p>
     </div>
-    <p class="updated">Last updated: <time datetime="2026-12-15">15 December 2026</time></p>
+    <p class="updated">Last updated: <time datetime="2026-12-23">23 December 2026</time></p>
   </div>
 </div>
 </main>
@@ -513,6 +525,6 @@ Total        = subtotal − discount + tax</div>
 
 <script src="../../assets/js/common.js?v=cb0ffdd1"></script>
 <script src="../../assets/vendor/pdf-lib/pdf-lib.min.js?v=2c328f3f"></script>
-<script src="../../assets/js/tools/invoice-generator.js?v=e1eefb0c"></script>
+<script src="../../assets/js/tools/invoice-generator.js?v=be98cbdd"></script>
 </body>
 </html>

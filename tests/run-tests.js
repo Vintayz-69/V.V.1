@@ -3962,6 +3962,14 @@ async function resumePdfTests() {
   check("draft reopens with its number and dates", [sameKind.doc.invoiceNumber, sameKind.doc.invoiceDate, sameKind.doc.dueDate, sameKind.doc.notes, sameKind.other].join("|"), "QUO-7|2026-11-01|2026-12-01||false");
   const asInvoice = inv.cleanDraft(saved, blankDoc, "invoice");
   check("quote draft as an invoice keeps the client, not the number or dates", [asInvoice.doc.clientName, asInvoice.doc.items[0].rate, asInvoice.doc.invoiceNumber, asInvoice.doc.invoiceDate, asInvoice.doc.dueDate, asInvoice.other].join("|"), "Harbour Coffee|900||2026-12-22||true");
+  // The name on the tax line
+  check("tax name starts on VAT for pounds, GST for Australian dollars, Tax for the rest", ["GBP", "AUD", "CAD", "USD"].map(inv.taxNameFor).join("|"), "VAT|GST|Tax|Tax");
+  const withName = (taxName) => inv.cleanDraft({ clientName: "X", items: [], taxName }, { ...blankDoc, taxName: "VAT" }, "invoice").doc.taxName;
+  check("draft keeps its tax name", withName("Sales tax"), "Sales tax");
+  check("draft from before tax names still says Tax", withName(undefined), "Tax");
+  check("draft with an odd tax name says Tax", withName("<b>x</b>"), "Tax");
+  check("handover carries the tax name", inv.readHandover("#price=10&taxname=Sales%20tax").taxName, "Sales tax");
+  check("handover ignores an odd tax name", inv.readHandover("#price=10&taxname=Hello").taxName, null);
   check("another file isn't a draft", inv.cleanDraft({ name: "Hannah", jobs: [] }, blankDoc, "invoice"), null);
   check("a list isn't a draft", inv.cleanDraft([1, 2], blankDoc, "invoice"), null);
   check("damaged draft lines are cleaned", JSON.stringify(inv.cleanDraft({ clientName: "X", items: [null, { desc: 5, qty: "2", rate: "abc" }], taxPct: 500 }, blankDoc, "invoice").doc.items), '[{"desc":"5","qty":2,"rate":0}]');

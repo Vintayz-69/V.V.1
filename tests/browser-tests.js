@@ -322,6 +322,13 @@ async function main() {
       });
       check(`${url} shows the big line in the preview`, (await page.innerText(".inv-paper")).includes("$200,000.00"));
       check(`${url} description box is wide enough on a phone`, (await page.locator(".item-desc").first().boundingBox()).width > 220);
+      await page.fill("#inv-tax", "20");
+      await page.selectOption("#inv-currency", "GBP");
+      check(`${url} calls the tax VAT for pounds`, (await page.innerText("#prev-tax-label")) === "VAT (20%)");
+      await page.selectOption("#inv-tax-name", "Sales tax");
+      await page.selectOption("#inv-currency", "AUD");
+      check(`${url} keeps the tax name the visitor chose`, (await page.innerText("#prev-tax-label")) === "Sales tax (20%)");
+      await page.selectOption("#inv-currency", "USD");
       // Work is never replaced without asking (dialogs are dismissed here, which means Cancel).
       await page.fill("#inv-to-name", "My real client");
       await page.click("#btn-load-example");
@@ -332,6 +339,16 @@ async function main() {
       check(`${url} keeps typed work when the wrong file is opened`, (await page.inputValue("#inv-to-name")) === "My real client");
       await page.fill("#inv-discount", "-10");
       check(`${url} marks a discount outside 0 to 100%`, await page.isVisible("#inv-check") && !(await page.isVisible("#prev-discount-row")));
+    }
+    // PDF tools that list files: a long file name must not widen the page.
+    if (await page.$("#pdf-tool #file-list")) {
+      await page.evaluate(() => {
+        document.getElementById("pdf-work").hidden = false;
+        document.getElementById("file-list").innerHTML = '<li class="file-item"><div class="file-thumb"></div><div class="file-info"><span class="file-name">' +
+          "Statement_for_a_very_long_client_name_".repeat(4) + '.pdf</span></div><div class="file-actions"><button class="icon-btn"></button><button class="icon-btn"></button><button class="icon-btn"></button></div></li>';
+      });
+      await page.setViewportSize({ width: 320, height: 844 });
+      check(`${url} leaves room for file names on a phone`, (await page.locator(".file-name").boundingBox()).width > 120);
     }
     for (const phone of [390, 360, 320]) {
       await page.setViewportSize({ width: phone, height: 844 });
