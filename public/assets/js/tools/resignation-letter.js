@@ -221,6 +221,11 @@
       el("rl-name").focus();
       return;
     }
+    if (R.nameProblem(data.name)) {
+      say(R.nameProblem(data.name), true);
+      el("rl-name").focus();
+      return;
+    }
     var btn = el("rl-pdf");
     btn.disabled = true;
     say("Making your PDF…");

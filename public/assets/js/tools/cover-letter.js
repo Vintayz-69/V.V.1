@@ -219,6 +219,11 @@
       say("Add your name and at least one paragraph first.", true);
       return;
     }
+    if (R.nameProblem(data.name)) {
+      say(R.nameProblem(data.name), true);
+      el("cl-name").focus();
+      return;
+    }
     var btn = el("cl-pdf");
     btn.disabled = true;
     say("Making your PDF…");

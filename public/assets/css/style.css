@@ -2716,6 +2716,7 @@ tr.is-yours td {
 
 .rf-entries {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long job title must not stretch the page on phones */
   gap: 12px;
 }
 
@@ -2724,6 +2725,7 @@ tr.is-yours td {
 }
 
 .rf-entry {
+  min-width: 0;
   padding: 14px 16px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -2875,6 +2877,7 @@ tr.is-yours td {
 }
 
 .rp-status {
+  overflow-wrap: anywhere; /* long file names */
   margin: 0;
   font-size: 0.88rem;
   color: #cbd5e1;

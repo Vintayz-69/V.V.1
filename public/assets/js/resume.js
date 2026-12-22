@@ -49,6 +49,13 @@
     return out.replace(/ {2,}/g, " ").trim();
   }
 
+  // A name written only in letters the PDF fonts don't have (for example Hindi or Chinese) would
+  // vanish from the page. Returns what to tell the visitor, or "" if the name can be shown.
+  function nameProblem(name) {
+    if (!String(name || "").trim() || /[A-Za-z0-9\u00c0-\u00ff]/.test(clean(name))) return "";
+    return "The PDF can't show your name, because its fonts only cover English and Western European letters. Type your name in English letters, then download again.";
+  }
+
   function cleanDeep(value, dropped) {
     if (typeof value === "string") return clean(value, dropped);
     if (Array.isArray(value)) return value.map(function (v) { return cleanDeep(v, dropped); });
@@ -343,8 +350,15 @@
         } else if (it.type === "entry") {
           var start = rows.length;
           var dateW = it.date ? measure(it.date, "regular", z.body) : 0;
+          // Dates sit to the right of the title. Long ones ("Part-time from September 2019 …") would
+          // leave no room for the title, so they get their own line under it.
+          var dateBelow = dateW > width * 0.45;
+          if (dateBelow) dateW = 0;
           if (it.title) text(it.title, "bold", z.body, "ink", left, width - (dateW ? dateW + 12 : 0), z.lead, true);
-          if (it.date) {
+          if (dateBelow) {
+            if (rows.length > start) keepLast();
+            text(it.date, "regular", z.body, "soft", left, width, z.lead, true);
+          } else if (it.date) {
             var dateRun = { t: it.date, f: "regular", s: z.body, c: "soft", x: left + width - dateW };
             if (rows.length > start) rows[start].runs.push(dateRun);
             else rows.push({ h: z.lead, s: z.body, keep: true, runs: [dateRun] });
@@ -414,8 +428,10 @@
     // "Name | Page 1 of 2" at the foot of each page, when there is more than one.
     if (pages.length > 1) {
       pages.forEach(function (p, n) {
-        var label = (doc.name ? doc.name + "  |  " : "") + "Page " + (n + 1) + " of " + pages.length;
+        var pageOf = "Page " + (n + 1) + " of " + pages.length;
+        var label = (doc.name ? doc.name + "  |  " : "") + pageOf;
         var s = Math.max(7.5, z.body - 2.5);
+        if (measure(label, "regular", s) > width) label = pageOf;
         p.runs.push({ t: label, f: "regular", s: s, c: "soft", x: (W - measure(label, "regular", s)) / 2, y: H - z.margin + 4 });
       });
     }
@@ -1090,6 +1106,11 @@
         byId("rf-name").focus();
         return;
       }
+      if (nameProblem(data.name)) {
+        say(nameProblem(data.name), true);
+        byId("rf-name").focus();
+        return;
+      }
       if (!lib) {
         say("The PDF maker is still loading. Try again in a moment.", true);
         return;
@@ -1231,6 +1252,7 @@
     PAPER: PAPER,
     letterLayout: letterLayout,
     clean: clean,
+    nameProblem: nameProblem,
     tags: tags,
     lines: lines,
     wrap: wrap,

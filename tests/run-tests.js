@@ -562,6 +562,17 @@ function loadResume(country) {
   check("resume US text job line", text.includes("WORK EXPERIENCE\nSenior Graphic Designer | Mar 2022 – Present\nHarbor & Pine Creative | Austin, TX"), true);
   check("resume US file name", T.fileName("Jordan Rivera"), "Jordan-Rivera-Resume");
   check("resume US file name without a name", T.fileName(""), "Resume");
+  check("resume file name keeps Polish letters", T.fileName("\u0141ukasz \u017b\u00f3\u0142\u0107"), "Lukasz-Zolc-Resume");
+  // A long date goes under the job title, so the title stays on one line and nothing overlaps.
+  const wide = (t, f, s) => t.length * s * 0.5;
+  const job = (start, end) => T.layout({ name: "Sam Lee", experience: [{ title: "Freelance designer", org: "Self-employed", start, end, bullets: "Made things" }] }, {}, wide).pages[0].runs;
+  const at = (runs, text) => runs.find((r) => r.t.startsWith(text));
+  const long = job("Part-time from September 2019 (around studying)", "Present, with a break in 2022");
+  check("resume long date: title kept whole", at(long, "Freelance").t, "Freelance designer");
+  check("resume long date is under the title", at(long, "Part-time").y > at(long, "Freelance").y, true);
+  check("resume long date starts at the left edge", at(long, "Part-time").x === at(long, "Freelance").x, true);
+  const short = job("Mar 2022", "Present");
+  check("resume short date stays beside the title", at(short, "Mar 2022").y === at(short, "Freelance").y, true);
   check("resume US phone is not an ID", T.warnings({ phone: "(512) 555-0142" }).length, 0);
   check("resume US SSN spotted", T.warnings({ summary: "SSN 123-45-6789" }).length, 1);
   check("resume US birthdate advice", T.warnings({ summary: "Date of birth: 1 May 1990" })[0].startsWith("CareerOneStop"), true);

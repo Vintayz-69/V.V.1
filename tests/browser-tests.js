@@ -298,6 +298,18 @@ async function main() {
       check(`${url} reads "$1,500" as 1500`, await readsCommas(page, ".item-rate"));
       check(`${url} shows the $1,500 line`, (await page.innerText(".item-total")).includes("1,500.00"));
     }
+    // The resume makers with the example filled in: an empty form fitted a phone, but the first job
+    // added made the page 500px wide until 22 December 2026.
+    if (await page.$("#resume-app")) {
+      await page.waitForSelector(".rp-sheet");
+      await page.click("#rf-example");
+      await page.waitForTimeout(300);
+      check(`${url} example fills the form`, (await page.$$(".rf-entry")).length > 1);
+      const nameBox = page.locator("#rf-name");
+      await nameBox.fill("\u0915\u0941\u0923\u093e\u0932");
+      await page.click("#rp-download");
+      check(`${url} says when the PDF can't show a name`, (await page.innerText(".rp-status")).includes("can't show your name"));
+    }
     const stuck = await page.evaluate(() => [...document.querySelectorAll(".formula, .table-wrap")]
       .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.tabIndex !== 0).length);
     check(`${url} sideways-scrolling boxes work with the keyboard`, stuck === 0, `${stuck} can't be reached`);
