@@ -321,6 +321,17 @@ async function main() {
         [[1, "160"], [2, "1250"]].forEach(([i, v]) => { boxes[i].value = v; boxes[i].dispatchEvent(new Event("input", { bubbles: true })); });
       });
       check(`${url} shows the big line in the preview`, (await page.innerText(".inv-paper")).includes("$200,000.00"));
+      check(`${url} description box is wide enough on a phone`, (await page.locator(".item-desc").first().boundingBox()).width > 220);
+      // Work is never replaced without asking (dialogs are dismissed here, which means Cancel).
+      await page.fill("#inv-to-name", "My real client");
+      await page.click("#btn-load-example");
+      check(`${url} asks before the example replaces typed work`, (await page.inputValue("#inv-to-name")) === "My real client");
+      const notDraft = { name: "resume.json", mimeType: "application/json", buffer: Buffer.from('{"name":"Hannah","jobs":[]}') };
+      await page.setInputFiles("#inv-file-draft", notDraft);
+      await page.waitForTimeout(150);
+      check(`${url} keeps typed work when the wrong file is opened`, (await page.inputValue("#inv-to-name")) === "My real client");
+      await page.fill("#inv-discount", "-10");
+      check(`${url} marks a discount outside 0 to 100%`, await page.isVisible("#inv-check") && !(await page.isVisible("#prev-discount-row")));
     }
     for (const phone of [390, 360, 320]) {
       await page.setViewportSize({ width: phone, height: 844 });

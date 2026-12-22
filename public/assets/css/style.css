@@ -4174,6 +4174,78 @@ main .section[hidden],
   gap: 14px;
 }
 
+/* Side-by-side boxes start at the same height. */
+.inv-card .inv-grid-2 > .field + .field,
+.inv-card .inv-totals-grid > .field + .field {
+  margin-top: 0;
+}
+
+/* Phones: each line item gets its description on a full-width line, with the numbers underneath. */
+@media (max-width: 580px) {
+  #invoice-app .inv-items-table,
+  #inv-items-body {
+    display: block;
+  }
+
+  #invoice-app .inv-items-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .inv-item-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(5.8rem, auto) 2rem;
+    gap: 10px 8px;
+    align-items: end;
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .inv-item-row:last-child {
+    border-bottom: 0;
+  }
+
+  #invoice-app .inv-item-row td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .inv-item-row td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .inv-item-row td:nth-child(2)::before,
+  .inv-item-row td:nth-child(3)::before,
+  .inv-item-row td:nth-child(4)::before {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .inv-item-row td:nth-child(2)::before {
+    content: "Qty / Hrs";
+  }
+
+  .inv-item-row td:nth-child(3)::before {
+    content: "Rate";
+  }
+
+  .inv-item-row td:nth-child(4)::before {
+    content: "Amount";
+  }
+
+  #invoice-app .inv-item-row .item-total {
+    padding-bottom: 7px;
+    white-space: nowrap;
+  }
+}
+
 /* Paper Preview Panel */
 .inv-preview-panel {
   position: sticky;
@@ -4257,6 +4329,21 @@ main .section[hidden],
   .inv-paper {
     padding: 24px 16px;
   }
+}
+
+.inv-paper-parties > div > div {
+  white-space: pre-line;
+}
+
+.inv-check {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--red-600);
+}
+
+.inv-check[hidden] {
+  display: none;
 }
 
 /* Phones: tighter columns so quantity, rate and total all fit. */

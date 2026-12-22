@@ -22,7 +22,7 @@
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../../assets/js/theme.js?v=d0cb052c"></script>
-<link rel="stylesheet" href="../../assets/css/style.css?v=6118f3bb">
+<link rel="stylesheet" href="../../assets/css/style.css?v=06776b09">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -189,8 +189,8 @@
               <input type="email" id="inv-from-email" placeholder="you@example.com">
             </div>
             <div class="field">
-              <label for="inv-from-address">City, state, country / tax ID</label>
-              <input type="text" id="inv-from-address" placeholder="Bristol, United Kingdom">
+              <label for="inv-from-address">Address and tax or VAT number</label>
+              <textarea id="inv-from-address" rows="3" placeholder="Bristol, United Kingdom"></textarea>
             </div>
           </div>
         </div>
@@ -208,7 +208,7 @@
             </div>
             <div class="field">
               <label for="inv-to-address">Client location / billing address</label>
-              <input type="text" id="inv-to-address" placeholder="Bath, United Kingdom">
+              <textarea id="inv-to-address" rows="3" placeholder="Bath, United Kingdom"></textarea>
             </div>
           </div>
         </div>
@@ -241,6 +241,7 @@
               <input type="text" inputmode="decimal" id="inv-tax" value="0" placeholder="0">
             </div>
           </div>
+          <p class="inv-check" id="inv-check" role="status" hidden>A box marked in red isn't a number, or isn't a percentage from 0 to 100, so it counts as 0.</p>
         </div>
 
         <div class="inv-card" id="quote-to-invoice" data-invoice-url="../../freelance/invoice-generator/">
@@ -250,11 +251,11 @@
             <div class="input-wrap"><input id="quote-deposit" type="text" inputmode="decimal" value="50" autocomplete="off"><span class="affix">%</span></div>
           </div>
           <div class="inv-bar-actions">
-            <a class="btn btn-sm" id="quote-deposit-invoice" href="../../freelance/invoice-generator/">Invoice the deposit</a>
-            <a class="btn btn-sm" id="quote-balance-invoice" href="../../freelance/invoice-generator/">Invoice the balance</a>
+            <a class="btn btn-sm" id="quote-deposit-invoice" target="_blank" rel="noopener" href="../../freelance/invoice-generator/">Invoice the deposit</a>
+            <a class="btn btn-sm" id="quote-balance-invoice" target="_blank" rel="noopener" href="../../freelance/invoice-generator/">Invoice the balance</a>
           </div>
           <p class="inv-help" id="quote-invoice-note" hidden>Add a price above, and a deposit from 0 to 100%, to make the invoices.</p>
-          <p class="inv-help">The deposit is rounded to the cent and the balance is the rest, so the two invoices add up to the quote (before tax). Only the amounts, currency and tax rate go to the invoice page.</p>
+          <p class="inv-help">The deposit is rounded to the cent and the balance is the rest, so the two invoices add up to the quote (before tax). Each invoice opens in a new tab, so your quote stays here. Only the amounts, currency and tax rate go to the invoice page. To carry the names, line items and notes over as well, use <em>Save draft</em> here and <em>Open draft</em> on the invoice page.</p>
         </div>
 
         <div class="inv-card">
@@ -512,6 +513,6 @@ Total        = subtotal − discount + tax</div>
 
 <script src="../../assets/js/common.js?v=cb0ffdd1"></script>
 <script src="../../assets/vendor/pdf-lib/pdf-lib.min.js?v=2c328f3f"></script>
-<script src="../../assets/js/tools/invoice-generator.js?v=c15e73d7"></script>
+<script src="../../assets/js/tools/invoice-generator.js?v=e1eefb0c"></script>
 </body>
 </html>

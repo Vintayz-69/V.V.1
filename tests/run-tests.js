@@ -3940,6 +3940,31 @@ async function resumePdfTests() {
   check("invoice subtotal − discount = taxable", c(t.subtotal) - c(t.discount), c(t.taxable));
   check("invoice taxable + tax = total", c(t.taxable) + c(t.tax), c(t.total));
   check("invoice discount over 100% stops at the subtotal", inv({ items: [{ qty: 1, rate: 10 }], discountPct: 150, taxPct: 0 }).discount, 10);
+  // Refunds and credits: a refund mirrors its invoice exactly, and a credit line lowers the total.
+  expectAll("invoice refund of $100 with 20% tax", inv({ items: [{ qty: 1, rate: -100 }], discountPct: 0, taxPct: 20 }),
+    { subtotal: -100, discount: 0, taxable: -100, tax: -20, total: -120 });
+  const charge = { items: [{ qty: 3, rate: 33.335 }], discountPct: 12.5, taxPct: 8.875 };
+  check("invoice refund cancels the invoice to the cent", inv(charge).total + inv({ ...charge, items: [{ qty: -3, rate: 33.335 }] }).total, 0);
+  check("invoice $20 credit line", inv({ items: [{ qty: 1000, rate: 0.125 }, { qty: 1, rate: -20 }], discountPct: 0, taxPct: 0 }).total, 105);
+  check("invoice money below zero", inv.moneyIn("GBP", -20), "-\u00a320.00");
+  check("invoice money rounds to zero without a minus", inv.moneyIn("USD", -0.001), "$0.00");
+  check("invoice per-word rate shown in full", inv.moneyIn("USD", 0.125, 4), "$0.125");
+  check("invoice ordinary rate keeps two decimals", inv.moneyIn("USD", 85, 4), "$85.00");
+  check("invoice unknown currency name is safe", inv.moneyIn("constructor", 5), "$5.00");
+  check("invoice long quantity shortened", inv.qtyText(0.3333333333333333), "0.3333");
+  check("invoice date in words, US", inv.dateWords("2027-01-05", "USD"), "January 5, 2027");
+  check("invoice date in words, UK", inv.dateWords("2027-01-05", "GBP"), "5 January 2027");
+  check("invoice no date", inv.dateWords("", "GBP"), "");
+  check("invoice empty rows left out", inv.filledItems([{ desc: "A", qty: 1, rate: 0 }, { desc: " ", qty: 1, rate: 0 }, { desc: "", qty: 2, rate: 5 }]).length, 2);
+  const blankDoc = { currency: "USD", docTitle: "invoice", clientName: "", invoiceNumber: "", invoiceDate: "2026-12-22", dueDate: "", items: [{ desc: "", qty: 1, rate: 0 }], discountPct: 0, taxPct: 0, notes: "" };
+  const saved = { kind: "quote", currency: "GBP", clientName: "Harbour Coffee", invoiceNumber: "QUO-7", invoiceDate: "2026-11-01", dueDate: "2026-12-01", items: [{ desc: "Site", qty: 1, rate: 900 }], discountPct: 5, taxPct: 20, notes: null };
+  const sameKind = inv.cleanDraft(saved, blankDoc, "quote");
+  check("draft reopens with its number and dates", [sameKind.doc.invoiceNumber, sameKind.doc.invoiceDate, sameKind.doc.dueDate, sameKind.doc.notes, sameKind.other].join("|"), "QUO-7|2026-11-01|2026-12-01||false");
+  const asInvoice = inv.cleanDraft(saved, blankDoc, "invoice");
+  check("quote draft as an invoice keeps the client, not the number or dates", [asInvoice.doc.clientName, asInvoice.doc.items[0].rate, asInvoice.doc.invoiceNumber, asInvoice.doc.invoiceDate, asInvoice.doc.dueDate, asInvoice.other].join("|"), "Harbour Coffee|900||2026-12-22||true");
+  check("another file isn't a draft", inv.cleanDraft({ name: "Hannah", jobs: [] }, blankDoc, "invoice"), null);
+  check("a list isn't a draft", inv.cleanDraft([1, 2], blankDoc, "invoice"), null);
+  check("damaged draft lines are cleaned", JSON.stringify(inv.cleanDraft({ clientName: "X", items: [null, { desc: 5, qty: "2", rate: "abc" }], taxPct: 500 }, blankDoc, "invoice").doc.items), '[{"desc":"5","qty":2,"rate":0}]');
 
   // Project pricing → quote → deposit and balance invoices: numbers only, after "#".
   const h = inv.readHandover("#price=3680&deposit=50&currency=USD");

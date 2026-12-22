@@ -7,7 +7,11 @@
 
   // Whole cents, rounding half up. toPrecision clears floating-point noise first
   // (100.01 × 0.5 is stored as 50.00499…, which should round to 50.01).
-  function cents(x) { return Math.round(Number((x * 100).toPrecision(12))); }
+  // Refunds round the same way as charges, so a credit cancels its invoice exactly.
+  function cents(x) {
+    var c = Math.round(Number((Math.abs(x) * 100).toPrecision(12)));
+    return x < 0 && c ? -c : c;
+  }
 
   // A line's amount, rounded to the cent exactly as it's shown on the invoice.
   function lineAmount(qty, rate) { return cents((Number(qty) || 0) * (Number(rate) || 0)) / 100; }
@@ -21,8 +25,8 @@
     var discountPct = Number(v.discountPct) || 0;
     var taxPct = Number(v.taxPct) || 0;
     var discountC = cents(subtotalC / 100 * (discountPct / 100));
-    if (subtotalC >= 0 && discountC > subtotalC) discountC = subtotalC;
-    var taxableC = Math.max(0, subtotalC - discountC);
+    if (Math.abs(discountC) > Math.abs(subtotalC)) discountC = subtotalC;
+    var taxableC = subtotalC - discountC; // below 0 for a refund or credit
     var taxC = cents(taxableC / 100 * (taxPct / 100));
     return {
       subtotal: subtotalC / 100,
@@ -40,10 +44,65 @@
     AUD: "A$"
   };
 
-  function moneyIn(currency, amount) {
-    return (CURRENCIES[currency] || "$") + new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 2, maximumFractionDigits: 2
-    }).format(Number(amount) || 0);
+  function known(currency) { return Object.prototype.hasOwnProperty.call(CURRENCIES, currency); }
+
+  // "$1,500.00", and "-$20.00" for a credit. Rates can show up to 4 decimals, because $0.125 a word
+  // printed as "$0.13" wouldn't match its own total.
+  function moneyIn(currency, amount, decimals) {
+    var n = Number(amount) || 0;
+    var digits = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2, maximumFractionDigits: decimals || 2
+    }).format(Math.abs(n));
+    return (n < 0 && /[1-9]/.test(digits) ? "-" : "") + (known(currency) ? CURRENCIES[currency] : "$") + digits;
+  }
+
+  function qtyText(q) { return String(Math.round((Number(q) || 0) * 1e4) / 1e4); }
+
+  // Dates in words, so nobody mixes up the day and the month: "December 22, 2026" for US and
+  // Canadian dollars, "22 December 2026" otherwise.
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function dateWords(iso, currency) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m || !MONTHS[m[2] - 1]) return "";
+    var month = MONTHS[m[2] - 1], day = Number(m[3]);
+    return currency === "USD" || currency === "CAD" ? month + " " + day + ", " + m[1] : day + " " + month + " " + m[1];
+  }
+
+  // Rows worth printing: a row with no description and no amount is left out.
+  function filledItems(items) {
+    return (items || []).filter(function (it) {
+      return String(it.desc || "").trim() !== "" || lineAmount(it.qty, it.rate) !== 0;
+    });
+  }
+
+  // Turns an opened draft file into a document this page can use, or null if it isn't one of our drafts.
+  // A quote's draft opened as an invoice (or the other way round) keeps the people, lines and notes, but
+  // not its number or dates.
+  function cleanDraft(parsed, blank, kind) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items) || !("clientName" in parsed)) return null;
+    var other = (parsed.kind === "quote" || parsed.kind === "invoice") && parsed.kind !== kind;
+    var next = {};
+    var num = function (v) { v = Number(v); return isFinite(v) ? v : 0; };
+    Object.keys(blank).forEach(function (k) {
+      var v = parsed[k];
+      if (k === "items") {
+        next.items = parsed.items.filter(function (it) { return it && typeof it === "object"; }).map(function (it) {
+          return { desc: it.desc == null ? "" : String(it.desc), qty: num(it.qty), rate: num(it.rate) };
+        });
+        if (!next.items.length) next.items = blank.items;
+      } else if (k === "discountPct" || k === "taxPct") {
+        next[k] = num(v) >= 0 && num(v) <= 100 ? num(v) : 0;
+      } else if (k === "currency") {
+        next[k] = known(v) ? v : "USD";
+      } else if (k === "invoiceDate" || k === "dueDate") {
+        next[k] = !other && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : (other || !(k in parsed) ? blank[k] : "");
+      } else if (k === "invoiceNumber" && other) {
+        next[k] = "";
+      } else {
+        next[k] = v == null ? blank[k] : String(v);
+      }
+    });
+    return { doc: next, other: other };
   }
 
   /*
@@ -71,7 +130,7 @@
       deposit: deposit,
       part: p.part === "deposit" || p.part === "balance" ? p.part : "full",
       tax: tax,
-      currency: CURRENCIES[p.currency] ? p.currency : null
+      currency: known(p.currency) ? p.currency : null
     };
   }
 
@@ -112,6 +171,11 @@
   }
 
   calculate.exampleLeftovers = exampleLeftovers;
+  calculate.moneyIn = moneyIn;
+  calculate.qtyText = qtyText;
+  calculate.dateWords = dateWords;
+  calculate.filledItems = filledItems;
+  calculate.cleanDraft = cleanDraft;
   calculate.lineAmount = lineAmount;
   calculate.readHandover = readHandover;
   calculate.handoverDoc = handoverDoc;
@@ -191,10 +255,14 @@
   EXAMPLE.currency = startCurrency;
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  function todayIso() {
+  function todayIso(plusDays) {
     var d = new Date();
+    d.setDate(d.getDate() + (plusDays || 0));
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
   }
+
+  EXAMPLE.invoiceDate = todayIso();
+  EXAMPLE.dueDate = todayIso(KIND === "quote" ? 30 : 14);
 
   // What the page opens with: nothing but today's date and the visitor's currency.
   function blankDoc() {
@@ -216,6 +284,17 @@
   var state = null;
   state = blankDoc();
 
+  var typed = false; // something on the page came from the visitor, so ask before replacing it
+  var dirty = false; // typed since the last draft or PDF, so warn before the page closes
+  function touched() { typed = true; dirty = true; }
+  function replaceDoc(next) {
+    state = next;
+    typed = false;
+    dirty = false;
+    populateForm();
+    update();
+  }
+
   function getCurrencySymbol() {
     return CURRENCIES[state.currency] || "$";
   }
@@ -223,6 +302,9 @@
   // Invoices show "C$" and "A$" so a client can't mistake Canadian or Australian dollars for US dollars.
   function formatMoney(amount) {
     return moneyIn(state.currency, amount);
+  }
+  function formatRate(rate) {
+    return moneyIn(state.currency, rate, 4);
   }
 
   // Reads a typed number the way every calculator does ("1,500" and "$1,500" are both 1500). Text that
@@ -233,6 +315,15 @@
     input.setAttribute("aria-invalid", ok || input.value.trim() === "" ? "false" : "true");
     return ok ? n : 0;
   }
+
+  // A percentage has to be from 0 to 100; anything else is marked and counts as 0.
+  function percentIn(input) {
+    var n = numberIn(input);
+    if (n >= 0 && n <= 100) return n;
+    input.setAttribute("aria-invalid", "true");
+    return 0;
+  }
+  var BAD_BOX = '#inv-discount[aria-invalid="true"], #inv-tax[aria-invalid="true"], .inv-item-row [aria-invalid="true"]';
 
   function readFromForm() {
     state.currency = document.getElementById("inv-currency").value;
@@ -247,8 +338,8 @@
     state.invoiceNumber = document.getElementById("inv-number").value;
     state.invoiceDate = document.getElementById("inv-date").value;
     state.dueDate = document.getElementById("inv-due").value;
-    state.discountPct = numberIn(document.getElementById("inv-discount"));
-    state.taxPct = numberIn(document.getElementById("inv-tax"));
+    state.discountPct = percentIn(document.getElementById("inv-discount"));
+    state.taxPct = percentIn(document.getElementById("inv-tax"));
     state.notes = document.getElementById("inv-notes").value;
 
     var rows = document.querySelectorAll(".inv-item-row");
@@ -314,10 +405,15 @@
     });
 
     tr.querySelector(".btn-del-item").addEventListener("click", function () {
-      if (document.querySelectorAll(".inv-item-row").length > 1) {
-        tr.remove();
-        update();
+      var next = tr.nextElementSibling || tr.previousElementSibling;
+      tr.remove();
+      if (!next) { // the only row: leave an empty one to type in
+        addItemRow("", 1, 0);
+        next = tbody.lastElementChild;
       }
+      next.querySelector(".item-desc").focus();
+      touched();
+      update();
     });
   }
 
@@ -348,17 +444,18 @@
     document.getElementById("prev-client-address").textContent = state.clientAddress || "";
 
     document.getElementById("prev-inv-num").textContent = state.invoiceNumber || "No number yet";
-    document.getElementById("prev-inv-date").textContent = state.invoiceDate || "—";
-    document.getElementById("prev-inv-due").textContent = state.dueDate || "—";
+    document.getElementById("prev-inv-date").textContent = dateWords(state.invoiceDate, state.currency) || "—";
+    document.getElementById("prev-inv-due").textContent = dateWords(state.dueDate, state.currency) || "—";
 
     var prevItems = document.getElementById("prev-items-list");
     prevItems.innerHTML = "";
-    (state.items || []).forEach(function (it) {
+    var shown = filledItems(state.items);
+    (shown.length ? shown : state.items.slice(0, 1)).forEach(function (it) {
       var row = document.createElement("tr");
       var q = Number(it.qty) || 0;
       var rate = Number(it.rate) || 0;
       // textContent, not innerHTML, so typed text (or an opened draft) can never add HTML to the page.
-      [it.desc || "Item", String(q), formatMoney(rate), formatMoney(lineAmount(q, rate))].forEach(function (val, k) {
+      [it.desc || "Item", qtyText(q), formatRate(rate), formatMoney(lineAmount(q, rate))].forEach(function (val, k) {
         var td = document.createElement("td");
         if (k > 0) td.className = "num";
         td.textContent = val;
@@ -370,16 +467,16 @@
     document.getElementById("prev-subtotal").textContent = formatMoney(r.subtotal);
 
     var discRow = document.getElementById("prev-discount-row");
-    if (r.discount > 0) {
+    if (r.discount !== 0) {
       discRow.style.display = "";
-      document.getElementById("prev-discount").textContent = "- " + formatMoney(r.discount);
+      document.getElementById("prev-discount").textContent = formatMoney(-r.discount);
       document.getElementById("prev-discount-label").textContent = "Discount (" + state.discountPct + "%)";
     } else {
       discRow.style.display = "none";
     }
 
     var taxRow = document.getElementById("prev-tax-row");
-    if (r.tax > 0) {
+    if (r.tax !== 0) {
       taxRow.style.display = "";
       document.getElementById("prev-tax").textContent = formatMoney(r.tax);
       document.getElementById("prev-tax-label").textContent = "Tax (" + state.taxPct + "%)";
@@ -396,6 +493,8 @@
     } else {
       document.getElementById("prev-notes-box").style.display = "none";
     }
+
+    document.getElementById("inv-check").hidden = !document.querySelector(BAD_BOX);
 
     // Flag example details left in, on the preview itself.
     var flag = document.getElementById("prev-example-flag");
@@ -434,17 +533,20 @@
     var r = calculate(state);
     var lines = ["Check before you download:", ""];
     lines.push("Number: " + (String(state.invoiceNumber || "").trim() || "none yet"));
+    lines.push("From: " + (String(state.senderName || "").trim() || "your name isn't filled in"));
     lines.push((KIND === "quote" ? "For: " : "To: ") + (String(state.clientName || "").trim() || "no client name yet"));
-    lines.push((KIND === "quote" ? "Quote date: " : "Invoice date: ") + (state.invoiceDate || "none"));
-    lines.push((KIND === "quote" ? "Valid until: " : "Due date: ") + (state.dueDate || "none set"));
-    lines.push("Discount: " + (Number(state.discountPct) || 0) + "%" + (r.discount > 0 ? " (−" + formatMoney(r.discount) + ")" : ""));
-    lines.push("Tax: " + (Number(state.taxPct) || 0) + "%" + (r.tax > 0 ? " (" + formatMoney(r.tax) + ")" : ""));
+    lines.push((KIND === "quote" ? "Quote date: " : "Invoice date: ") + (dateWords(state.invoiceDate, state.currency) || "none"));
+    lines.push((KIND === "quote" ? "Valid until: " : "Due date: ") + (dateWords(state.dueDate, state.currency) || "none set"));
+    lines.push("Discount: " + (Number(state.discountPct) || 0) + "%" + (r.discount !== 0 ? " (" + formatMoney(-r.discount) + ")" : ""));
+    lines.push("Tax: " + (Number(state.taxPct) || 0) + "%" + (r.tax !== 0 ? " (" + formatMoney(r.tax) + ")" : ""));
     lines.push((KIND === "quote" ? "Total: " : "Total due: ") + formatMoney(r.total));
     var left = exampleLeftovers(state, EXAMPLE);
     if (left.length) lines.push("", "Example details still here: " + left.join(", ") + ".");
-    if (document.querySelector('#inv-discount[aria-invalid="true"], #inv-tax[aria-invalid="true"], .inv-item-row [aria-invalid="true"]')) {
-      lines.push("", "A box marked in red isn't a number, so it counts as 0.");
+    if (document.querySelector(BAD_BOX)) lines.push("", document.getElementById("inv-check").textContent);
+    if (state.dueDate && state.invoiceDate && state.dueDate < state.invoiceDate) {
+      lines.push("", KIND === "quote" ? "The valid until date is before the quote date." : "The due date is before the invoice date.");
     }
+    if (!filledItems(state.items).length) lines.push("", "There are no line items yet.");
     lines.push("", "Press OK to download the PDF, or Cancel to go back and change it.");
     return window.confirm(lines.join("\n"));
   }
@@ -471,7 +573,7 @@
       var rgb = window.PDFLib.rgb;
 
       var pdfDoc = await PDFDocument.create();
-      pdfDoc.setTitle(WORDS.docName + " " + (state.invoiceNumber || ""));
+      pdfDoc.setTitle((WORDS.docName + " " + (state.invoiceNumber || "")).trim());
       var page = pdfDoc.addPage(A4);
       var font = await pdfDoc.embedFont(StandardFonts.Helvetica);
       var fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -536,21 +638,27 @@
         str = safe(str);
         page.drawText(str, { x: xRight - f.widthOfTextAtSize(str, size), y: y, size: size, font: f, color: color });
       }
+      function newPage() {
+        page = pdfDoc.addPage(A4);
+        y = top;
+      }
       // Start a new page when the next block would not fit.
       function room(needed) {
-        if (y - needed < bottom) {
-          page = pdfDoc.addPage(A4);
-          y = top;
-        }
+        if (y - needed < bottom) newPage();
       }
 
       // Header
       y -= 20;
       text(titleText(), margin, 24, fontBold, navy);
-      textRight("Date: " + (state.invoiceDate || ""), right, 10, font, textDark);
+      var issued = dateWords(state.invoiceDate, state.currency);
+      var due = dateWords(state.dueDate, state.currency);
+      if (issued) textRight("Date: " + issued, right, 10, font, textDark);
       y -= 16;
-      if (state.invoiceNumber) text(state.invoiceNumber, margin, 11, font, subtle);
-      if (state.dueDate) textRight(WORDS.dueLabel + state.dueDate, right, 10, fontBold, navy);
+      if (due) textRight(WORDS.dueLabel + due, right, 10, fontBold, navy);
+      wrap(state.invoiceNumber, font, 11, 310).forEach(function (ln, k) {
+        if (k) y -= 13;
+        text(ln, margin, 11, font, subtle);
+      });
       y -= 34;
       page.drawLine({ start: { x: margin, y: y }, end: { x: right, y: y }, thickness: 1, color: borderGray });
       y -= 25;
@@ -561,8 +669,8 @@
       text("FROM:", margin, 9, fontBold, subtle);
       text(WORDS.party, toX, 9, fontBold, subtle);
       y -= 16;
-      var fromLines = wrap(state.senderName || "Your Business", fontBold, 12, colW);
-      var toLines = wrap(state.clientName || "Client Business", fontBold, 12, colW);
+      var fromLines = wrap(state.senderName, fontBold, 12, colW);
+      var toLines = wrap(state.clientName, fontBold, 12, colW);
       var fromSmall = wrap([state.senderEmail, state.senderAddress].filter(Boolean).join("\n"), font, 10, colW);
       var toSmall = wrap([state.clientEmail, state.clientAddress].filter(Boolean).join("\n"), font, 10, colW);
       var i;
@@ -593,21 +701,27 @@
       }
       tableHeader();
 
-      (state.items || []).forEach(function (it) {
+      filledItems(state.items).forEach(function (it) {
         var q = Number(it.qty) || 0;
         var r = Number(it.rate) || 0;
         var lines = wrap(it.desc || "Item", font, 9.5, descW);
         var needed = lines.length * 12 + 12;
-        if (y - needed < bottom) {
-          room(needed + 40);
+        // Keep a row on one page, unless it's longer than a page: then it runs on to the next.
+        if (y - (needed <= top - 24 - bottom ? needed : 24) < bottom) {
+          newPage();
           tableHeader();
         }
-        textRight(String(q), qtyRight, 9.5, font, textDark);
-        textRight(formatMoney(r), rateRight, 9.5, font, textDark);
+        textRight(qtyText(q), qtyRight, 9.5, font, textDark);
+        textRight(formatRate(r), rateRight, 9.5, font, textDark);
         textRight(formatMoney(lineAmount(q, r)), amountRight, 9.5, font, textDark);
         lines.forEach(function (ln, k) {
           text(ln, margin + 10, 9.5, font, textDark);
-          if (k < lines.length - 1) y -= 12;
+          if (k === lines.length - 1) return;
+          y -= 12;
+          if (y < bottom) {
+            newPage();
+            tableHeader();
+          }
         });
         y -= 8;
         page.drawLine({ start: { x: margin, y: y }, end: { x: right, y: y }, thickness: 0.5, color: borderGray });
@@ -622,12 +736,12 @@
       text("Subtotal:", totX, 10, font, subtle);
       textRight(formatMoney(calcRes.subtotal), amountRight, 10, font, textDark);
       y -= 16;
-      if (calcRes.discount > 0) {
+      if (calcRes.discount !== 0) {
         text("Discount (" + state.discountPct + "%):", totX, 10, font, subtle);
-        textRight("- " + formatMoney(calcRes.discount), amountRight, 10, font, textDark);
+        textRight(formatMoney(-calcRes.discount), amountRight, 10, font, textDark);
         y -= 16;
       }
-      if (calcRes.tax > 0) {
+      if (calcRes.tax !== 0) {
         text("Tax (" + state.taxPct + "%):", totX, 10, font, subtle);
         textRight(formatMoney(calcRes.tax), amountRight, 10, font, textDark);
         y -= 16;
@@ -650,16 +764,25 @@
         });
       }
 
+      // More than one page: say which invoice each page belongs to.
+      var pages = pdfDoc.getPages();
+      if (pages.length > 1) pages.forEach(function (p, n) {
+        page = p;
+        y = 26;
+        textRight(WORDS.docName + " " + String(state.invoiceNumber || "").slice(0, 60) + "  |  Page " + (n + 1) + " of " + pages.length, right, 8, font, subtle);
+      });
+
       var pdfBytes = await pdfDoc.save();
       var blob = new Blob([pdfBytes], { type: "application/pdf" });
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = (state.invoiceNumber || WORDS.docName).replace(/[\\/:*?"<>|]+/g, "-") + ".pdf";
+      a.download = fileName(WORDS.docName) + ".pdf";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      dirty = false;
       if (replaced) {
         alert("Your PDF is ready. Some characters (such as emoji or non-Latin letters) can't be shown in the PDF font, so they appear as \"?\". Please check the PDF before you send it.");
       }
@@ -673,39 +796,44 @@
   }
 
   // --- Draft Save and Open (Local file only, LEGAL.md §9) ---
+  function fileName(fallback) {
+    return String(state.invoiceNumber || "").replace(/[\\/:*?"<>|]+/g, "-").replace(/^[\s.]+|[\s.]+$/g, "") || fallback;
+  }
+
   function saveDraft() {
     readFromForm();
-    var data = JSON.stringify(state, null, 2);
+    var data = JSON.stringify(Object.assign({ kind: KIND }, state), null, 2);
     var blob = new Blob([data], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = (state.invoiceNumber || WORDS.draft) + ".json";
+    a.download = fileName(WORDS.draft) + ".json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    dirty = false;
   }
 
   function openDraft(file) {
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function (e) {
-      try {
-        var parsed = JSON.parse(e.target.result);
-        if (!parsed || typeof parsed !== "object") throw new Error("this is not a draft file");
-        // Start from a blank document so a partial or older draft still opens.
-        var next = blankDoc();
-        Object.keys(next).forEach(function (k) {
-          if (k in parsed) next[k] = parsed[k];
-        });
-        if (!Array.isArray(next.items) || !next.items.length) next.items = [{ desc: "", qty: 1, rate: 0 }];
-        if (!CURRENCIES[next.currency]) next.currency = "USD";
-        state = next;
-        populateForm();
-        update();
-      } catch (err) {
-        alert("Could not read draft file: " + err.message);
+      var parsed = null;
+      try { parsed = JSON.parse(e.target.result); } catch (err) { /* not a draft: told below */ }
+      var opened = cleanDraft(parsed, blankDoc(), KIND);
+      if (!opened) {
+        alert("This file isn't an invoice or quote draft saved from ToolNest, so nothing was changed.");
+        return;
+      }
+      if (typed && !window.confirm("Open this draft? It replaces what's on the page now.")) return;
+      replaceDoc(opened.doc);
+      var note = document.getElementById("handover-note");
+      note.hidden = !opened.other;
+      if (opened.other) {
+        note.textContent = KIND === "invoice"
+          ? "Opened from your quote. Add an invoice number and a due date, and check the notes before you send it."
+          : "Opened from your invoice. Add a quote number and a valid until date, and check the notes before you send it.";
       }
     };
     reader.readAsText(file);
@@ -715,7 +843,17 @@
   document.getElementById("btn-add-item").addEventListener("click", function () {
     addItemRow("", 1, 0);
     update();
+    document.getElementById("inv-items-body").lastElementChild.querySelector(".item-desc").focus();
   });
+
+  app.addEventListener("input", function (e) { if (e.target.type !== "file") touched(); });
+  window.addEventListener("beforeunload", function (e) {
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+  // Browsers can put typed text back after Back or Reload, so read the form again.
+  window.addEventListener("pageshow", function () { setTimeout(update, 0); });
 
   document.querySelectorAll("#inv-currency, #inv-title, #inv-from-name, #inv-from-email, #inv-from-address, #inv-to-name, #inv-to-email, #inv-to-address, #inv-number, #inv-date, #inv-due, #inv-discount, #inv-tax, #inv-notes").forEach(function (inp) {
     inp.addEventListener("input", update);
@@ -725,17 +863,14 @@
   document.getElementById("btn-download-pdf").addEventListener("click", downloadPdf);
   document.getElementById("btn-save-draft").addEventListener("click", saveDraft);
   document.getElementById("btn-load-example").addEventListener("click", function () {
-    var currency = state.currency;
-    state = JSON.parse(JSON.stringify(EXAMPLE));
-    state.currency = currency;
-    populateForm();
-    update();
+    if (typed && !window.confirm("Load the example? It replaces what you've typed.")) return;
+    var example = JSON.parse(JSON.stringify(EXAMPLE));
+    example.currency = state.currency;
+    replaceDoc(example);
   });
   document.getElementById("btn-clear").addEventListener("click", function () {
     if (!window.confirm("Clear everything and start a blank " + WORDS.docName.toLowerCase() + "?")) return;
-    state = blankDoc();
-    populateForm();
-    update();
+    replaceDoc(blankDoc());
   });
   var depositBox = document.getElementById("quote-deposit");
   if (depositBox) depositBox.addEventListener("input", update);
@@ -744,6 +879,7 @@
   fileInput.addEventListener("change", function (e) {
     if (e.target.files && e.target.files[0]) {
       openDraft(e.target.files[0]);
+      e.target.value = ""; // so the same file can be opened again
     }
   });
 
@@ -760,6 +896,7 @@
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     var arrived = document.getElementById("handover-note");
     if (arrived) arrived.hidden = false;
+    typed = true;
   }
   populateForm();
   update();
