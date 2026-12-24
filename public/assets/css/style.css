@@ -2168,6 +2168,15 @@ tr.is-yours td {
   .file-item { flex-wrap: wrap; gap: 6px 14px; }
   .file-info { flex-basis: calc(100% - 66px); }
   .file-actions { flex-basis: 100%; justify-content: flex-end; }
+  /* With only a Remove button there's room for it beside the name. */
+  .file-item.is-short { flex-wrap: nowrap; }
+  .file-item.is-short .file-info { flex: 1 1 0; }
+  .file-item.is-short .file-actions { flex-basis: auto; }
+}
+
+/* While a job runs, nothing in the work area can be changed. */
+.pdf-work[inert] {
+  opacity: 0.6;
 }
 
 .file-list + .work-note { margin-top: 10px; }
@@ -2571,6 +2580,10 @@ tr.is-yours td {
 
   .result-file-name {
     grid-column: 1 / -1;
+  }
+
+  .result-file-meta {
+    white-space: normal;
   }
 }
 
@@ -3921,10 +3934,18 @@ main .section[hidden],
 }
 
 [data-theme="dark"] .site-nav .nav-cta:hover,
-[data-theme="dark"] .btn-primary:hover {
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .btn-light:hover {
   background: #2f5bd6;
   border-color: #2f5bd6;
   color: #fff;
+}
+
+/* The white Download button on the resume preview stays white with dark text. */
+[data-theme="dark"] .rp-panel .btn-light:hover {
+  background: #eef3ff;
+  border-color: #eef3ff;
+  color: #07142b;
 }
 
 [data-theme="dark"] .page-pick[aria-pressed="true"] .pick-mark,
@@ -6852,6 +6873,10 @@ button.sol-slot {
   border-radius: 4px;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.crop-help {
+  margin-top: 12px;
 }
 
 .crop-view {

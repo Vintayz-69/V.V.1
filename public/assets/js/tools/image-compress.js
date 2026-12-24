@@ -39,8 +39,7 @@
   }
 
   function targetBytes() {
-    var raw = String(target.value).replace(/[,\s]/g, "");
-    var n = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    var n = I.typedNumber(target.value);
     var ok = n >= 5 && n <= 100000;
     target.closest(".field").classList.toggle("invalid", !ok && mode() === "target");
     target.setAttribute("aria-invalid", ok || mode() !== "target" ? "false" : "true");
@@ -74,12 +73,13 @@
       var type = format.value === "webp" ? "image/webp" : "image/jpeg";
       var background = type === "image/jpeg" ? "#ffffff" : "";
       var full = limitSize(item.width, item.height, Number(maxSide.value));
-      return I.decode(item.file).then(function (source) {
+      var room = I.roomFor(full.width, full.height, type);
+      return I.decode(item.file, item.type).then(function (source) {
         var canvases = {};
         function canvasAt(scale) {
           if (!canvases[scale]) {
-            var w = Math.max(1, Math.round(full.width * scale));
-            var h = Math.max(1, Math.round(full.height * scale));
+            var w = Math.max(1, Math.round(room.width * scale));
+            var h = Math.max(1, Math.round(room.height * scale));
             canvases[scale] = I.render(source, w, h, background);
           }
           return canvases[scale];
@@ -87,12 +87,16 @@
         var job;
         if (mode() === "target") {
           var goal = targetBytes();
+          // Already under the limit, and staying the same type: never hand back a bigger file, and
+          // don't make it smaller in pixels to get there.
+          var already = type === item.type && item.size <= goal;
           job = I.searchQuality(function (q, scale) {
             return I.encode(canvasAt(scale), type, q).then(function (out) { return out.bytes.length; });
-          }, goal).then(function (found) {
+          }, already ? item.size : goal, already ? 0 : Math.max(room.width, room.height)).then(function (found) {
             var c = canvasAt(found.scale);
             return I.encode(c, type, found.quality).then(function (out) {
               out.met = found.met;
+              out.scaled = found.scale < 1;
               out.width = c.width;
               out.height = c.height;
               return out;
@@ -118,6 +122,8 @@
             type: out.type,
             before: item.size,
             met: out.met !== false,
+            scaled: !!out.scaled,
+            shrunk: room.shrunk,
             detail: I.sizeText(w, h) + " · was " + P.formatBytes(item.size) + (saved > 0 ? ", " + saved + "% smaller" : ", not smaller")
           };
         });
@@ -129,9 +135,13 @@
       var after = files.reduce(function (s, f) { return s + f.bytes.length; }, 0);
       var saved = I.percentSaved(before, after);
       var notes = [];
-      if (n > 1) notes.push("Download them one by one, or all together as a ZIP file.");
+      if (files.some(function (f) { return f.scaled; })) {
+        notes.push((n === 1 ? "To stay clear at this file size, the picture" : "To stay clear at this file size, some pictures") + (n === 1 ? " was" : " were") + " also made smaller in pixels.");
+      }
       if (files.some(function (f) { return f.bytes.length >= f.before; })) {
-        notes.push("Some pictures were already well compressed, so the new file isn't smaller. Keep the original of those.");
+        notes.push(n === 1
+          ? "This picture was already well compressed, so the new file isn't smaller. Keep your original."
+          : "Some pictures were already well compressed, so the new file isn't smaller. Keep the original of those.");
       }
       if (files.some(function (f) { return !f.met; })) {
         notes.push("We couldn't reach your target size even at the lowest quality and a smaller size. Try a bigger target, or a smaller longest side.");

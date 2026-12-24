@@ -23,7 +23,7 @@
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../../assets/js/theme.js?v=d0cb052c"></script>
-<link rel="stylesheet" href="../../assets/css/style.css?v=c7d6e028">
+<link rel="stylesheet" href="../../assets/css/style.css?v=113b7b18">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,7 +59,7 @@
       "description": "Make JPG, PNG and WebP pictures smaller: pick a quality or a size limit such as 200 KB. Free, many at once, and your pictures never leave your device.",
       "inLanguage": "en",
       "isAccessibleForFree": true,
-      "dateModified": "2026-10-11",
+      "dateModified": "2026-12-24",
       "publisher": {
         "@type": "Organization",
         "name": "Vintayz",
@@ -228,7 +228,7 @@
 
     <h2>How it works</h2>
     <p>JPG and WebP save space by leaving out fine detail your eye barely notices. The quality setting decides how much is left out: lower quality means a smaller file but, eventually, blocky or smudged areas. Making the picture smaller in pixels saves even more, because a picture half as wide and half as high has only a quarter of the pixels.</p>
-    <p>With "Under a file size", we try different qualities, keeping the best one that fits under your limit. If even the lowest quality is too big, we make the picture smaller in pixels and try again. We count 1 KB as 1,024 bytes, as Windows does, so aim a little under your limit to be safe.</p>
+    <p>With "Under a file size", we try different qualities, keeping the best one that fits under your limit. If the quality would have to go very low, we make the picture smaller in pixels instead, because a smaller clear picture looks better than a big blocky one. The result tells you when that happens. We count 1 KB as 1,024 bytes, as Windows does, so aim a little under your limit to be safe.</p>
     <div class="formula">Saving (%)  = (1 − new size ÷ original size) × 100
 Pixels      = width × height</div>
 
@@ -258,6 +258,10 @@ Pixels      = 12,192,768  →  2,764,800   (about 77% fewer pixels)</div>
       <details>
         <summary>Does compressing remove the photo's location and camera details?</summary>
         <p>Yes. The new picture is drawn fresh by your browser, so hidden details (EXIF data) such as the camera model, date and GPS location aren't copied over. The picture is turned the right way up first.</p>
+      </details>
+      <details>
+        <summary>Is there a size limit?</summary>
+        <p>There's no limit on the number of pictures. Photos of up to about 65 million pixels, such as the 48-megapixel photos many phones take, keep their full size in most browsers. If a picture is too big for your browser or phone, we make the biggest copy it can handle and tell you.</p>
       </details>
       <details>
         <summary>Are my pictures uploaded?</summary>
@@ -295,7 +299,7 @@ Pixels      = 12,192,768  →  2,764,800   (about 77% fewer pixels)</div>
     <div class="disclaimer">
       <p><strong>Keep your original:</strong> this tool makes a new copy of your picture on your own device. We never see your pictures, so we can't recover them for you. Check the new picture before you delete the original. <a href="../../disclaimer/">Read the full disclaimer</a>.</p>
     </div>
-    <p class="updated">Last updated: <time datetime="2026-10-11">11 October 2026</time></p>
+    <p class="updated">Last updated: <time datetime="2026-12-24">24 December 2026</time></p>
   </div>
 </div>
 </main>
@@ -375,8 +379,8 @@ Pixels      = 12,192,768  →  2,764,800   (about 77% fewer pixels)</div>
 </footer>
 
 <script src="../../assets/js/common.js?v=cb0ffdd1"></script>
-<script src="../../assets/js/pdf-common.js?v=9c6a97a4"></script>
-<script src="../../assets/js/image-common.js?v=867888fb"></script>
-<script src="../../assets/js/tools/image-compress.js?v=6b1ddd42"></script>
+<script src="../../assets/js/pdf-common.js?v=93ce6733"></script>
+<script src="../../assets/js/image-common.js?v=b3f64b00"></script>
+<script src="../../assets/js/tools/image-compress.js?v=d1ba1fb4"></script>
 </body>
 </html>

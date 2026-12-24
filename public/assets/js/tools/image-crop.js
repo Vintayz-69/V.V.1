@@ -62,11 +62,46 @@
     return { x: x, y: y, width: w, height: h };
   }
 
-  // A box typed in by hand, made to fit inside the picture.
-  function fitBox(box, W, H) {
-    var w = Math.round(clamp(box.width || 1, 1, W));
-    var h = Math.round(clamp(box.height || 1, 1, H));
-    return { x: Math.round(clamp(box.x || 0, 0, W - w)), y: Math.round(clamp(box.y || 0, 0, H - h)), width: w, height: h };
+  /*
+   * A box after one number is typed in by hand. key: "x", "y", "width" or "height".
+   * Free shape: typing how far from the left (or top) moves that edge and keeps the right (or
+   * bottom) edge inside the picture. Fixed shape: the shape is kept, whatever is typed.
+   */
+  function typedBox(box, key, value, ratio, W, H) {
+    var b = { x: box.x, y: box.y, width: box.width, height: box.height };
+    var n = Math.round(value);
+    if (key === "x") {
+      b.x = clamp(n, 0, ratio > 0 ? W - b.width : W - 1);
+      b.width = Math.min(b.width, W - b.x);
+    } else if (key === "y") {
+      b.y = clamp(n, 0, ratio > 0 ? H - b.height : H - 1);
+      b.height = Math.min(b.height, H - b.y);
+    } else {
+      if (key === "width") {
+        b.width = clamp(n, 1, ratio > 0 ? Math.max(1, Math.min(W, Math.round(H * ratio))) : W);
+        if (ratio > 0) b.height = clamp(Math.round(b.width / ratio), 1, H);
+      } else {
+        b.height = clamp(n, 1, ratio > 0 ? Math.max(1, Math.min(H, Math.round(W / ratio))) : H);
+        if (ratio > 0) b.width = clamp(Math.round(b.height * ratio), 1, W);
+      }
+      b.x = Math.min(b.x, W - b.width);
+      b.y = Math.min(b.y, H - b.height);
+    }
+    return b;
+  }
+
+  // The same part of the picture after it's flipped, or turned a quarter left or right.
+  // W × H is the picture's size before.
+  function movedBox(box, how, W, H) {
+    if (how === "flip") return { x: W - box.x - box.width, y: box.y, width: box.width, height: box.height };
+    if (how === "right") return { x: H - box.y - box.height, y: box.x, width: box.height, height: box.width };
+    return { x: box.y, y: W - box.x - box.width, width: box.height, height: box.width };
+  }
+
+  // Quarter turns to the right after pressing a turn button. On a flipped picture they count the
+  // other way, because the flip is drawn last.
+  function nextTurns(turns, how, flipped) {
+    return (turns + ((how === "right") !== flipped ? 1 : 3)) % 4;
   }
 
   // "16:9" → 1.7778; "free" → 0; "original" → W ÷ H
@@ -82,7 +117,7 @@
   }
 
   window.ToolNestCalc = {
-    moveBox: moveBox, resizeBox: resizeBox, fitBox: fitBox, ratioOf: ratioOf,
+    moveBox: moveBox, resizeBox: resizeBox, typedBox: typedBox, movedBox: movedBox, nextTurns: nextTurns, ratioOf: ratioOf,
     turnedSize: turnedSize, centerBox: I.centerBox, outName: I.outName
   };
   if (!document.getElementById("pdf-tool")) return;
@@ -98,7 +133,8 @@
   var quality = el("cr-quality");
   var fields = { x: el("cr-x"), y: el("cr-y"), width: el("cr-w"), height: el("cr-h") };
 
-  var state = null; // { file, name, type, base (decoded), turns, flip, source (canvas), W, H, box, shrunk }
+  var state = null; // { name, type, transparent, base (decoded), turns, flip, W, H (after turning), box }
+  var typing = null; // the box as it was when someone started typing in a number field
 
   if (!I.canSave("image/webp")) {
     var webp = format.querySelector("option[value=webp]");
@@ -115,20 +151,23 @@
       }
       ui.clearResult();
       ui.setStatus("Opening your picture…", "busy");
-      I.decode(file).then(function (base) {
+      I.open(file).then(function (pic) {
         if (state) I.release(state.base);
-        state = { file: file, name: file.name, type: file.type, base: base, turns: 0, flip: false };
-        P.fillFileCard(file.name, I.sizeText(I.widthOf(base), I.heightOf(base)) + " · " + P.formatBytes(file.size));
+        state = { name: file.name, type: pic.type, transparent: pic.transparent, base: pic.source, turns: 0, flip: false };
+        P.fillFileCard(file.name, I.sizeText(I.widthOf(pic.source), I.heightOf(pic.source)) + " · " + P.formatBytes(file.size));
         build();
-        ui.setStatus(files.length > 1 ? "This tool crops one picture at a time, so we opened the first one." : "");
+        showQuality();
+        var notes = I.warnings([{ name: file.name, moving: pic.moving, cut: pic.cut }]);
+        if (files.length > 1) notes.unshift("This tool crops one picture at a time, so we opened the first one.");
+        ui.setStatus(notes.join(" "));
         ui.showWork();
       }).catch(function (err) {
+        if (!err || !err.forVisitor) console.error(err);
         ui.setStatus(P.messageOf(err), "error");
       });
     },
     onReset: function () {
       if (state) I.release(state.base);
-      if (state && state.source) state.source.width = state.source.height = 0;
       state = null;
     }
   });
@@ -138,41 +177,50 @@
     return state ? ratioOf(v, state.W, state.H) : 0;
   }
 
-  // Draws the picture turned and flipped as chosen, at full size (or the largest a browser can handle).
-  function build() {
-    var bw = I.widthOf(state.base);
-    var bh = I.heightOf(state.base);
-    var turned = turnedSize(bw, bh, state.turns);
-    var scale = Math.min(1, Math.sqrt(I.MAX_PIXELS / (turned.width * turned.height)));
-    var W = Math.max(1, Math.round(turned.width * scale));
-    var H = Math.max(1, Math.round(turned.height * scale));
-    if (state.source) state.source.width = state.source.height = 0;
-    var c = I.newCanvas(W, H);
-    var ctx = c.getContext("2d");
-    ctx.imageSmoothingQuality = "high";
-    ctx.translate(W / 2, H / 2);
+  // Draws the picture, turned and flipped as chosen, so that it fills W × H of the context.
+  var QUARTERS = [[1, 0, 0, 1], [0, 1, -1, 0], [-1, 0, 0, -1], [0, -1, 1, 0]];
+  function drawTurned(ctx) {
+    var w = I.widthOf(state.base);
+    var h = I.heightOf(state.base);
+    var q = QUARTERS[state.turns];
+    ctx.translate(state.W / 2, state.H / 2);
     if (state.flip) ctx.scale(-1, 1); // mirror left to right as seen on screen, after turning
-    ctx.rotate(state.turns * Math.PI / 2);
-    var dw = (state.turns % 2 ? H : W);
-    var dh = (state.turns % 2 ? W : H);
-    ctx.drawImage(state.base, -dw / 2, -dh / 2, dw, dh);
-    state.source = c;
-    state.W = W;
-    state.H = H;
-    state.shrunk = scale < 1;
-    el("cr-shrunk").hidden = !state.shrunk;
-    if (state.shrunk) el("cr-shrunk").textContent = "This picture is very large, so we're working on a copy of " + I.sizeText(W, H) + ", the biggest a browser can safely handle.";
+    ctx.transform(q[0], q[1], q[2], q[3], 0, 0);
+    ctx.drawImage(state.base, -w / 2, -h / 2, w, h);
+  }
+
+  // Shows the picture turned and flipped as chosen. box: the part to select (or none, to start
+  // with as much as fits the chosen shape).
+  function build(box) {
+    var turned = turnedSize(I.widthOf(state.base), I.heightOf(state.base), state.turns);
+    var W = state.W = turned.width;
+    var H = state.H = turned.height;
 
     // The on-screen copy: up to 1,600 pixels across is plenty for a preview.
-    var preview = I.thumbnail(c, 1600, 1600);
-    view.width = preview.width;
-    view.height = preview.height;
-    view.getContext("2d").drawImage(preview, 0, 0);
+    var scale = Math.min(1600 / W, 1600 / H, 1);
+    view.width = Math.max(1, Math.round(W * scale));
+    view.height = Math.max(1, Math.round(H * scale));
+    var ctx = view.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.scale(view.width / W, view.height / H);
+    drawTurned(ctx);
     stage.style.aspectRatio = W + " / " + H;
     stage.style.setProperty("--ratio", String(W / H));
     ["x", "width"].forEach(function (k) { fields[k].max = W; });
     ["y", "height"].forEach(function (k) { fields[k].max = H; });
-    setBox(I.centerBox(W, H, ratio()));
+    setBox(box || I.centerBox(W, H, ratio()));
+  }
+
+  // Turns or flips the picture. The box stays on the same part of it, unless a fixed shape such
+  // as 16:9 would end up on its side.
+  function change(how) {
+    if (!state) return;
+    var r = ratio();
+    var keepBox = how === "flip" || r === 0 || r === 1;
+    var box = keepBox ? movedBox(state.box, how, state.W, state.H) : null;
+    if (how === "flip") state.flip = !state.flip;
+    else state.turns = nextTurns(state.turns, how, state.flip);
+    build(box);
   }
 
   function setBox(box) {
@@ -183,7 +231,7 @@
     boxEl.style.width = (b.width / state.W * 100) + "%";
     boxEl.style.height = (b.height / state.H * 100) + "%";
     Object.keys(fields).forEach(function (k) {
-      if (document.activeElement !== fields[k]) fields[k].value = b[k];
+      if (!typing || document.activeElement !== fields[k]) fields[k].value = b[k];
     });
     boxEl.setAttribute("aria-label", "Crop box, " + I.sizeText(b.width, b.height) + ", starting " + b.x + " px from the left and " + b.y + " px from the top. Use the arrow keys to move it, or the boxes below to type exact numbers.");
     el("cr-size").textContent = I.sizeText(b.width, b.height);
@@ -197,6 +245,7 @@
     var handle = e.target.getAttribute("data-handle");
     if (!handle && !boxEl.contains(e.target)) return;
     e.preventDefault();
+    typing = null;
     var rect = stage.getBoundingClientRect();
     drag = { handle: handle || "move", startX: e.clientX, startY: e.clientY, box: state.box, scale: state.W / rect.width, id: e.pointerId };
     stage.setPointerCapture(e.pointerId);
@@ -234,16 +283,20 @@
   Object.keys(fields).forEach(function (key) {
     fields[key].addEventListener("input", function () {
       if (!state) return;
-      var n = Number(String(fields[key].value).replace(/[,\s]/g, ""));
-      if (!isFinite(n) || n < 0) return;
-      var b = { x: state.box.x, y: state.box.y, width: state.box.width, height: state.box.height };
-      b[key] = Math.round(n);
-      var r = ratio();
-      if (r > 0 && key === "width") b.height = Math.round(b.width / r);
-      if (r > 0 && key === "height") b.width = Math.round(b.height * r);
-      setBox(fitBox(b, state.W, state.H));
+      if (!typing) typing = state.box;
+      var n = I.typedNumber(fields[key].value);
+      if (String(fields[key].value).trim() === "" || !isFinite(n)) return; // still typing
+      // Always from the box as it was before typing, so the 5 and 50 of "500" leave no mark.
+      setBox(typedBox(typing, key, n, ratio(), state.W, state.H));
     });
-    fields[key].addEventListener("change", function () { if (state) setBox(state.box); });
+    fields[key].addEventListener("change", function () {
+      typing = null;
+      if (state) setBox(state.box);
+    });
+    fields[key].addEventListener("blur", function () {
+      typing = null;
+      if (state) setBox(state.box);
+    });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll("input[name=cr-ratio]"), function (r) {
@@ -252,13 +305,13 @@
     });
   });
 
-  el("cr-left").addEventListener("click", function () { if (state) { state.turns = (state.turns + 3) % 4; build(); } });
-  el("cr-right").addEventListener("click", function () { if (state) { state.turns = (state.turns + 1) % 4; build(); } });
-  el("cr-flip").addEventListener("click", function () { if (state) { state.flip = !state.flip; build(); } });
+  el("cr-left").addEventListener("click", function () { change("left"); });
+  el("cr-right").addEventListener("click", function () { change("right"); });
+  el("cr-flip").addEventListener("click", function () { change("flip"); });
   el("cr-all").addEventListener("click", function () { if (state) setBox(I.centerBox(state.W, state.H, ratio())); });
 
   function showQuality() {
-    var type = I.outputType(state ? state.type : "", format.value);
+    var type = I.saveType(state || { type: "" }, format.value);
     el("cr-quality-field").hidden = type === "image/png";
     el("cr-quality-out").textContent = quality.value + "%";
   }
@@ -267,21 +320,37 @@
 
   runBtn.addEventListener("click", function () {
     if (!state) return;
-    var type = I.outputType(state.type, format.value);
+    var type = I.saveType(state, format.value);
     var b = state.box;
     ui.run(runBtn, "Cropping your picture…", function () {
-      var canvas = I.render(state.source, b.width, b.height, type === "image/jpeg" ? "#ffffff" : "", b);
+      // Straight from the opened picture, so the part you keep has all its pixels.
+      var room = I.roomFor(b.width, b.height, type);
+      var canvas = I.newCanvas(room.width, room.height);
+      var ctx = canvas.getContext("2d");
+      if (type === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, room.width, room.height);
+      }
+      ctx.imageSmoothingEnabled = room.shrunk; // pixel for pixel, unless it had to be made smaller
+      ctx.imageSmoothingQuality = "high";
+      ctx.scale(room.width / b.width, room.height / b.height);
+      ctx.translate(-b.x, -b.y);
+      drawTurned(ctx);
       return I.encode(canvas, type, Number(quality.value) / 100).then(function (out) {
         canvas.width = canvas.height = 0;
         var f = {
           name: I.outName(state.name, out.type, "-cropped"),
           bytes: out.bytes,
           type: out.type,
-          detail: I.sizeText(b.width, b.height)
+          detail: I.sizeText(room.width, room.height)
         };
+        var notes = [];
+        if (room.shrunk) notes.push("This picture was too big for your browser to save at full size, so we made the biggest copy it can handle.");
+        if (state.transparent && out.type === "image/jpeg") notes.push("JPG can't be see-through, so transparent areas are now white. Choose PNG or WebP to keep them.");
         ui.showResult({
           title: "Your picture is cropped",
           summary: I.sizeText(b.width, b.height) + ", cut from " + I.sizeText(state.W, state.H) + ".",
+          note: notes.join(" "),
           files: [f],
           noun: I.TYPES[out.type] ? I.TYPES[out.type].name : "picture"
         });

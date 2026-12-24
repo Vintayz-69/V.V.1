@@ -838,6 +838,8 @@
     function run(button, busyText, job) {
       if (button.disabled) return Promise.resolve();
       button.disabled = true;
+      // Changing a setting, removing a file or starting over half way would mix two jobs up.
+      if (work) work.inert = true;
       clearResult();
       setStatus(busyText, "busy");
       return Promise.resolve().then(job).catch(function (err) {
@@ -845,6 +847,8 @@
         setStatus(messageOf(err), "error");
       }).then(function () {
         button.disabled = false;
+        if (work) work.inert = false;
+        if (result.hidden) button.focus({ preventScroll: true });
       });
     }
 

@@ -53,8 +53,9 @@
     process: function (item) {
       var type = I.outputType(item.type, choice());
       var fill = type === "image/jpeg" ? safeColour(background.value, "#ffffff") : "";
-      return I.decode(item.file).then(function (source) {
-        var canvas = I.render(source, item.width, item.height, fill);
+      var room = I.roomFor(item.width, item.height, type);
+      return I.decode(item.file, item.type).then(function (source) {
+        var canvas = I.render(source, room.width, room.height, fill);
         I.release(source);
         return I.encode(canvas, type, Number(quality.value) / 100).then(function (out) {
           canvas.width = canvas.height = 0;
@@ -62,7 +63,8 @@
             name: I.outName(item.name, out.type, ""),
             bytes: out.bytes,
             type: out.type,
-            detail: I.sizeText(item.width, item.height)
+            shrunk: room.shrunk,
+            detail: I.sizeText(room.width, room.height)
           };
         });
       });
@@ -72,13 +74,12 @@
       var name = I.TYPES[files[0].type] ? I.TYPES[files[0].type].name : "pictures";
       var asked = I.outputType("", choice());
       var notes = [];
-      if (n > 1) notes.push("Download them one by one, or all together as a ZIP file.");
       if (files.some(function (f) { return f.type !== asked; })) {
         notes.push("Your browser couldn't save as " + I.TYPES[asked].name + ", so it saved PNG files instead. Try Chrome, Edge or Firefox.");
       }
       return {
         title: n === 1 ? "Your " + name + " is ready" : "Your " + n + " pictures are ready",
-        summary: n === 1 ? files[0].name + " · " + files[0].detail + "." : n + " pictures converted, each the same size as before.",
+        summary: n === 1 ? files[0].name + " · " + files[0].detail + "." : n + " pictures converted" + (files.some(function (f) { return f.shrunk; }) ? "." : ", each the same size as before."),
         note: notes.join(" "),
         zipName: "converted-pictures.zip"
       };

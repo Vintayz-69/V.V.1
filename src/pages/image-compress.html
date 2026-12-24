@@ -83,7 +83,7 @@
 
     <h2>How it works</h2>
     <p>JPG and WebP save space by leaving out fine detail your eye barely notices. The quality setting decides how much is left out: lower quality means a smaller file but, eventually, blocky or smudged areas. Making the picture smaller in pixels saves even more, because a picture half as wide and half as high has only a quarter of the pixels.</p>
-    <p>With "Under a file size", we try different qualities, keeping the best one that fits under your limit. If even the lowest quality is too big, we make the picture smaller in pixels and try again. We count 1 KB as 1,024 bytes, as Windows does, so aim a little under your limit to be safe.</p>
+    <p>With "Under a file size", we try different qualities, keeping the best one that fits under your limit. If the quality would have to go very low, we make the picture smaller in pixels instead, because a smaller clear picture looks better than a big blocky one. The result tells you when that happens. We count 1 KB as 1,024 bytes, as Windows does, so aim a little under your limit to be safe.</p>
     <div class="formula">Saving (%)  = (1 − new size ÷ original size) × 100
 Pixels      = width × height</div>
 
@@ -113,6 +113,10 @@ Pixels      = 12,192,768  →  2,764,800   (about 77% fewer pixels)</div>
       <details>
         <summary>Does compressing remove the photo's location and camera details?</summary>
         <p>Yes. The new picture is drawn fresh by your browser, so hidden details (EXIF data) such as the camera model, date and GPS location aren't copied over. The picture is turned the right way up first.</p>
+      </details>
+      <details>
+        <summary>Is there a size limit?</summary>
+        <p>There's no limit on the number of pictures. Photos of up to about 65 million pixels, such as the 48-megapixel photos many phones take, keep their full size in most browsers. If a picture is too big for your browser or phone, we make the biggest copy it can handle and tell you.</p>
       </details>
       <details>
         <summary>Are my pictures uploaded?</summary>

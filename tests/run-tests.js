@@ -2071,6 +2071,52 @@ const IMAGE_LIBS = ["js/pdf-common.js", "js/image-common.js"];
   check("output same gif → png", R.outputType("image/gif", "same"), "image/png");
   check("output same heic → jpg", R.outputType("image/heic", "same"), "image/jpeg");
   check("output chosen webp", R.outputType("image/png", "webp"), "image/webp");
+  // Typed sizes come out exactly as typed (333 used to give 332, and a thin banner 975 for 1000).
+  const fit = (w, h, tw, th) => { const s = R.fitSize(w, h, { mode: "pixels", width: tw, height: th, keepRatio: true }); return `${s.width}x${s.height}`; };
+  check("resize typed 333 with its linked height", fit(1000, 665, 333, 221), "333x221");
+  check("resize thin banner to 1000", fit(3000, 40, 1000, 13), "1000x13");
+  check("resize tall strip by height", fit(10, 1000, 3, 333), "3x333");
+  check("resize fits inside a box, tall picture", fit(3024, 4032, 1080, 1080), "810x1080");
+  check("resize every typed width is exact", (() => {
+    for (let w = 1; w <= 1500; w += 1) {
+      const h = Math.max(1, Math.round(w * 665 / 1000));
+      if (R.fitSize(1000, 665, { mode: "pixels", width: w, height: h, keepRatio: true }).width !== w) return w;
+    }
+    return "yes";
+  })(), "yes");
+  check("output same svg → png", R.outputType("image/svg+xml", "same"), "image/png");
+  check("output same see-through avif → png", R.outputType("image/avif", "same", true), "image/png");
+  check("output same avif photo → jpg", R.outputType("image/avif", "same", false), "image/jpeg");
+  check("typed number with its unit", [R.typedNumber("1,200 px"), R.typedNumber("50%"), R.typedNumber("200 KB"), R.typedNumber("12.5")].join(" "), "1200 50 200 12.5");
+  check("typed number empty is 0", R.typedNumber(" "), 0);
+  check("typed number words, minus and unit alone", [R.typedNumber("abc"), R.typedNumber("-5"), R.typedNumber("px")].join(" "), "NaN NaN NaN");
+  // Phone photos keep every pixel; only huge ones are made smaller.
+  const roomy = (w, h, max, side) => { const s = R.shrinkToRoom(w, h, max, side); return `${s.width}x${s.height} ${s.shrunk}`; };
+  check("room for a 48 MP photo", roomy(8064, 6048, 65000000, 32767), "8064x6048 false");
+  check("room for a 108 MP photo", (() => { const s = R.shrinkToRoom(12000, 9000, 65000000, 32767); return s.shrunk && s.width * s.height <= 65000000 && s.width * s.height > 64900000 && Math.abs(s.width / s.height - 4 / 3) < 0.001; })(), true);
+  check("room for a long screenshot as WebP", roomy(1080, 18000, 65000000, 16383), "982x16383 true");
+  // What a file really is, from its first bytes.
+  const bytes = (...parts) => Uint8Array.from(parts.flatMap((p) => typeof p === "string" ? [...p].map((c) => c.charCodeAt(0)) : p));
+  const kind = (...parts) => R.inspect(bytes(...parts));
+  const jpg = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 1, 0xff, 0xda, 0, 2, 9, 8, 0xff, 0, 7];
+  check("inspect whole jpg", JSON.stringify(kind(jpg, [0xff, 0xd9])), '{"type":"image/jpeg","moving":false,"cut":false}');
+  check("inspect jpg with extra data after its end", kind(jpg, [0xff, 0xd9, 1, 2, 3, 4]).cut, false);
+  check("inspect jpg with its end missing", kind([0xff, 0xd8, 0xff, 0xe1, 0, 4, 0xff, 0xd9], jpg.slice(2)).cut, true);
+  check("inspect webp saved as jpg", kind("RIFF", [0, 0, 0, 0], "WEBPVP8 ").type, "image/webp");
+  check("inspect moving webp", kind("RIFF", [0, 0, 0, 0], "WEBPVP8X", [10, 0, 0, 0, 2]).moving, true);
+  check("inspect heic", kind([0, 0, 0, 24], "ftypheic", [0, 0, 0, 0], "mif1heic").type, "image/heic");
+  check("inspect avif", kind([0, 0, 0, 24], "ftypmif1", [0, 0, 0, 0], "mif1avif").type, "image/avif");
+  check("inspect tiff, bmp, ico, svg", [kind("II*", [0]).type, kind("BM").type, kind([0, 0, 1, 0]).type, kind('<?xml version="1.0"?><svg xmlns="x">').type].join(" "), "image/tiff image/bmp image/x-icon image/svg+xml");
+  check("inspect web page named .jpg", kind("<html>404 not found</html>").type, "");
+  const gifHead = ["GIF89a", [1, 0, 1, 0, 0, 0, 0]];
+  const frame = [0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 0x44, 1, 0];
+  check("inspect moving gif", kind(...gifHead, frame, [0x21, 0xf9, 4, 0, 0, 0, 0, 0], frame, [0x3b]).moving, true);
+  check("inspect still gif", kind(...gifHead, [0x21, 0xf9, 4, 0, 0, 0, 0, 0], frame, [0x3b]).moving, false);
+  const png = [[0x89], "PNG", [13, 10, 26, 10], [0, 0, 0, 0], "IHDR", [0, 0, 0, 0]];
+  check("inspect moving png", kind(...png, [0, 0, 0, 8], "acTL", [0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0], "IDAT", [0, 0, 0, 0]).moving, true);
+  check("inspect still png", kind(...png, [0, 0, 0, 0], "IDAT", [0, 0, 0, 0]).moving, false);
+  check("ten iPhone photos give one message", R.problemText([1, 2, 3].map((n) => ({ name: `IMG_${n}.HEIC`, message: "Can't." })).concat({ name: "a.tif", message: "No." })), "IMG_1.HEIC and 2 more: Can't. a.tif: No.");
+  check("damaged, HEIC and empty files get different messages", new Set([R.cantOpen("image/jpeg", 9), R.cantOpen("image/heic", 9), R.cantOpen("", 9), R.cantOpen("", 0)]).size, 4);
   check("resize file name", R.outName("Holiday photo.JPEG", "image/jpeg", "-1200x900"), "Holiday photo-1200x900.jpg");
 
   const CP = load("image-compress", IMAGE_LIBS);
@@ -2103,6 +2149,13 @@ async function imageSearchTests() {
   check("compress target met after shrinking", c.met && c.size <= 50 * 1024, true);
   const d = await CP.searchQuality(() => Promise.resolve(1e9), 1024);
   check("compress target impossible", d.met, false);
+  // With the picture's size known, fewer pixels are chosen before the quality gets very low.
+  const e = await CP.searchQuality(fake(4000000), 1000000, 4032);
+  check("compress target keeps a fair quality", e.met && e.quality >= 0.4 && e.scale < 1, true);
+  const f = await CP.searchQuality(fake(400000), 300000, 4032);
+  check("compress target keeps full size when quality is fair", f.scale === 1 && f.quality > 0.55, true);
+  const g = await CP.searchQuality(fake(400000), 100000, 500);
+  check("compress small picture may use a low quality", g.scale === 1 && g.quality < 0.2, true);
 }
 
 {
@@ -2134,7 +2187,18 @@ async function imageSearchTests() {
   check("crop ratio kept on corner", box(CR.resizeBox({ x: 0, y: 0, width: 100, height: 100 }, "se", 50, 10, 1, 400, 300)), "0,0 150x150");
   check("crop ratio kept at edge", box(CR.resizeBox({ x: 0, y: 0, width: 100, height: 100 }, "se", 500, 500, 1, 400, 300)), "0,0 300x300");
   check("crop ratio side handle", box(CR.resizeBox({ x: 100, y: 100, width: 100, height: 100 }, "e", 40, 0, 1, 400, 300)), "100,80 140x140");
-  check("crop typed box fits", box(CR.fitBox({ x: 350, y: -5, width: 100, height: 999 }, 400, 300)), "300,0 100x300");
+  const all = { x: 0, y: 0, width: 400, height: 300 };
+  check("crop typed left trims the left side", box(CR.typedBox(all, "x", 100, 0, 400, 300)), "100,0 300x300");
+  check("crop typed top past the end", box(CR.typedBox(all, "y", 999, 0, 400, 300)), "0,299 400x1");
+  check("crop typed width free", box(CR.typedBox(b, "width", 999, 0, 400, 300)), "0,100 400x100");
+  check("crop typed width keeps a square", box(CR.typedBox({ x: 50, y: 0, width: 300, height: 300 }, "width", 390, 1, 400, 300)), "50,0 300x300");
+  check("crop typed height keeps 16:9", box(CR.typedBox({ x: 0, y: 0, width: 160, height: 90 }, "height", 180, 16 / 9, 400, 300)), "0,0 320x180");
+  check("crop typed left moves a fixed shape", box(CR.typedBox({ x: 50, y: 0, width: 300, height: 300 }, "x", 200, 1, 400, 300)), "100,0 300x300");
+  // Turning and flipping keep the box on the same part of the picture.
+  check("crop box after flip", box(CR.movedBox({ x: 10, y: 20, width: 100, height: 50 }, "flip", 400, 300)), "290,20 100x50");
+  check("crop box after turn right", box(CR.movedBox({ x: 10, y: 20, width: 100, height: 50 }, "right", 400, 300)), "230,10 50x100");
+  check("crop box right then left is unchanged", box(CR.movedBox(CR.movedBox({ x: 10, y: 20, width: 100, height: 50 }, "right", 400, 300), "left", 300, 400)), "10,20 100x50");
+  check("crop turns on a flipped picture go the way the button says", [CR.nextTurns(0, "right", false), CR.nextTurns(0, "right", true), CR.nextTurns(0, "left", false), CR.nextTurns(0, "left", true)].join(","), "1,3,3,1");
   check("crop turned size", JSON.stringify(CR.turnedSize(4032, 3024, 1)), '{"width":3024,"height":4032}');
   check("crop name", CR.outName("me.png", "image/png", "-cropped"), "me-cropped.png");
 }

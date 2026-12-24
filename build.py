@@ -1466,6 +1466,7 @@ SEARCH_DAY = "2026-11-02"  # pages closest to page 1 in Search Console: tables a
 SHARE_DAY = "2026-11-05"  # "Copy link to these numbers" on calculators; privacy policy updated
 EMBED_DAY = "2026-11-10"  # calculators other websites can embed (/embed/); privacy policy and terms updated
 PDF_FIX_DAY = "2026-12-23"  # PDF tools: forms listed in PDF to text
+IMAGE_FIX_DAY = "2026-12-24"  # image tools: big phone photos, clearer size limits, help text
 TAX_NAME_DAY = "2026-12-23"  # invoice and quote: choose the tax name; privacy policy updated
 REVIEW_DAY = "2026-12-15"  # owner review fixes: cents that add up, blank invoices, rate → quote → invoice links; privacy policy updated
 IMAGE_CHIPS = ["{{icon:lock}} Your pictures never leave your device", "{{icon:check}} Free, no sign-up"]
@@ -2461,19 +2462,19 @@ PAGES = [
          h1="Free Image Tools",
          intro="Resize, compress, convert and crop photos and pictures in seconds. Everything happens in your browser, so your pictures never leave your device.",
          chips=["{{icon:lock}} Your pictures never leave your device", "{{icon:check}} Free, no sign-up, no watermark"]),
-    dict(tool="image-resize", src="image-resize.html", script="image-resize.js", libs=IMAGE_LIBS, updated=SECTORS_DAY,
+    dict(tool="image-resize", src="image-resize.html", script="image-resize.js", libs=IMAGE_LIBS, updated=IMAGE_FIX_DAY,
          title="Resize Image Online Free (JPG, PNG, WebP) | ToolNest by Vintayz",
          description="Resize photos and pictures to an exact size in pixels or by a percentage, keeping their shape. Many at once. Free, and nothing is uploaded.",
          intro="Make photos and pictures a new size in pixels or by a percentage, keeping their shape, one at a time or many at once.",
          chips=IMAGE_CHIPS,
          related=["image-compress", "image-crop", "image-convert"]),
-    dict(tool="image-compress", src="image-compress.html", script="image-compress.js", libs=IMAGE_LIBS, updated=SECTORS_DAY,
+    dict(tool="image-compress", src="image-compress.html", script="image-compress.js", libs=IMAGE_LIBS, updated=IMAGE_FIX_DAY,
          title="Compress Image to KB Online Free | ToolNest by Vintayz",
          description="Make JPG, PNG and WebP pictures smaller: pick a quality or a size limit such as 200 KB. Free, many at once, and your pictures never leave your device.",
          intro="Make pictures smaller for email, websites and upload forms, at a quality you choose or under a file size limit.",
          chips=IMAGE_CHIPS,
          related=["image-resize", "image-convert", "pdf-compress"]),
-    dict(tool="image-convert", src="image-convert.html", script="image-convert.js", libs=IMAGE_LIBS, updated=SECTORS_DAY,
+    dict(tool="image-convert", src="image-convert.html", script="image-convert.js", libs=IMAGE_LIBS, updated=IMAGE_FIX_DAY,
          title="Image Converter: WebP to JPG, PNG to JPG | ToolNest by Vintayz",
          description="Convert pictures to JPG, PNG or WebP for free: WebP to JPG, PNG to JPG, JPG to PNG and more. Many at once, in your browser, never uploaded.",
          intro="Change pictures to JPG, PNG or WebP, one at a time or many at once, without uploading them anywhere.",

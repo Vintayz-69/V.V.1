@@ -350,6 +350,61 @@ async function main() {
       await page.setViewportSize({ width: 320, height: 844 });
       check(`${url} leaves room for file names on a phone`, (await page.locator(".file-name").boundingBox()).width > 120);
     }
+    // Image tools, with pictures made here: a photo over 16 million pixels (refused until
+    // 24 December 2026), an ordinary one, and a file that isn't a picture.
+    if (url.startsWith("/image/") && await page.$("#pdf-tool")) {
+      const made = await page.evaluate(() => [[5000, 3400], [600, 400]].map(([w, h]) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(0, 0, w / 4, h / 4); // a red corner, top left
+        return c.toDataURL("image/jpeg", 0.8).split(",")[1];
+      }));
+      const [big, small] = made.map((b64, i) => ({ name: i ? "small.jpg" : "phone.jpg", mimeType: "image/jpeg", buffer: Buffer.from(b64, "base64") }));
+      const broken = { name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("<html>404</html>") };
+      if (url.includes("crop")) {
+        await page.setInputFiles("#pdf-input", small);
+        await page.waitForSelector("#pdf-work", { state: "visible" });
+        await page.fill("#cr-w", "150");
+        await page.fill("#cr-h", "100");
+        await page.click("#cr-flip");
+        await page.click("#cr-right");
+        const corner = await page.evaluate(() => {
+          const c = document.getElementById("cr-view");
+          return [...c.getContext("2d").getImageData(c.width - 9, c.height - 9, 1, 1).data].slice(0, 3);
+        });
+        check(`${url} turns a flipped picture the right way`, corner[0] > 180 && corner[2] < 90, corner.join(","));
+        const at = await page.evaluate(() => ["cr-x", "cr-y", "cr-w", "cr-h"].map((id) => document.getElementById(id).value).join(","));
+        check(`${url} keeps the box on the same part after turning`, at === "300,450,100,150", at);
+        await page.evaluate(() => document.getElementById("cr-1-1").click());
+        await page.fill("#cr-w", "9999");
+        await page.press("#cr-w", "Tab");
+        check(`${url} a square stays square when a size is typed`, (await page.inputValue("#cr-w")) === "400" && (await page.inputValue("#cr-h")) === "400");
+      } else {
+        await page.setInputFiles("#pdf-input", [big, broken, small]);
+        await page.waitForFunction(() => document.getElementById("pdf-status").classList.contains("is-error"));
+        check(`${url} opens the good pictures and names the bad one`, (await page.$$(".file-item")).length === 2 && (await page.innerText("#pdf-status")).includes("broken.jpg"));
+        if (url.includes("resize")) {
+          check(`${url} shows no errors before anything is typed`, (await page.$$("#pdf-work .field.invalid")).length === 0 && (await page.inputValue("#rs-width")) === "");
+          await page.fill("#rs-width", "4999");
+        }
+        await page.click("#pdf-run");
+        check(`${url} nothing can be changed while it works`, await page.evaluate(() => document.getElementById("pdf-work").inert || !document.getElementById("pdf-result").hidden));
+        await page.waitForFunction(() => !document.getElementById("pdf-result").hidden || document.getElementById("pdf-status").classList.contains("is-error"), null, { timeout: 60000 });
+        check(`${url} handles a photo over 16 million pixels`, /(5,000|4,999) × 3,\d{3} px/.test(await page.innerText("#pdf-result")), (await page.innerText("#pdf-status")).slice(0, 120));
+        await page.setViewportSize({ width: 320, height: 844 });
+        const overlap = await page.evaluate(() => [...document.querySelectorAll(".result-files li")].some((li) => {
+          const text = document.createRange();
+          text.selectNodeContents(li.querySelector(".result-file-meta"));
+          return text.getBoundingClientRect().right > li.querySelector("a").getBoundingClientRect().left;
+        }));
+        check(`${url} keeps the details clear of the Download links on a phone`, !overlap);
+      }
+    }
     for (const phone of [390, 360, 320]) {
       await page.setViewportSize({ width: phone, height: 844 });
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
